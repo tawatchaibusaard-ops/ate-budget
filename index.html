@@ -2,11 +2,11 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ATE BUDGET" />
-  <title>ATE // BUDGET V8.1</title>
+  <title>ATE // BUDGET</title>
   <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1324'/%3E%3Cstop offset='100%25' stop-color='%2305080f'/%3E%3C/linearGradient%3E%3ClinearGradient id='ln' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Cpath d='M28 122 L62 94 L92 108 L128 60 L152 72' fill='none' stroke='url(%23ln)' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='128' cy='60' r='8' fill='%2310b981'/%3E%3Ctext x='90' y='156' text-anchor='middle' fill='%23e2e8f0' font-family='monospace' font-weight='800' font-size='22' letter-spacing='2'%3EATE ฿%3C/text%3E%3C/svg%3E" />
   <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
   <style>
@@ -26,6 +26,7 @@
       --warn-soft: rgba(217, 119, 6, 0.15);
       --bad: #dc2626;
       --bad-soft: rgba(220, 38, 38, 0.14);
+      --offline: #94a3b8;
       --fixed: #6366f1;
       --gen: #10b981;
       --remain: #0284c7;
@@ -49,6 +50,7 @@
       --warn-soft: rgba(245, 158, 11, 0.16);
       --bad: #f43f5e;
       --bad-soft: rgba(244, 63, 94, 0.16);
+      --offline: #64748b;
       --fixed: #818cf8;
       --gen: #34d399;
       --remain: #38bdf8;
@@ -67,7 +69,11 @@
         linear-gradient(90deg, var(--grid) 1px, transparent 1px);
       background-size: 20px 20px;
       color: var(--text);
-      padding: 12px 12px 68px;
+      padding:
+        calc(12px + env(safe-area-inset-top))
+        calc(12px + env(safe-area-inset-right))
+        calc(68px + env(safe-area-inset-bottom))
+        calc(12px + env(safe-area-inset-left));
       overscroll-behavior-y: contain;
       transition: background-color 0.2s, color 0.2s;
     }
@@ -104,18 +110,14 @@
       height: 9px;
       border-radius: 50%;
       background: var(--ok);
-      box-shadow: 0 0 10px var(--ok);
+      box-shadow: 0 0 8px var(--ok);
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+    .led.offline {
+      background: var(--offline);
+      box-shadow: none;
     }
     .brand-title { font-size: 0.98rem; font-weight: 800; margin: 0; letter-spacing: 0.8px; }
-    .brand-tag {
-      font-size: 0.62rem;
-      padding: 2px 6px;
-      border-radius: 5px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-weight: 700;
-      letter-spacing: 0.5px;
-    }
 
     .header-actions { display: flex; gap: 6px; }
     .icon-btn {
@@ -132,7 +134,15 @@
       transition: transform 0.1s;
     }
     .icon-btn:active { transform: scale(0.94); }
-    .spinning { animation: spin 0.8s linear infinite; }
+
+    .sync-icon {
+      display: inline-block;
+      line-height: 1;
+      transform-origin: center;
+    }
+    .sync-icon.spinning {
+      animation: spin 0.75s linear infinite;
+    }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
     .sync-toast {
@@ -209,7 +219,6 @@
     }
     body:not(.dark) .card { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
 
-    /* Collapsible Manual Entry */
     .collapsible-head {
       display: flex;
       justify-content: space-between;
@@ -242,9 +251,7 @@
       font-size: 0.9rem;
       transition: transform 0.22s ease;
     }
-    .collapsible-card.open .chevron {
-      transform: rotate(180deg);
-    }
+    .collapsible-card.open .chevron { transform: rotate(180deg); }
     .collapsible-body {
       display: none;
       margin-top: 10px;
@@ -456,7 +463,7 @@
       z-index: 99;
       align-items: flex-end;
       justify-content: center;
-      padding: 10px;
+      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
     }
     .modal-bg.open { display: flex; }
     .modal-box {
@@ -481,10 +488,11 @@
       <div class="brand">
         <span class="led" id="statusDot"></span>
         <h1 class="brand-title mono">ATE // BUDGET</h1>
-        <span class="brand-tag mono" id="cloudBadge">AUTO SYNC</span>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="syncBtn" title="ซิงค์ข้อมูลจาก Cloud" onclick="syncFromCloud(true)">↻</button>
+        <button class="icon-btn" id="syncBtn" title="ซิงค์ข้อมูล" onclick="syncFromCloud(true)">
+          <span class="sync-icon" id="syncIcon">↻</span>
+        </button>
         <button class="icon-btn" title="ตั้งค่ารายจ่ายประจำ" onclick="openPlanModal()">⚙</button>
         <button class="icon-btn" id="themeBtn" title="สลับธีม" onclick="toggleTheme()">☀</button>
       </div>
@@ -811,6 +819,12 @@
     let isSyncing = false;
     let lastSyncTime = 0;
     let lastPushTime = 0;
+    let lastTodayISO = "";
+
+    function setOnlineStatus(online) {
+      const led = document.getElementById("statusDot");
+      if (led) led.classList.toggle("offline", !online);
+    }
 
     function toggleManualCard(forceState) {
       const card = document.getElementById("manualCard");
@@ -878,6 +892,18 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    function syncDateIfRolledOver() {
+      const nowISO = todayISO();
+      if (nowISO !== lastTodayISO) {
+        const dateEl = document.getElementById("txDateInput");
+        if (dateEl && (!dateEl.value || dateEl.value === lastTodayISO)) {
+          dateEl.value = nowISO;
+        }
+        lastTodayISO = nowISO;
+        render();
+      }
+    }
+
     function getMonthKey(y = currentYear, mIdx = currentMonthIdx) {
       return `${y}-${String(mIdx + 1).padStart(2, "0")}`;
     }
@@ -912,7 +938,6 @@
 
     function scheduleCloudSave() {
       hasPendingSave = true;
-      document.getElementById("cloudBadge").textContent = "SAVING...";
       clearTimeout(cloudSaveTimer);
       cloudSaveTimer = setTimeout(() => flushCloudSave(), 400);
     }
@@ -935,9 +960,9 @@
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({ action: "save_state", state: store })
         });
-        document.getElementById("cloudBadge").textContent = "AUTO SYNC";
+        setOnlineStatus(true);
       } catch (e) {
-        document.getElementById("cloudBadge").textContent = "OFFLINE";
+        setOnlineStatus(false);
       }
     }
 
@@ -951,11 +976,16 @@
       el.textContent = msg;
       el.className = isErr ? "sync-toast err" : "sync-toast";
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 2800);
+      setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
     function triggerAutoSync() {
+      syncDateIfRolledOver();
       if (document.visibilityState !== "visible") return;
+      if (!navigator.onLine) {
+        setOnlineStatus(false);
+        return;
+      }
       if (Date.now() - lastSyncTime < 2500) return;
       if (hasPendingSave || Date.now() - lastPushTime < 3500) return;
       syncFromCloud(false);
@@ -971,10 +1001,8 @@
 
       isSyncing = true;
       lastSyncTime = Date.now();
-      const btn = document.getElementById("syncBtn");
-      const badge = document.getElementById("cloudBadge");
-      btn.classList.add("spinning");
-      badge.textContent = "SYNCING...";
+      const icon = document.getElementById("syncIcon");
+      if (manual && icon) icon.classList.add("spinning");
 
       try {
         const res = await fetch(SYNC_URL + "?t=" + Date.now(), { cache: "no-store" });
@@ -993,7 +1021,6 @@
           needPush = true;
         }
 
-        let added = 0;
         items.forEach(item => {
           if (!item.ref || !item.amount || Number(item.amount) <= 0) return;
           if (store.syncedRefs.includes(item.ref)) return;
@@ -1014,31 +1041,23 @@
             linkedPlanId: null
           });
           store.syncedRefs.push(item.ref);
-          added++;
           needPush = true;
         });
 
         saveStore(store, false);
         render();
-        badge.textContent = "AUTO SYNC";
+        setOnlineStatus(true);
 
         if (needPush) await pushStateToCloud(store);
-
-        if (added > 0) {
-          showSyncToast(`อัปเดตอัตโนมัติ: สลิปใหม่ +${added} รายการ`);
-        } else if (manual) {
-          showSyncToast("ข้อมูลอัปเดตล่าสุดแล้ว");
-        }
       } catch (err) {
-        badge.textContent = "OFFLINE";
-        if (manual) showSyncToast("ซิงค์ไม่สำเร็จ (เช็กอินเทอร์เน็ต)", true);
+        setOnlineStatus(false);
+        if (manual) showSyncToast("ออฟไลน์: ซิงค์ข้อมูลไม่สำเร็จ", true);
       } finally {
-        btn.classList.remove("spinning");
+        if (icon) icon.classList.remove("spinning");
         isSyncing = false;
       }
     }
 
-    // ===== Pull-to-Refresh (ลากลงเพื่อซิงค์เหมือนแอพทั่วไป) =====
     (function setupPullToRefresh() {
       let startY = 0;
       let pulling = false;
@@ -1188,6 +1207,9 @@
       const key = getMonthKey();
       const store = loadStore();
       const rec = getRec(store, key);
+      const tx = rec.expenses.find(x => x.id === id);
+      if (!tx) return;
+      if (!confirm(`ลบรายการ "${tx.note}" (${fmt(tx.amount)} ฿)?`)) return;
       rec.expenses = rec.expenses.filter(x => x.id !== id);
       saveStore(store, true);
       render();
@@ -1559,11 +1581,6 @@
       ppEl.textContent = `${fmt(pendingSum)} · ${fmt(projectedRemain)} ฿`;
       ppEl.style.color = projectedRemain >= 0 ? "var(--text)" : "var(--bad)";
 
-      const led = document.getElementById("statusDot");
-      const ledColor = netRemain < 0 ? "var(--bad)" : (projectedRemain < 0 ? "var(--warn)" : "var(--ok)");
-      led.style.background = ledColor;
-      led.style.boxShadow = `0 0 10px ${ledColor}`;
-
       const pctRaw = salary > 0 ? (totalExp / salary) * 100 : 0;
       document.getElementById("donutPct").textContent = `${Math.round(pctRaw)}%`;
 
@@ -1730,7 +1747,6 @@
 
     function toggleTheme() { applyTheme(!document.body.classList.contains("dark")); }
 
-    // ===== Auto-Sync Lifecycle Hooks =====
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden" && hasPendingSave) {
         flushCloudSave();
@@ -1740,15 +1756,21 @@
     });
     window.addEventListener("focus", triggerAutoSync);
     window.addEventListener("pageshow", triggerAutoSync);
-    window.addEventListener("online", triggerAutoSync);
+    window.addEventListener("online", () => {
+      setOnlineStatus(true);
+      triggerAutoSync();
+    });
+    window.addEventListener("offline", () => setOnlineStatus(false));
     setInterval(triggerAutoSync, 30000);
 
     (function init() {
       buildAppleIcon();
+      setOnlineStatus(navigator.onLine);
       const now = new Date();
       currentYear = now.getFullYear();
       currentMonthIdx = now.getMonth();
-      document.getElementById("txDateInput").value = todayISO();
+      lastTodayISO = todayISO();
+      document.getElementById("txDateInput").value = lastTodayISO;
       const savedTheme = localStorage.getItem(THEME_KEY);
       applyTheme(savedTheme === null ? true : savedTheme === "1");
       render();
