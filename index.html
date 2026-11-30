@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ATE // BUDGET TELEMETRY</title>
+  <meta name="apple-mobile-web-app-title" content="ATE BUDGET" />
+  <title>ATE // BUDGET V8</title>
+  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1324'/%3E%3Cstop offset='100%25' stop-color='%2305080f'/%3E%3C/linearGradient%3E%3ClinearGradient id='ln' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Cpath d='M28 122 L62 94 L92 108 L128 60 L152 72' fill='none' stroke='url(%23ln)' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='128' cy='60' r='8' fill='%2310b981'/%3E%3Ctext x='90' y='156' text-anchor='middle' fill='%23e2e8f0' font-family='monospace' font-weight='800' font-size='22' letter-spacing='2'%3EATE ฿%3C/text%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
   <style>
     :root {
       --bg: #eef2f6;
@@ -75,7 +78,6 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, "Noto Sans Thai", monospace;
     }
 
-    /* Header */
     .header {
       display: flex;
       justify-content: space-between;
@@ -120,7 +122,6 @@
     .spinning { animation: spin 0.8s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
-    /* Toast & Alert */
     .sync-toast {
       display: none;
       font-size: 0.72rem;
@@ -155,7 +156,6 @@
     .alert-strip.is-bad { border-color: rgba(244, 63, 94, 0.45); color: var(--bad); background: var(--bad-soft); }
     .alert-strip.is-warn { border-color: rgba(245, 158, 11, 0.45); color: var(--warn); background: var(--warn-soft); }
 
-    /* Tabs */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -186,7 +186,6 @@
     .tab-pane { display: none; }
     .tab-pane.active { display: block; }
 
-    /* Card */
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -255,7 +254,6 @@
     }
     input:focus, select:focus { outline: none; border-color: var(--accent); }
 
-    /* Overview Grid */
     .overview-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
@@ -292,7 +290,6 @@
     .leg-item { display: flex; align-items: center; gap: 3px; }
     .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
 
-    /* Charts */
     .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
     .sec-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.3px; }
     .trend-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
@@ -301,7 +298,6 @@
     .trend-flat { background: var(--warn-soft); color: var(--warn); }
     .svg-chart { width: 100%; height: 108px; display: block; overflow: visible; }
 
-    /* Split 2x2 */
     .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
     .split-box {
       background: var(--surface-2);
@@ -313,7 +309,6 @@
     .split-val { font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
     .split-meta { font-size: 0.64rem; color: var(--muted); margin-top: 2px; }
 
-    /* Buttons & Chips */
     .btn {
       border: 1px solid var(--border);
       background: var(--surface);
@@ -344,7 +339,6 @@
 
     .form-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
 
-    /* Tx List */
     .tx-item {
       display: flex;
       justify-content: space-between;
@@ -383,14 +377,12 @@
       cursor: pointer;
     }
 
-    /* Analytics */
     .cat-row { margin-bottom: 9px; }
     .cat-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px; }
     .bar-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
     .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
     .empty { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 14px 6px; }
 
-    /* Modal */
     .modal-bg {
       display: none;
       position: fixed;
@@ -419,36 +411,31 @@
 </head>
 <body>
   <div class="app">
-    <!-- Header -->
     <div class="header">
       <div class="brand">
         <span class="led" id="statusDot"></span>
         <h1 class="brand-title mono">ATE // BUDGET</h1>
-        <span class="brand-tag mono">V7</span>
+        <span class="brand-tag mono">V8 CLOUD</span>
       </div>
       <div class="header-actions">
-        <button class="icon-btn" id="syncBtn" title="ซิงค์สลิปจาก Cloud" onclick="syncFromCloud(true)">↻</button>
+        <button class="icon-btn" id="syncBtn" title="ซิงค์ข้อมูลจาก Cloud" onclick="syncFromCloud(true)">↻</button>
         <button class="icon-btn" title="ตั้งค่ารายจ่ายประจำ" onclick="openPlanModal()">⚙</button>
         <button class="icon-btn" id="themeBtn" title="สลับธีม" onclick="toggleTheme()">☀</button>
       </div>
     </div>
 
-    <!-- Sync Toast -->
     <div class="sync-toast" id="syncToast"></div>
 
-    <!-- Alert Strip -->
     <div class="alert-strip" id="alertStrip" onclick="openPlanModal()">
       <span id="alertText"></span>
       <span>›</span>
     </div>
 
-    <!-- Tabs -->
     <div class="tabs">
       <button class="tab-btn active mono" id="tabBtnLive" onclick="switchTab('live')">LIVE</button>
       <button class="tab-btn mono" id="tabBtnSum" onclick="switchTab('summary')">ANALYTICS</button>
     </div>
 
-    <!-- Top Summary Card -->
     <div class="card">
       <div class="top-bar">
         <div>
@@ -499,7 +486,6 @@
       </div>
     </div>
 
-    <!-- ================= TAB 1: LIVE ================= -->
     <div class="tab-pane active" id="paneLive">
       <div class="card">
         <div class="chart-head">
@@ -532,7 +518,6 @@
         </div>
       </div>
 
-      <!-- Quick Manual Entry (Cash / Other) -->
       <div class="card">
         <div class="chips" id="catChips">
           <button type="button" class="chip active" onclick="selectCat(this, 'ค่าอาหาร', 'general')">🍔 อาหาร</button>
@@ -587,7 +572,6 @@
         <button class="btn btn-primary" style="width:100%;height:38px;" onclick="addManualExpense()">+ บันทึก</button>
       </div>
 
-      <!-- History -->
       <div class="card">
         <div class="chart-head">
           <span class="sec-title mono">TRANSACTION LOG</span>
@@ -603,7 +587,6 @@
       </div>
     </div>
 
-    <!-- ================= TAB 2: ANALYTICS ================= -->
     <div class="tab-pane" id="paneSummary">
       <div class="card">
         <div class="chart-head">
@@ -630,7 +613,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 1: FIXED PLANS (⚙) ================= -->
+  <!-- MODAL 1: FIXED PLANS -->
   <div class="modal-bg" id="planModal" onclick="if(event.target===this) closePlanModal()">
     <div class="modal-box">
       <div class="modal-head">
@@ -688,7 +671,7 @@
     </div>
   </div>
 
-  <!-- ================= MODAL 2: EDIT / CLASSIFY TX ================= -->
+  <!-- MODAL 2: EDIT / CLASSIFY TX -->
   <div class="modal-bg" id="classifyModal" onclick="if(event.target===this) closeClassifyModal()">
     <div class="modal-box">
       <div class="modal-head">
@@ -743,6 +726,65 @@
     let currentYear, currentMonthIdx;
     let selectedCategory = "ค่าอาหาร";
     let editingTxId = null;
+    let cloudSaveTimer = null;
+
+    // ===== Generate High-Res PNG Icon for iOS Home Screen =====
+    function buildAppleIcon() {
+      const c = document.createElement("canvas");
+      c.width = 180;
+      c.height = 180;
+      const ctx = c.getContext("2d");
+
+      // Background gradient
+      const bg = ctx.createLinearGradient(0, 0, 180, 180);
+      bg.addColorStop(0, "#0d172a");
+      bg.addColorStop(1, "#05080f");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, 180, 180);
+
+      // Subtle grid
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
+      ctx.lineWidth = 1;
+      for (let i = 20; i < 180; i += 20) {
+        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 180); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(180, i); ctx.stroke();
+      }
+
+      // Glowing waveform
+      const lineGrad = ctx.createLinearGradient(24, 0, 156, 0);
+      lineGrad.addColorStop(0, "#38bdf8");
+      lineGrad.addColorStop(1, "#10b981");
+      ctx.shadowColor = "rgba(56, 189, 248, 0.55)";
+      ctx.shadowBlur = 12;
+      ctx.strokeStyle = lineGrad;
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.beginPath();
+      ctx.moveTo(26, 114);
+      ctx.lineTo(62, 82);
+      ctx.lineTo(92, 98);
+      ctx.lineTo(128, 48);
+      ctx.lineTo(154, 62);
+      ctx.stroke();
+
+      // Peak dot
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = "#10b981";
+      ctx.beginPath();
+      ctx.arc(128, 48, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Label
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.font = "800 24px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("ATE ฿", 90, 152);
+
+      const link = document.getElementById("appleTouchIcon");
+      if (link) link.href = c.toDataURL("image/png");
+    }
 
     function todayISO() {
       const d = new Date();
@@ -776,8 +818,25 @@
       }
     }
 
-    function saveStore(store) {
+    function saveStore(store, pushCloud = true) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+      if (pushCloud) scheduleCloudSave(store);
+    }
+
+    function scheduleCloudSave(store) {
+      clearTimeout(cloudSaveTimer);
+      cloudSaveTimer = setTimeout(() => pushStateToCloud(store), 600);
+    }
+
+    async function pushStateToCloud(store) {
+      try {
+        await fetch(SYNC_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "save_state", state: store })
+        });
+      } catch (e) {
+        console.warn("Cloud save skipped:", e);
+      }
     }
 
     function getRec(store, key) {
@@ -790,10 +849,10 @@
       el.textContent = msg;
       el.className = isErr ? "sync-toast err" : "sync-toast";
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 3500);
+      setTimeout(() => { el.style.display = "none"; }, 3000);
     }
 
-    // ===== Cloud Auto-Sync from Google Sheets =====
+    // ===== 100% Online Cloud Sync =====
     async function syncFromCloud(manual = false) {
       const btn = document.getElementById("syncBtn");
       btn.classList.add("spinning");
@@ -803,9 +862,19 @@
         const data = await res.json();
         const items = Array.isArray(data.items) ? data.items : [];
 
-        const store = loadStore();
-        let added = 0;
+        let store = loadStore();
+        let needPush = false;
 
+        // ใช้ข้อมูลจาก Cloud เป็นหลัก ถ้าบน Cloud ยังว่างให้ดันข้อมูลในเครื่องขึ้นไปก่อน
+        if (data.state && typeof data.state === "object" && data.state.months) {
+          store = data.state;
+          if (!Array.isArray(store.fixedPlans)) store.fixedPlans = [];
+          if (!Array.isArray(store.syncedRefs)) store.syncedRefs = [];
+        } else if (Object.keys(store.months).length > 0 || store.fixedPlans.length > 0) {
+          needPush = true;
+        }
+
+        let added = 0;
         items.forEach(item => {
           if (!item.ref || !item.amount || Number(item.amount) <= 0) return;
           if (store.syncedRefs.includes(item.ref)) return;
@@ -827,14 +896,18 @@
           });
           store.syncedRefs.push(item.ref);
           added++;
+          needPush = true;
         });
 
+        saveStore(store, false);
+        render();
+
+        if (needPush) await pushStateToCloud(store);
+
         if (added > 0) {
-          saveStore(store);
-          render();
-          showSyncToast(`ซิงค์สลิปกรุงไทยใหม่ +${added} รายการ`);
+          showSyncToast(`ซิงค์สำเร็จ: สลิปใหม่ +${added} รายการ`);
         } else if (manual) {
-          showSyncToast("ข้อมูลอัปเดตล่าสุดแล้ว");
+          showSyncToast("ซิงค์ข้อมูล Cloud ล่าสุดแล้ว");
         }
       } catch (err) {
         if (manual) showSyncToast("ซิงค์ไม่สำเร็จ (เช็กอินเทอร์เน็ต)", true);
@@ -912,7 +985,7 @@
       const store = loadStore();
       const rec = getRec(store, key);
       rec.salary = isNaN(val) || val < 0 ? 0 : val;
-      saveStore(store);
+      saveStore(store, true);
       render();
     }
 
@@ -938,7 +1011,7 @@
         date: txDate,
         linkedPlanId: null
       });
-      saveStore(store);
+      saveStore(store, true);
 
       const parts = key.split("-");
       currentYear = parseInt(parts[0], 10);
@@ -954,11 +1027,10 @@
       const store = loadStore();
       const rec = getRec(store, key);
       rec.expenses = rec.expenses.filter(x => x.id !== id);
-      saveStore(store);
+      saveStore(store, true);
       render();
     }
 
-    // ===== Fixed Plans Modal =====
     function updatePlanModeUI() {
       const mode = document.getElementById("planMode").value;
       document.getElementById("modeFixedAmtBox").style.display = mode === "CUSTOM" ? "none" : "block";
@@ -1034,7 +1106,7 @@
 
       const store = loadStore();
       store.fixedPlans.push(plan);
-      saveStore(store);
+      saveStore(store, true);
 
       document.getElementById("planName").value = "";
       document.getElementById("planAmount").value = "";
@@ -1064,7 +1136,7 @@
         plan.overrides[key] = newVal;
       }
 
-      saveStore(store);
+      saveStore(store, true);
       renderPlanList();
       render();
     }
@@ -1073,7 +1145,7 @@
       if (!confirm("ลบรายการประจำนี้ทั้งหมด?")) return;
       const store = loadStore();
       store.fixedPlans = store.fixedPlans.filter(p => p.id !== planId);
-      saveStore(store);
+      saveStore(store, true);
       renderPlanList();
       render();
     }
@@ -1097,7 +1169,7 @@
         date: todayISO().startsWith(key) ? todayISO() : `${key}-${String(Math.min(plan.dueDay, 28)).padStart(2, "0")}`,
         linkedPlanId: plan.id
       });
-      saveStore(store);
+      saveStore(store, true);
       renderPlanList();
       render();
     }
@@ -1138,7 +1210,6 @@
       }).join("");
     }
 
-    // ===== Edit / Classify Modal =====
     function openClassifyModal(txId) {
       const key = getMonthKey();
       const store = loadStore();
@@ -1202,12 +1273,11 @@
         tx.linkedPlanId = null;
       }
 
-      saveStore(store);
+      saveStore(store, true);
       closeClassifyModal();
       render();
     }
 
-    // ===== Alerts =====
     function updateAlerts(store) {
       const now = new Date();
       const realKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
@@ -1236,7 +1306,6 @@
       }
     }
 
-    // ===== Stock Chart =====
     function drawStockChart(svgId, points, labels, strokeColor) {
       const svg = document.getElementById(svgId);
       const W = 340, H = 88, padX = 12, padY = 10;
@@ -1281,7 +1350,6 @@
       `;
     }
 
-    // ===== Main Render =====
     function render() {
       const key = getMonthKey();
       document.getElementById("monthLabel").textContent = formatShortMonth(currentYear, currentMonthIdx);
@@ -1334,7 +1402,6 @@
       led.style.background = ledColor;
       led.style.boxShadow = `0 0 10px ${ledColor}`;
 
-      // 3-Part Donut
       const pctRaw = salary > 0 ? (totalExp / salary) * 100 : 0;
       document.getElementById("donutPct").textContent = `${Math.round(pctRaw)}%`;
 
@@ -1358,7 +1425,6 @@
       document.getElementById("fixedSumVal").textContent = `${fmt(fixedSum)} ฿`;
       document.getElementById("genSumVal").textContent = `${fmt(genSum)} ฿`;
 
-      // Daily Chart
       const daysSorted = Object.keys(byDay).sort();
       const dayVals = daysSorted.map(d => byDay[d]);
       const dBadge = document.getElementById("dailyTrendBadge");
@@ -1376,7 +1442,6 @@
       }
       drawStockChart("dailyChart", dayVals, daysSorted.map(d => `${parseInt(d, 10)}`), dailyColor);
 
-      // Tx List
       const filter = document.getElementById("filterSelect").value;
       const filtered = exps.filter(e => {
         if (filter === "all") return true;
@@ -1406,7 +1471,6 @@
         `).join("");
       }
 
-      // Analytics: Category
       const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
       const catEl = document.getElementById("catSummaryList");
       if (!catEntries.length) {
@@ -1426,7 +1490,6 @@
         }).join("");
       }
 
-      // Analytics: 6-Month Trend
       const mVals = [], mLbls = [];
       for (let i = 5; i >= 0; i--) {
         const d = new Date(currentYear, currentMonthIdx - i, 1);
@@ -1471,9 +1534,9 @@
           if (!parsed || typeof parsed.months !== "object") return alert("ไฟล์ไม่ถูกต้อง");
           if (!Array.isArray(parsed.fixedPlans)) parsed.fixedPlans = [];
           if (!Array.isArray(parsed.syncedRefs)) parsed.syncedRefs = [];
-          saveStore(parsed);
+          saveStore(parsed, true);
           render();
-          alert("นำเข้าสำเร็จ");
+          alert("นำเข้าและซิงค์ขึ้น Cloud สำเร็จ");
         } catch { alert("อ่านไฟล์ไม่สำเร็จ"); }
       };
       reader.readAsText(file);
@@ -1506,6 +1569,7 @@
     function toggleTheme() { applyTheme(!document.body.classList.contains("dark")); }
 
     (function init() {
+      buildAppleIcon();
       const now = new Date();
       currentYear = now.getFullYear();
       currentMonthIdx = now.getMonth();
