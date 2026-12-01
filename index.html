@@ -828,6 +828,7 @@
             <button type="button" class="chip" data-cat="กาแฟ/น้ำ" onclick="selectCat(this, 'กาแฟ/น้ำ', 'general')">☕ กาแฟ/น้ำ</button>
             <button type="button" class="chip" data-cat="สุขภาพ/ยา" onclick="selectCat(this, 'สุขภาพ/ยา', 'essential')">💊 ยา</button>
             <button type="button" class="chip" data-cat="ของใช้" onclick="selectCat(this, 'ของใช้', 'general')">🛒 ของใช้</button>
+            <button type="button" class="chip" data-cat="ช้อปปิ้ง" onclick="selectCat(this, 'ช้อปปิ้ง', 'general')">🛍️ ช้อปปิ้ง</button>
             <button type="button" class="chip" data-cat="บิล/ผ่อน" onclick="selectCat(this, 'บิล/ผ่อน', 'fixed')">📄 บิล/ผ่อน</button>
             <button type="button" class="chip" data-cat="กดเงินสด" onclick="selectCat(this, 'กดเงินสด', 'general', 'cash')">💵 เงินสด</button>
           </div>
@@ -1104,6 +1105,7 @@
             <option value="กาแฟ/น้ำ" data-cat-opt="กาแฟ/น้ำ">กาแฟ/น้ำ</option>
             <option value="สุขภาพ/ยา" data-cat-opt="สุขภาพ/ยา">สุขภาพ/ยา</option>
             <option value="ของใช้" data-cat-opt="ของใช้">ของใช้</option>
+            <option value="ช้อปปิ้ง" data-cat-opt="ช้อปปิ้ง">ช้อปปิ้ง</option>
             <option value="บิล/ผ่อน" data-cat-opt="บิล/ผ่อน">บิล/ผ่อน</option>
             <option value="กดเงินสด" data-cat-opt="กดเงินสด">กดเงินสด</option>
             <option value="อื่นๆ" data-cat-opt="อื่นๆ">อื่นๆ</option>
@@ -1173,13 +1175,14 @@
     const MONTHS_TH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
     const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    const CAT_ORDER = ["ค่าอาหาร", "กาแฟ/น้ำ", "ค่าน้ำมัน", "ของใช้", "สุขภาพ/ยา", "บิล/ผ่อน", "กดเงินสด", "อื่นๆ"];
+    const CAT_ORDER = ["ค่าอาหาร", "กาแฟ/น้ำ", "ช้อปปิ้ง", "ค่าน้ำมัน", "ของใช้", "สุขภาพ/ยา", "บิล/ผ่อน", "กดเงินสด", "อื่นๆ"];
     const CAT_TRANSLATIONS = {
       "ค่าอาหาร": { th: "ค่าอาหาร", en: "Food", chipTh: "🍔 อาหาร", chipEn: "🍔 Food" },
       "ค่าน้ำมัน": { th: "ค่าน้ำมัน", en: "Fuel & EV", chipTh: "⛽ น้ำมัน", chipEn: "⛽ Fuel" },
       "กาแฟ/น้ำ": { th: "กาแฟ/น้ำ", en: "Coffee/Drinks", chipTh: "☕ กาแฟ/น้ำ", chipEn: "☕ Drinks" },
       "สุขภาพ/ยา": { th: "สุขภาพ/ยา", en: "Health", chipTh: "💊 ยา", chipEn: "💊 Health" },
-      "ของใช้": { th: "ของใช้", en: "Shopping", chipTh: "🛒 ของใช้", chipEn: "🛒 Shopping" },
+      "ของใช้": { th: "ของใช้", en: "Groceries", chipTh: "🛒 ของใช้", chipEn: "🛒 Groceries" },
+      "ช้อปปิ้ง": { th: "ช้อปปิ้ง", en: "Shopping", chipTh: "🛍️ ช้อปปิ้ง", chipEn: "🛍️ Shopping" },
       "บิล/ผ่อน": { th: "บิล/ผ่อน", en: "Bills & Loans", chipTh: "📄 บิล/ผ่อน", chipEn: "📄 Bills" },
       "กดเงินสด": { th: "กดเงินสด", en: "Cash Out", chipTh: "💵 เงินสด", chipEn: "💵 Cash Out" },
       "อื่นๆ": { th: "อื่นๆ", en: "Other", chipTh: "✨ อื่นๆ", chipEn: "✨ Other" }
@@ -1509,7 +1512,7 @@
           "cafe amazon", "คาเฟ่อเมซอน", "คาเฟ่ อเมซอน", "อเมซอน", "amazon",
           "พันธุ์ไทย", "กาแฟพันธุ์ไทย", "punthai", "อินทนิล", "inthanin",
           "starbucks", "สตาร์บัค", "คอฟฟี่ คอนเซ็ปต์", "all cafe", "ออลล์คาเฟ่",
-          "เต่าบิน", "taobin", "tao bin", "ฟอร์ท เวนดิ้ง",
+          "เต่าบิน", "taobin", "tao bin", "ฟอร์ท เวนดิ้ง", "sun vending", "ซันเวนดิ้ง",
           "kamu", "คามุ", "koi the", "ชาตรามือ", "cha tra mue",
           "nose tea", "bearhouse", "แบร์เฮาส์", "มี่เสวี่ย", "mixue",
           "คาเฟ่", "cafe", "coffee", "กาแฟ", "ชานม", "ร้านน้ำ"
@@ -1544,6 +1547,16 @@
         ]
       },
       {
+        category: "ช้อปปิ้ง",
+        type: "general",
+        keywords: [
+          "shopee", "ช้อปปี้", "lazada", "ลาซาด้า", "tiktok shop", "ติ๊กต็อก",
+          "central", "เซ็นทรัล", "robinson", "โรบินสัน", "siam paragon", "iconsiam",
+          "uniqlo", "ยูนิโคล่", "zara", "h&m", "nike", "adidas", "decathlon",
+          "eveandboy", "sephora", "beautrium", "apple store", "istudio", "banana", "advice", "jib"
+        ]
+      },
+      {
         category: "ของใช้",
         type: "general",
         keywords: [
@@ -1551,10 +1564,9 @@
           "lotus", "โลตัส", "เอก-ชัย", "ek-chai", "ซีพี แอ็กซ์ตร้า", "cp axtra",
           "big c", "บิ๊กซี", "makro", "แม็คโคร",
           "cj more", "ซีเจ มอร์", "ซีเจ เอ็กซ์เพรส", "cj express", "ถูกดี",
-          "tops", "ท็อปส์", "เซ็นทรัล ฟู้ด", "central", "เซ็นทรัล", "robinson", "โรบินสัน",
+          "tops", "ท็อปส์", "เซ็นทรัล ฟู้ด",
           "homepro", "โฮมโปร", "ไทวัสดุ", "บุญถาวร", "ikea", "อิเกีย", "อิคาโน่",
           "mr.diy", "mr diy", "มิสเตอร์.ดี.ไอ.วาย", "daiso", "ไดโซะ", "moshi", "โมชิ",
-          "shopee", "ช้อปปี้", "lazada", "ลาซาด้า", "tiktok shop",
           "donki", "ดองกิ", "lawson", "ลอว์สัน", "familymart", "maxvalu", "นายอินทร์"
         ]
       },

@@ -36,16 +36,14 @@ function extractRecipientName(rawText) {
 
   let recipient = "";
 
-  // วิธีที่ 1: หาจากบรรทัด "ไปยัง" / "ไปที่" / "ถึง" / "To"
   for (let i = 0; i < lines.length; i++) {
-    const m = lines[i].match(/^(?:ไปยัง|ไปที่|ถึง|to)\s*[:\-]?\s*(.*)$/i);
+    const m = lines[i].match(/^(?:ไปยังบัญชี|ไปยังผู้ให้บริการ|ไปยังพร้อมเพย์|ไปยัง|ไปที่|ถึง|to)\s*[:\-]?\s*(.*)$/i);
     if (m) {
       const inlineVal = (m[1] || "").trim();
       if (inlineVal && !isNoiseLine(inlineVal)) {
         recipient = inlineVal;
         break;
       }
-      // อ่านบรรทัดถัดไป (รองรับชื่อร้านที่ยาว 1-2 บรรทัด)
       const parts = [];
       for (let j = i + 1; j < Math.min(i + 4, lines.length); j++) {
         const nextLine = lines[j];
@@ -62,8 +60,6 @@ function extractRecipientName(rawText) {
     }
   }
 
-  // วิธีที่ 2 (Fallback): กรณีสลิป KTB รุ่นใหม่ที่ใช้ไอคอนลูกศรแทนคำว่า "ไปยัง"
-  // หาเลขบัญชีผู้โอน (XXX-X-XX...) บรรทัดแรก แล้วดึงชื่อปลายทางที่อยู่ถัดลงมา
   if (!recipient) {
     let firstMaskedIdx = -1;
     for (let i = 0; i < lines.length; i++) {
@@ -76,7 +72,7 @@ function extractRecipientName(rawText) {
       const parts = [];
       for (let j = firstMaskedIdx + 1; j < Math.min(firstMaskedIdx + 5, lines.length); j++) {
         const nextLine = lines[j];
-        if (/^(จำนวนเงิน|ค่าธรรมเนียม|วันที่ทำรายการ|รหัสอ้างอิง)/i.test(nextLine)) break;
+        if (/^(จำนวนเงิน|ค่าธรรมเนียม|วันที่ทำรายการ|รหัสอ้างอิง|หมายเลขอ้างอิง)/i.test(nextLine)) break;
         if (parts.length > 0 && (BANK_STOP_RE.test(nextLine) || MASKED_ACCT_RE.test(nextLine))) break;
         if (!isNoiseLine(nextLine)) {
           parts.push(nextLine);
@@ -87,7 +83,6 @@ function extractRecipientName(rawText) {
     }
   }
 
-  // ดึง "บันทึกช่วยจำ" (ถ้ามีพิมพ์ไว้ตอนโอนในแอปธนาคาร)
   let memo = "";
   for (let i = 0; i < lines.length; i++) {
     const mm = lines[i].match(/^(?:บันทึกช่วยจำ|หมายเหตุ|memo)\s*[:\-]?\s*(.*)$/i);
@@ -100,9 +95,8 @@ function extractRecipientName(rawText) {
     }
   }
 
-  // ทำความสะอาดชื่อปลายทาง (ตัดคำว่า "ไปยัง" หรือสัญลักษณ์แปลกๆ ที่อาจติดมา)
   recipient = recipient
-    .replace(/^(?:ไปยัง|ไปที่|ถึง)\s*[:\-]?\s*/i, "")
+    .replace(/^(?:ไปยังบัญชี|ไปยังผู้ให้บริการ|ไปยังพร้อมเพย์|ไปยัง|ไปที่|ถึง)\s*[:\-]?\s*/i, "")
     .replace(/\s+/g, " ")
     .trim();
 
@@ -110,6 +104,86 @@ function extractRecipientName(rawText) {
     return `${recipient} (${memo})`;
   }
   return recipient || memo || "";
+}
+
+// ฟังก์ชันอ่านอีเมล Krungthai NEXT (รองรับทั้งโอนเงิน, พร้อมเพย์, จ่ายบิล และดึงแม้ตก Spam)
+function parseKrungthaiEmail(bodyText) {
+  const text = String(bodyText || "");
+
+  const refMatch = text.match(/(?:หมายเลขอ้างอิง|รหัสอ้างอิง)\s*[:\-]?\s*([A-Za-z0-9]+)/);
+  if (!refMatch) return null;
+  const ref = refMatch[1].trim();
+
+  const amtMatch = text.match(/จำนวนเงิน(?:ที่ชำระ|ที่โอน)?\s*[:\-]?\s*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)\s*บาท/);
+  const amount = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, "")) : 0;
+  if (!amount || amount <= 0) return null;
+
+  let isoDate = "";
+  const slashDate = text.match(/วันที่ทำรายการ\s*[:\-]?\s*(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (slashDate) {
+    const dd = ("0" + slashDate[1]).slice(-2);
+    const mm = ("0" + slashDate[2]).slice(-2);
+    let yy = parseInt(slashDate[3], 10);
+    if (yy > 2400) yy -= 543;
+    isoDate = `${yy}-${mm}-${dd}`;
+  } else {
+    const dMatch = text.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.|มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{4})/);
+    if (dMatch) {
+      const dd = ("0" + dMatch[1]).slice(-2);
+      const mm = THAI_MO[dMatch[2]] || "01";
+      let yy = parseInt(dMatch[3], 10);
+      if (yy > 2400) yy -= 543;
+      isoDate = `${yy}-${mm}-${dd}`;
+    }
+  }
+
+  const destMatch = text.match(/(?:ไปยังบัญชี|ไปยังผู้ให้บริการ|ไปยังพร้อมเพย์|ไปยังผู้รับ|ไปยัง)\s*[:\-]?\s*([^\r\n]+)/);
+  const memoMatch = text.match(/(?:บันทึกช่วยจำ|หมายเหตุ)\s*[:\-]?\s*([^\r\n]+)/);
+
+  let recipient = destMatch ? destMatch[1].trim() : "";
+  const memo = memoMatch && memoMatch[1].trim() !== "-" ? memoMatch[1].trim() : "";
+
+  if (recipient && memo && !recipient.includes(memo)) {
+    recipient = `${recipient} (${memo})`;
+  }
+
+  const note = recipient || (text.includes("พร้อมเพย์") ? "โอนพร้อมเพย์ (KTB)" : "โอนออก (KTB)");
+  return { ref, isoDate, amount, note };
+}
+
+// ตั้ง Trigger ให้รันฟังก์ชันนี้ทุก 5 นาที (เก็บตกสลิปจาก Gmail ออโต้ 24 ชม. ไม่ซ้ำกับ Shortcut!)
+function syncFromGmail() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheets()[0];
+  const lastRow = sheet.getLastRow();
+  const existingRefs = new Set();
+
+  if (lastRow > 0) {
+    sheet.getRange(1, 1, lastRow, 1).getValues().flat().forEach(r => {
+      if (r) existingRefs.add(String(r).trim());
+    });
+  }
+
+  // ใช้ in:anywhere เพื่อดึงได้ทั้งจาก Inbox และกรณีเผลอตก Spam (ย้อนหลัง 2 วัน)
+  const threads = GmailApp.search('from:noreply@krungthai.com newer_than:2d in:anywhere', 0, 40);
+  let addedCount = 0;
+
+  threads.forEach(thread => {
+    thread.getMessages().forEach(msg => {
+      const subject = msg.getSubject() || "";
+      if (!subject.includes("สำเร็จ")) return;
+
+      const parsed = parseKrungthaiEmail(msg.getPlainBody());
+      if (!parsed || !parsed.ref || existingRefs.has(parsed.ref)) return;
+
+      const finalDate = parsed.isoDate || Utilities.formatDate(msg.getDate(), "Asia/Bangkok", "yyyy-MM-dd");
+      sheet.appendRow([parsed.ref, finalDate, parsed.amount, parsed.note, new Date().toISOString()]);
+      existingRefs.add(parsed.ref);
+      addedCount++;
+    });
+  });
+
+  return { status: "gmail_synced", added: addedCount };
 }
 
 function doPost(e) {
@@ -127,7 +201,7 @@ function doPost(e) {
       return jsonOut({ status: "state_saved" });
     }
 
-    // 2. รับสลิปจาก iOS Shortcuts (รองรับทั้งโอนเงิน, พร้อมเพย์, สแกนจ่าย QR, จ่ายบิล)
+    // 2. รับสลิปจาก iOS Shortcuts (ทำงานควบคู่กับ Gmail ได้โดยไม่ซ้ำ)
     const rawText = String(body.text || "");
     const clean = rawText.replace(/\s+/g, " ").trim();
     const isKTB =
@@ -145,7 +219,7 @@ function doPost(e) {
     const amount = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, "")) : 0;
     if (!amount || amount <= 0) return jsonOut({ status: "ignored", reason: "no_amount" });
 
-    const refMatch = clean.match(/(?:รหัสอ้างอิง|Ref\.?)\s*[:\-]?\s*([A-Za-z0-9]+)/i);
+    const refMatch = clean.match(/(?:รหัสอ้างอิง|หมายเลขอ้างอิง|Ref\.?)\s*[:\-]?\s*([A-Za-z0-9]+)/i);
     const ref = refMatch ? refMatch[1] : ("NO_REF_" + Date.now());
 
     let isoDate = Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd");
@@ -158,7 +232,6 @@ function doPost(e) {
       isoDate = `${yy}-${mm}-${dd}`;
     }
 
-    // ดึงชื่อผู้รับปลายทางจากข้อความสลิปจริง (ถ้าอ่านไม่ได้ค่อยใช้ข้อความสำรองเดิม)
     const recipient = extractRecipientName(rawText);
     const fallbackNote = clean.includes("พร้อมเพย์") ? "โอนพร้อมเพย์ (KTB)" : "โอนออก (KTB)";
     const note = recipient || fallbackNote;
