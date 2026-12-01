@@ -5,51 +5,67 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="ATE BUDGET" />
-  <title>ATE // BUDGET</title>
-  <link id="faviconSvg" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230b1324'/%3E%3Cstop offset='100%25' stop-color='%2305080f'/%3E%3C/linearGradient%3E%3ClinearGradient id='ln' x1='0' y1='0' x2='1' y2='0'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Cpath d='M28 122 L62 94 L92 108 L128 60 L152 72' fill='none' stroke='url(%23ln)' stroke-width='10' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='128' cy='60' r='8' fill='%2310b981'/%3E%3Ctext x='90' y='156' text-anchor='middle' fill='%23e2e8f0' font-family='monospace' font-weight='800' font-size='22' letter-spacing='2'%3EATE ฿%3C/text%3E%3C/svg%3E" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+  <meta name="apple-mobile-web-app-title" content="ATE Budget" />
+  <meta name="theme-color" content="#070b14" id="metaThemeColor" />
+  <title>ATE Budget</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
   <style>
     :root {
-      --bg: #eef2f6;
-      --grid: rgba(15, 23, 42, 0.04);
-      --surface: #ffffff;
-      --surface-2: #f8fafc;
+      --bg: #eef3f9;
+      --orb-1: rgba(56, 189, 248, 0.24);
+      --orb-2: rgba(99, 102, 241, 0.18);
+      --orb-3: rgba(16, 185, 129, 0.18);
+      --glass: rgba(255, 255, 255, 0.72);
+      --glass-strong: rgba(255, 255, 255, 0.88);
+      --glass-sub: rgba(241, 245, 249, 0.72);
+      --glass-border: rgba(255, 255, 255, 0.85);
+      --glass-stroke: rgba(15, 23, 42, 0.07);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+      --card-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
       --text: #0f172a;
       --muted: #64748b;
-      --border: #cbd5e1;
-      --accent: #0284c7;
-      --accent-soft: rgba(2, 132, 199, 0.12);
-      --ok: #059669;
-      --ok-soft: rgba(5, 150, 105, 0.14);
-      --warn: #d97706;
-      --warn-soft: rgba(217, 119, 6, 0.15);
-      --bad: #dc2626;
-      --bad-soft: rgba(220, 38, 38, 0.14);
+      --accent: #007aff;
+      --accent-2: #06b6d4;
+      --accent-soft: rgba(0, 122, 255, 0.12);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --bad: #f43f5e;
+      --bad-soft: rgba(244, 63, 94, 0.14);
       --offline: #94a3b8;
       --fixed: #6366f1;
       --gen: #10b981;
-      --remain: #0284c7;
-      --transfer: #0284c7;
-      --cash: #d97706;
+      --remain: #007aff;
+      --transfer: #0ea5e9;
+      --cash: #f59e0b;
     }
 
     body.dark {
-      --bg: #05080f;
-      --grid: rgba(56, 189, 248, 0.045);
-      --surface: #0b111d;
-      --surface-2: #111a2c;
-      --text: #e2e8f0;
-      --muted: #7c8ea8;
-      --border: #1e2d47;
+      --bg: #060a12;
+      --orb-1: rgba(14, 165, 233, 0.22);
+      --orb-2: rgba(99, 102, 241, 0.18);
+      --orb-3: rgba(16, 185, 129, 0.15);
+      --glass: rgba(17, 25, 40, 0.62);
+      --glass-strong: rgba(20, 29, 47, 0.86);
+      --glass-sub: rgba(255, 255, 255, 0.045);
+      --glass-border: rgba(255, 255, 255, 0.11);
+      --glass-stroke: rgba(255, 255, 255, 0.08);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.13);
+      --card-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
+      --text: #f1f5f9;
+      --muted: #8b9bb4;
       --accent: #38bdf8;
-      --accent-soft: rgba(56, 189, 248, 0.14);
-      --ok: #10b981;
-      --ok-soft: rgba(16, 185, 129, 0.16);
-      --warn: #f59e0b;
-      --warn-soft: rgba(245, 158, 11, 0.16);
-      --bad: #f43f5e;
-      --bad-soft: rgba(244, 63, 94, 0.16);
+      --accent-2: #34d399;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --bad: #fb7185;
+      --bad-soft: rgba(251, 113, 133, 0.16);
       --offline: #64748b;
       --fixed: #818cf8;
       --gen: #34d399;
@@ -62,28 +78,42 @@
 
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Noto Sans Thai", sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "SF Pro Text", "Noto Sans Thai", sans-serif;
       background-color: var(--bg);
-      background-image:
-        linear-gradient(var(--grid) 1px, transparent 1px),
-        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-      background-size: 20px 20px;
       color: var(--text);
       padding:
-        calc(12px + env(safe-area-inset-top))
-        calc(12px + env(safe-area-inset-right))
-        calc(68px + env(safe-area-inset-bottom))
-        calc(12px + env(safe-area-inset-left));
+        calc(14px + env(safe-area-inset-top))
+        calc(14px + env(safe-area-inset-right))
+        calc(76px + env(safe-area-inset-bottom))
+        calc(14px + env(safe-area-inset-left));
       overscroll-behavior-y: contain;
-      transition: background-color 0.2s, color 0.2s;
+      transition: background-color 0.3s ease, color 0.25s ease;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
     }
+
+    /* Ambient iOS 27 Spatial Aura */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: -1;
+      overflow: hidden;
+    }
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      transform: translateZ(0);
+    }
+    .orb-a { width: 300px; height: 300px; top: -80px; left: -60px; background: var(--orb-1); }
+    .orb-b { width: 280px; height: 280px; top: 180px; right: -80px; background: var(--orb-2); }
+    .orb-c { width: 260px; height: 260px; bottom: 40px; left: 10%; background: var(--orb-3); }
 
     .app { max-width: 460px; margin: 0 auto; }
 
-    .mono {
-      font-variant-numeric: tabular-nums;
-      font-family: ui-monospace, SFMono-Regular, Menlo, "Noto Sans Thai", monospace;
-    }
+    .num { font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
 
     .ptr-indicator {
       height: 0;
@@ -91,75 +121,125 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.76rem;
+      font-weight: 600;
       color: var(--accent);
-      transition: height 0.16s ease;
+      transition: height 0.18s ease;
     }
 
+    /* Header */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
+      gap: 8px;
     }
-
-    .brand { display: flex; align-items: center; gap: 8px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+      background: #08101f;
+      display: grid;
+      place-items: center;
+    }
+    .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .brand-text-wrap { min-width: 0; }
+    .brand-title-row { display: flex; align-items: center; gap: 6px; }
+    .brand-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+      margin: 0;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
     .led {
-      width: 9px;
-      height: 9px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--ok);
       box-shadow: 0 0 8px var(--ok);
-      transition: background-color 0.2s, box-shadow 0.2s;
+      transition: background-color 0.25s, box-shadow 0.25s;
+      flex-shrink: 0;
     }
-    .led.offline {
-      background: var(--offline);
-      box-shadow: none;
+    .led.offline { background: var(--offline); box-shadow: none; }
+    .brand-sub {
+      font-size: 0.68rem;
+      color: var(--muted);
+      font-weight: 500;
+      margin-top: 1px;
     }
-    .brand-title { font-size: 0.98rem; font-weight: 800; margin: 0; letter-spacing: 0.8px; }
 
-    .header-actions { display: flex; gap: 6px; }
+    /* Liquid Glass Capsule Action Bar */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: var(--glass);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid var(--glass-stroke);
+      box-shadow: var(--glass-highlight), 0 4px 16px rgba(0, 0, 0, 0.06);
+    }
     .icon-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
       color: var(--text);
-      font-size: 0.95rem;
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: transform 0.1s;
+      transition: background-color 0.15s, transform 0.12s;
+      padding: 0;
     }
-    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:active { transform: scale(0.9); background: var(--glass-sub); }
+    .icon-btn svg { width: 17px; height: 17px; stroke-width: 2; }
 
-    .sync-icon {
-      display: inline-block;
-      line-height: 1;
-      transform-origin: center;
+    .lang-btn {
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: none;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: transform 0.12s;
     }
-    .sync-icon.spinning {
-      animation: spin 0.75s linear infinite;
-    }
+    .lang-btn:active { transform: scale(0.92); }
+
+    .spinning { animation: spin 0.75s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
+    /* Toast & Alert Banner */
     .sync-toast {
       display: none;
-      font-size: 0.72rem;
-      padding: 6px 10px;
-      border-radius: 9px;
-      margin-bottom: 9px;
+      font-size: 0.76rem;
+      padding: 9px 14px;
+      border-radius: 16px;
+      margin-bottom: 12px;
       background: var(--ok-soft);
       color: var(--ok);
-      border: 1px solid rgba(16, 185, 129, 0.35);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       font-weight: 600;
     }
     .sync-toast.err {
       background: var(--warn-soft);
       color: var(--warn);
-      border-color: rgba(245, 158, 11, 0.35);
+      border-color: rgba(245, 158, 11, 0.3);
     }
 
     .alert-strip {
@@ -167,58 +247,241 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 6px 10px;
-      border-radius: 9px;
-      font-size: 0.72rem;
+      padding: 9px 14px;
+      border-radius: 16px;
+      font-size: 0.76rem;
       font-weight: 600;
-      margin-bottom: 9px;
-      border: 1px solid var(--border);
+      margin-bottom: 12px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       cursor: pointer;
     }
     .alert-strip.show { display: flex; }
-    .alert-strip.is-bad { border-color: rgba(244, 63, 94, 0.45); color: var(--bad); background: var(--bad-soft); }
-    .alert-strip.is-warn { border-color: rgba(245, 158, 11, 0.45); color: var(--warn); background: var(--warn-soft); }
+    .alert-strip.is-bad { border: 1px solid rgba(244, 63, 94, 0.35); color: var(--bad); background: var(--bad-soft); }
+    .alert-strip.is-warn { border: 1px solid rgba(245, 158, 11, 0.35); color: var(--warn); background: var(--warn-soft); }
 
+    /* iOS 27 Segmented Pill Control */
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 5px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+      gap: 4px;
+      background: var(--glass);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      border: 1px solid var(--glass-stroke);
+      box-shadow: var(--glass-highlight), var(--card-shadow);
       padding: 4px;
-      border-radius: 11px;
-      margin-bottom: 10px;
+      border-radius: 999px;
+      margin-bottom: 14px;
     }
     .tab-btn {
       border: none;
       background: transparent;
       color: var(--muted);
-      padding: 7px;
-      border-radius: 8px;
-      font-size: 0.78rem;
+      padding: 8px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
       font-weight: 700;
-      letter-spacing: 0.5px;
       cursor: pointer;
+      transition: all 0.2s ease;
     }
     .tab-btn.active {
-      background: var(--surface-2);
-      color: var(--accent);
-      box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+      background: var(--glass-strong);
+      color: var(--text);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1), var(--glass-highlight);
     }
 
     .tab-pane { display: none; }
-    .tab-pane.active { display: block; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      margin-bottom: 10px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+    .tab-pane.active { display: block; animation: fadeUp 0.22s ease-out; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-    body:not(.dark) .card { box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05); }
 
+    /* Liquid Glass Cards */
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border: 1px solid var(--glass-stroke);
+      box-shadow: var(--glass-highlight), var(--card-shadow);
+      border-radius: 26px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+
+    .top-bar {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
+      gap: 10px;
+      align-items: end;
+    }
+
+    .month-stepper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 42px;
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 15px;
+      padding: 0 5px;
+    }
+    .step-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--accent);
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .step-btn:active { background: var(--accent-soft); }
+    .month-label { font-size: 0.86rem; font-weight: 700; white-space: nowrap; }
+
+    /* Locked Income Button Tile */
+    .income-lock-tile {
+      width: 100%;
+      height: 42px;
+      border-radius: 15px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub);
+      color: var(--text);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.18s;
+      text-align: left;
+    }
+    .income-lock-tile:active { transform: scale(0.98); border-color: var(--accent); }
+    .income-lock-val {
+      font-size: 0.88rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .income-edit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 0.66rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .label-with-lock {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .label-with-lock svg { width: 11px; height: 11px; opacity: 0.75; }
+
+    /* Inputs inside modals & manual entry */
+    input:not([type="checkbox"]), select {
+      display: block;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      -webkit-appearance: none;
+      appearance: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:not([type="checkbox"]):focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
+      gap: 10px;
+      margin-top: 12px;
+      align-items: stretch;
+    }
+
+    .kpi-stack { display: flex; flex-direction: column; gap: 8px; }
+    .kpi-box {
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 18px;
+      padding: 10px 12px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .kpi-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.2rem; font-weight: 800; margin-top: 3px; letter-spacing: -0.02em; }
+    .kpi-val-sm { font-size: 0.92rem; font-weight: 700; margin-top: 3px; }
+
+    .donut-card {
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 18px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-wrap { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
+    .donut-center { position: absolute; text-align: center; line-height: 1.15; }
+    .donut-pct { font-size: 0.92rem; font-weight: 800; }
+    .donut-sub { font-size: 0.6rem; color: var(--muted); font-weight: 600; }
+    .donut-legend { display: flex; gap: 7px; margin-top: 7px; font-size: 0.62rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; justify-content: center; }
+    .leg-item { display: flex; align-items: center; gap: 3px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Charts & Sections */
+    .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
+    .sec-title { font-size: 0.84rem; font-weight: 700; letter-spacing: -0.01em; }
+    .trend-badge { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
+    .trend-up { background: var(--bad-soft); color: var(--bad); }
+    .trend-down { background: var(--ok-soft); color: var(--ok); }
+    .trend-flat { background: var(--warn-soft); color: var(--warn); }
+    .svg-chart { width: 100%; height: 112px; display: block; overflow: visible; }
+
+    .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+    .split-box {
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 18px;
+      padding: 10px 12px;
+    }
+    .split-head { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
+    .split-val { font-size: 0.98rem; font-weight: 800; margin-top: 3px; }
+    .split-meta { font-size: 0.64rem; color: var(--muted); margin-top: 2px; }
+
+    /* Collapsible Manual Card */
     .collapsible-head {
       display: flex;
       justify-content: space-between;
@@ -230,200 +493,105 @@
     .collapsible-title {
       display: flex;
       align-items: center;
-      gap: 7px;
-      font-size: 0.8rem;
+      gap: 9px;
+      font-size: 0.86rem;
       font-weight: 700;
     }
-    .collapsible-sub {
-      font-size: 0.66rem;
-      color: var(--muted);
-      font-weight: 600;
+    .plus-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1rem;
+      line-height: 1;
     }
     .chevron {
       width: 28px;
       height: 28px;
-      border-radius: 8px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--accent);
+      border-radius: 999px;
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      color: var(--muted);
       display: grid;
       place-items: center;
-      font-size: 0.9rem;
-      transition: transform 0.22s ease;
+      font-size: 0.85rem;
+      transition: transform 0.24s ease;
     }
-    .collapsible-card.open .chevron { transform: rotate(180deg); }
+    .collapsible-card.open .chevron { transform: rotate(180deg); color: var(--accent); }
     .collapsible-body {
       display: none;
-      margin-top: 10px;
-      padding-top: 10px;
-      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--glass-stroke);
     }
     .collapsible-card.open .collapsible-body {
       display: block;
-      animation: fadeSlide 0.18s ease-out;
-    }
-    @keyframes fadeSlide {
-      from { opacity: 0; transform: translateY(-4px); }
-      to { opacity: 1; transform: translateY(0); }
+      animation: fadeUp 0.2s ease-out;
     }
 
-    label {
-      display: block;
-      font-size: 0.66rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    .top-bar {
-      display: grid;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-      gap: 10px;
-      align-items: end;
-    }
-
-    .month-stepper {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      height: 36px;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 0 4px;
-    }
-
-    .step-btn {
-      width: 26px;
-      height: 26px;
-      border: none;
-      background: transparent;
-      color: var(--accent);
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .month-label { font-size: 0.84rem; font-weight: 700; white-space: nowrap; }
-
-    input, select {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      max-width: 100%;
-      height: 36px;
-      padding: 0 9px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.85rem;
-      font-weight: 600;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    input:focus, select:focus { outline: none; border-color: var(--accent); }
-
-    .overview-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-      gap: 10px;
-      margin-top: 10px;
-      align-items: stretch;
-    }
-
-    .kpi-stack { display: flex; flex-direction: column; gap: 7px; }
-    .kpi-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .kpi-lbl { font-size: 0.65rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.08rem; font-weight: 800; margin-top: 2px; }
-
-    .donut-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .donut-wrap { position: relative; width: 90px; height: 90px; display: grid; place-items: center; }
-    .donut-center { position: absolute; text-align: center; line-height: 1.1; }
-    .donut-pct { font-size: 0.84rem; font-weight: 800; }
-    .donut-sub { font-size: 0.58rem; color: var(--muted); }
-    .donut-legend { display: flex; gap: 7px; margin-top: 6px; font-size: 0.62rem; color: var(--muted); }
-    .leg-item { display: flex; align-items: center; gap: 3px; }
-    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-
-    .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .sec-title { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.3px; }
-    .trend-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 6px; border-radius: 6px; }
-    .trend-up { background: var(--bad-soft); color: var(--bad); }
-    .trend-down { background: var(--ok-soft); color: var(--ok); }
-    .trend-flat { background: var(--warn-soft); color: var(--warn); }
-    .svg-chart { width: 100%; height: 108px; display: block; overflow: visible; }
-
-    .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-    .split-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 10px;
-    }
-    .split-head { display: flex; align-items: center; gap: 5px; font-size: 0.68rem; color: var(--muted); font-weight: 600; }
-    .split-val { font-size: 0.92rem; font-weight: 800; margin-top: 2px; }
-    .split-meta { font-size: 0.64rem; color: var(--muted); margin-top: 2px; }
-
+    /* Buttons & Chips */
     .btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
+      border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub);
       color: var(--text);
-      padding: 6px 10px;
-      border-radius: 9px;
-      font-size: 0.76rem;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.78rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.1s;
+      transition: transform 0.12s, opacity 0.15s;
     }
-    .btn:active, .chip:active { transform: scale(0.97); }
-    .btn-primary { background: var(--accent); color: #04101f; border-color: var(--accent); font-weight: 800; }
-    body:not(.dark) .btn-primary { color: #ffffff; }
+    .btn:active, .chip:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      border: none;
+      font-weight: 700;
+      box-shadow: 0 6px 18px -4px rgba(0, 122, 255, 0.4);
+    }
+    body.dark .btn-primary { color: #04101d; font-weight: 800; }
 
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .chip {
-      border: 1px solid var(--border);
-      background: var(--surface-2);
+      border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub);
       color: var(--text);
-      padding: 4px 8px;
-      border-radius: 7px;
-      font-size: 0.72rem;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.74rem;
       font-weight: 600;
       cursor: pointer;
+      transition: all 0.15s;
     }
-    .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
 
-    .form-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
+    .form-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; margin-bottom: 9px; }
 
+    /* Transaction Items */
     .tx-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--glass-stroke);
     }
-    .tx-item:last-child { border-bottom: none; }
+    .tx-item:last-child { border-bottom: none; padding-bottom: 2px; }
 
     .pill {
       display: inline-block;
-      padding: 2px 5px;
-      border-radius: 5px;
+      padding: 2px 7px;
+      border-radius: 999px;
       font-size: 0.62rem;
       font-weight: 700;
       margin-right: 4px;
@@ -432,69 +600,156 @@
     .p-gen { background: rgba(52, 211, 153, 0.16); color: var(--gen); }
     .p-trf { background: rgba(56, 189, 248, 0.16); color: var(--transfer); }
     .p-cash { background: rgba(251, 191, 36, 0.16); color: var(--cash); }
+    .p-auto { background: var(--accent-soft); color: var(--accent); }
 
-    .tx-name { font-size: 0.84rem; font-weight: 600; }
-    .tx-meta { font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
-    .tx-amt { font-size: 0.86rem; font-weight: 700; white-space: nowrap; }
+    .tx-name { font-size: 0.85rem; font-weight: 600; line-height: 1.35; }
+    .tx-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .tx-amt { font-size: 0.88rem; font-weight: 700; white-space: nowrap; }
 
     .btn-xs {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
       color: var(--text);
-      padding: 4px 7px;
-      border-radius: 6px;
+      padding: 5px 9px;
+      border-radius: 999px;
+      font-family: inherit;
       font-size: 0.68rem;
       font-weight: 600;
       cursor: pointer;
     }
+    .btn-xs:active { transform: scale(0.94); }
 
-    .cat-row { margin-bottom: 9px; }
-    .cat-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px; }
-    .bar-track { height: 7px; background: var(--surface-2); border-radius: 999px; overflow: hidden; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
-    .empty { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 14px 6px; }
+    .cat-row { margin-bottom: 10px; }
+    .cat-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 5px; }
+    .bar-track { height: 8px; background: var(--glass-sub); border-radius: 999px; overflow: hidden; border: 1px solid var(--glass-stroke); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
+    .empty { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 16px 8px; }
 
+    /* iOS 27 Glass Bottom Sheet Modals */
     .modal-bg {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.65);
-      backdrop-filter: blur(3px);
+      background: rgba(3, 7, 18, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       z-index: 99;
       align-items: flex-end;
       justify-content: center;
-      padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+      padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
     }
-    .modal-bg.open { display: flex; }
+    .modal-bg.open { display: flex; animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
     .modal-box {
       width: 100%;
       max-width: 460px;
-      max-height: 85vh;
+      max-height: 86vh;
       overflow-y: auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(32px) saturate(190%);
+      -webkit-backdrop-filter: blur(32px) saturate(190%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), 0 24px 48px rgba(0, 0, 0, 0.45);
+      border-radius: 28px;
+      padding: 16px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--muted);
+      opacity: 0.35;
+      margin: 0 auto 12px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
     .custom-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
+
+    .sub-section-box {
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 18px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .slip-origin-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--glass-sub);
+      border: 1px dashed var(--glass-stroke);
+      border-radius: 12px;
+      padding: 7px 10px;
+      margin-bottom: 10px;
+    }
+
+    .remember-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      margin-bottom: 12px;
+      cursor: pointer;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .remember-box input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--accent);
+      margin: 0;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
+  <div class="ambient-bg">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+    <div class="orb orb-c"></div>
+  </div>
+
   <div class="app">
-    <div class="ptr-indicator mono" id="ptrBar">↓ ลากลงเพื่อซิงค์ข้อมูล</div>
+    <div class="ptr-indicator" id="ptrBar">↓ ลากลงเพื่อซิงค์ข้อมูล</div>
 
     <div class="header">
       <div class="brand">
-        <span class="led" id="statusDot"></span>
-        <h1 class="brand-title mono">ATE // BUDGET</h1>
+        <div class="brand-mark">
+          <img src="icon-180.png" alt="ATE" onerror="this.style.display='none'" />
+        </div>
+        <div class="brand-text-wrap">
+          <div class="brand-title-row">
+            <h1 class="brand-title">ATE Budget</h1>
+            <span class="led" id="statusDot"></span>
+          </div>
+          <div class="brand-sub" id="brandSub">สมาร์ทวอลเล็ตอัตโนมัติ</div>
+        </div>
       </div>
+
       <div class="header-actions">
-        <button class="icon-btn" id="syncBtn" title="ซิงค์ข้อมูล" onclick="syncFromCloud(true)">
-          <span class="sync-icon" id="syncIcon">↻</span>
+        <button class="lang-btn" id="langBtn" onclick="toggleLang()" title="Switch Language">TH</button>
+        <button class="icon-btn" id="syncBtn" onclick="syncFromCloud(true)" title="Sync">
+          <svg id="syncIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
         </button>
-        <button class="icon-btn" title="ตั้งค่ารายจ่ายประจำ" onclick="openPlanModal()">⚙</button>
-        <button class="icon-btn" id="themeBtn" title="สลับธีม" onclick="toggleTheme()">☀</button>
+        <button class="icon-btn" id="planBtn" onclick="openPlanModal()" title="Scheduled Bills">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="4" />
+            <line x1="16" y1="2" x2="16" y2="6" />
+            <line x1="8" y1="2" x2="8" y2="6" />
+            <line x1="3" y1="10" x2="21" y2="10" />
+            <path d="M9 15l2 2 4-4" />
+          </svg>
+        </button>
+        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme"></button>
       </div>
     </div>
 
@@ -506,65 +761,76 @@
     </div>
 
     <div class="tabs">
-      <button class="tab-btn active mono" id="tabBtnLive" onclick="switchTab('live')">LIVE</button>
-      <button class="tab-btn mono" id="tabBtnSum" onclick="switchTab('summary')">ANALYTICS</button>
+      <button class="tab-btn active" id="tabBtnLive" onclick="switchTab('live')">ภาพรวม</button>
+      <button class="tab-btn" id="tabBtnSum" onclick="switchTab('summary')">วิเคราะห์</button>
     </div>
 
+    <!-- HERO OVERVIEW CARD -->
     <div class="card">
       <div class="top-bar">
         <div>
-          <label>MONTH</label>
+          <label id="lblMonth">เดือน</label>
           <div class="month-stepper">
             <button class="step-btn" onclick="changeMonth(-1)">‹</button>
-            <span class="month-label mono" id="monthLabel">ธ.ค. 69</span>
+            <span class="month-label num" id="monthLabel">ธ.ค. 69</span>
             <button class="step-btn" onclick="changeMonth(1)">›</button>
           </div>
         </div>
         <div>
-          <label for="salaryInput">SALARY (฿)</label>
-          <input type="number" id="salaryInput" class="mono" inputmode="decimal" placeholder="0" min="0" step="any" oninput="saveSalary()" onchange="flushCloudSave()" />
+          <label class="label-with-lock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+            <span id="lblIncome">รายรับเดือนนี้</span>
+          </label>
+          <button type="button" class="income-lock-tile" onclick="openIncomeModal()">
+            <span class="income-lock-val num" id="salaryDisplayVal">0 ฿</span>
+            <span class="income-edit-pill" id="incomeActionPill">+ รายรับ</span>
+          </button>
         </div>
       </div>
 
       <div class="overview-grid">
         <div class="kpi-stack">
           <div class="kpi-box">
-            <div class="kpi-lbl">คงเหลือจริง</div>
-            <div class="kpi-val mono" id="netRemainVal">0 ฿</div>
+            <div class="kpi-lbl" id="lblNetRemain">คงเหลือสุทธิ</div>
+            <div class="kpi-val num" id="netRemainVal">0 ฿</div>
           </div>
           <div class="kpi-box">
-            <div class="kpi-lbl">รอหักประจำ · คาดการณ์เหลือ</div>
-            <div class="kpi-val mono" style="font-size:0.92rem;" id="pendingProjectedVal">0 · 0 ฿</div>
+            <div class="kpi-lbl" id="lblPendingProj">รอหักประจำ · คาดการณ์เหลือ</div>
+            <div class="kpi-val-sm num" id="pendingProjectedVal">0 · 0 ฿</div>
           </div>
         </div>
 
         <div class="donut-card">
           <div class="donut-wrap">
-            <svg width="90" height="90" viewBox="0 0 100 100" style="transform:rotate(-90deg);">
-              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--border)" stroke-width="11" />
-              <circle id="arcFixed" cx="50" cy="50" r="38" fill="none" stroke="var(--fixed)" stroke-width="11" stroke-dasharray="0 238.76" />
-              <circle id="arcGen" cx="50" cy="50" r="38" fill="none" stroke="var(--gen)" stroke-width="11" stroke-dasharray="0 238.76" />
-              <circle id="arcRem" cx="50" cy="50" r="38" fill="none" stroke="var(--remain)" stroke-width="11" stroke-dasharray="0 238.76" />
+            <svg width="92" height="92" viewBox="0 0 100 100" style="transform:rotate(-90deg);">
+              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--glass-stroke)" stroke-width="11" />
+              <circle id="arcFixed" cx="50" cy="50" r="38" fill="none" stroke="var(--fixed)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
+              <circle id="arcGen" cx="50" cy="50" r="38" fill="none" stroke="var(--gen)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
+              <circle id="arcRem" cx="50" cy="50" r="38" fill="none" stroke="var(--remain)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
             </svg>
             <div class="donut-center">
-              <div class="donut-pct mono" id="donutPct">0%</div>
-              <div class="donut-sub">USED</div>
+              <div class="donut-pct num" id="donutPct">0%</div>
+              <div class="donut-sub" id="lblUsed">ใช้ไป</div>
             </div>
           </div>
           <div class="donut-legend">
-            <span class="leg-item"><span class="dot" style="background:var(--remain)"></span>เหลือ</span>
-            <span class="leg-item"><span class="dot" style="background:var(--fixed)"></span>ประจำ</span>
-            <span class="leg-item"><span class="dot" style="background:var(--gen)"></span>ทั่วไป</span>
+            <span class="leg-item"><span class="dot" style="background:var(--remain)"></span><span id="legRem">เหลือ</span></span>
+            <span class="leg-item"><span class="dot" style="background:var(--fixed)"></span><span id="legFix">ประจำ</span></span>
+            <span class="leg-item"><span class="dot" style="background:var(--gen)"></span><span id="legGen">ทั่วไป</span></span>
           </div>
         </div>
       </div>
     </div>
 
+    <!-- TAB 1: OVERVIEW -->
     <div class="tab-pane active" id="paneLive">
       <div class="card">
         <div class="chart-head">
-          <span class="sec-title mono">DAILY WAVEFORM</span>
-          <span class="trend-badge trend-flat mono" id="dailyTrendBadge">0.0%</span>
+          <span class="sec-title" id="lblDailyChart">แนวโน้มรายจ่ายรายวัน</span>
+          <span class="trend-badge trend-flat num" id="dailyTrendBadge">0.0%</span>
         </div>
         <svg class="svg-chart" id="dailyChart" viewBox="0 0 340 108" preserveAspectRatio="none"></svg>
       </div>
@@ -572,22 +838,22 @@
       <div class="card">
         <div class="split-grid">
           <div class="split-box">
-            <div class="split-head"><span class="dot" style="background:var(--transfer)"></span>โอนจ่าย</div>
-            <div class="split-val mono" id="trfSumVal">0 ฿</div>
-            <div class="split-meta mono" id="trfSubVal">ประจำ 0 · ทั่วไป 0</div>
+            <div class="split-head"><span class="dot" style="background:var(--transfer)"></span><span id="lblSplitTrf">โอนจ่าย</span></div>
+            <div class="split-val num" id="trfSumVal">0 ฿</div>
+            <div class="split-meta num" id="trfSubVal">ประจำ 0 · ทั่วไป 0</div>
           </div>
           <div class="split-box">
-            <div class="split-head"><span class="dot" style="background:var(--cash)"></span>เงินสด</div>
-            <div class="split-val mono" id="cashSumVal">0 ฿</div>
-            <div class="split-meta mono" id="cashSubVal">ประจำ 0 · ทั่วไป 0</div>
+            <div class="split-head"><span class="dot" style="background:var(--cash)"></span><span id="lblSplitCash">เงินสด</span></div>
+            <div class="split-val num" id="cashSumVal">0 ฿</div>
+            <div class="split-meta num" id="cashSubVal">ประจำ 0 · ทั่วไป 0</div>
           </div>
           <div class="split-box">
-            <div class="split-head"><span class="dot" style="background:var(--fixed)"></span>ประจำ (จ่ายแล้ว)</div>
-            <div class="split-val mono" id="fixedSumVal">0 ฿</div>
+            <div class="split-head"><span class="dot" style="background:var(--fixed)"></span><span id="lblSplitFixed">ประจำ (จ่ายแล้ว)</span></div>
+            <div class="split-val num" id="fixedSumVal">0 ฿</div>
           </div>
           <div class="split-box">
-            <div class="split-head"><span class="dot" style="background:var(--gen)"></span>ทั่วไป</div>
-            <div class="split-val mono" id="genSumVal">0 ฿</div>
+            <div class="split-head"><span class="dot" style="background:var(--gen)"></span><span id="lblSplitGen">ทั่วไป</span></div>
+            <div class="split-val num" id="genSumVal">0 ฿</div>
           </div>
         </div>
       </div>
@@ -595,166 +861,203 @@
       <!-- COLLAPSIBLE MANUAL ENTRY CARD -->
       <div class="card collapsible-card" id="manualCard">
         <div class="collapsible-head" onclick="toggleManualCard()">
-          <div>
-            <div class="collapsible-title">
-              <span style="color:var(--accent);">+</span>
-              <span>บันทึกรายจ่ายเอง</span>
-              <span class="collapsible-sub mono">MANUAL</span>
-            </div>
+          <div class="collapsible-title">
+            <span class="plus-circle">+</span>
+            <span id="lblManualTitle">บันทึกรายจ่ายเอง</span>
           </div>
           <span class="chevron" id="manualChevron">▾</span>
         </div>
 
         <div class="collapsible-body" id="manualBody">
           <div class="chips" id="catChips">
-            <button type="button" class="chip active" onclick="selectCat(this, 'ค่าอาหาร', 'general')">🍔 อาหาร</button>
-            <button type="button" class="chip" onclick="selectCat(this, 'ค่าน้ำมัน', 'general')">⛽ น้ำมัน</button>
-            <button type="button" class="chip" onclick="selectCat(this, 'กาแฟ/น้ำ', 'general')">☕ น้ำ</button>
-            <button type="button" class="chip" onclick="selectCat(this, 'สุขภาพ/ยา', 'general')">💊 ยา</button>
-            <button type="button" class="chip" onclick="selectCat(this, 'ของใช้', 'general')">🛒 ของใช้</button>
-            <button type="button" class="chip" onclick="selectCat(this, 'บิล/ผ่อน', 'fixed')">📄 บิล</button>
-            <button type="button" class="chip" onclick="selectCat(this, 'กดเงินสด', 'general', 'cash')">💵 เงินสด</button>
+            <button type="button" class="chip active" data-cat="ค่าอาหาร" onclick="selectCat(this, 'ค่าอาหาร', 'general')">🍔 อาหาร</button>
+            <button type="button" class="chip" data-cat="ค่าน้ำมัน" onclick="selectCat(this, 'ค่าน้ำมัน', 'general')">⛽ น้ำมัน</button>
+            <button type="button" class="chip" data-cat="กาแฟ/น้ำ" onclick="selectCat(this, 'กาแฟ/น้ำ', 'general')">☕ กาแฟ/น้ำ</button>
+            <button type="button" class="chip" data-cat="สุขภาพ/ยา" onclick="selectCat(this, 'สุขภาพ/ยา', 'general')">💊 ยา</button>
+            <button type="button" class="chip" data-cat="ของใช้" onclick="selectCat(this, 'ของใช้', 'general')">🛒 ของใช้</button>
+            <button type="button" class="chip" data-cat="บิล/ผ่อน" onclick="selectCat(this, 'บิล/ผ่อน', 'fixed')">📄 บิล/ผ่อน</button>
+            <button type="button" class="chip" data-cat="กดเงินสด" onclick="selectCat(this, 'กดเงินสด', 'general', 'cash')">💵 เงินสด</button>
           </div>
 
           <div class="form-2">
             <div>
-              <label for="typeSelect">ประเภท</label>
+              <label for="typeSelect" id="lblFormType">ประเภท</label>
               <select id="typeSelect">
-                <option value="general">ทั่วไป</option>
-                <option value="fixed">ประจำ</option>
+                <option value="general" id="optTypeGen">ทั่วไป</option>
+                <option value="fixed" id="optTypeFix">ประจำ</option>
               </select>
             </div>
             <div>
-              <label for="channelSelect">ช่องทาง</label>
+              <label for="channelSelect" id="lblFormChannel">ช่องทาง</label>
               <select id="channelSelect">
-                <option value="transfer">โอนจ่าย</option>
-                <option value="cash">เงินสด</option>
+                <option value="transfer" id="optChTrf">โอนจ่าย</option>
+                <option value="cash" id="optChCash">เงินสด</option>
               </select>
             </div>
           </div>
 
           <div class="form-2">
             <div>
-              <label for="txDateInput">วันที่</label>
-              <input type="date" id="txDateInput" class="mono" />
+              <label for="txDateInput" id="lblFormDate">วันที่</label>
+              <input type="date" id="txDateInput" class="num" />
             </div>
             <div>
-              <label for="amountInput">ยอดเงิน (฿)</label>
-              <input type="number" id="amountInput" class="mono" inputmode="decimal" placeholder="0" min="0" step="any" />
+              <label for="amountInput" id="lblFormAmt">ยอดเงิน (฿)</label>
+              <input type="number" id="amountInput" class="num" inputmode="decimal" placeholder="0" min="0" step="any" />
             </div>
           </div>
 
           <div class="chips">
-            <button type="button" class="chip mono" onclick="addQuickAmt(50)">+50</button>
-            <button type="button" class="chip mono" onclick="addQuickAmt(100)">+100</button>
-            <button type="button" class="chip mono" onclick="addQuickAmt(500)">+500</button>
-            <button type="button" class="chip mono" onclick="addQuickAmt(1000)">+1,000</button>
-            <button type="button" class="chip" onclick="document.getElementById('amountInput').value=''">ล้าง</button>
+            <button type="button" class="chip num" onclick="addQuickAmt(50)">+50</button>
+            <button type="button" class="chip num" onclick="addQuickAmt(100)">+100</button>
+            <button type="button" class="chip num" onclick="addQuickAmt(500)">+500</button>
+            <button type="button" class="chip num" onclick="addQuickAmt(1000)">+1,000</button>
+            <button type="button" class="chip" id="btnClearAmt" onclick="document.getElementById('amountInput').value=''">ล้าง</button>
           </div>
 
-          <div style="margin-bottom:8px;">
+          <div style="margin-bottom:10px;">
             <input type="text" id="noteInput" placeholder="รายละเอียด (เช่น กดเงินสด, ค่าน้ำมัน)" />
           </div>
 
-          <button class="btn btn-primary" style="width:100%;height:38px;" onclick="addManualExpense()">+ บันทึก</button>
+          <button class="btn btn-primary" id="btnSaveManual" style="width:100%;height:42px;font-size:0.86rem;" onclick="addManualExpense()">+ บันทึกรายจ่าย</button>
         </div>
       </div>
 
       <div class="card">
         <div class="chart-head">
-          <span class="sec-title mono">TRANSACTION LOG</span>
-          <select id="filterSelect" style="width:auto;height:28px;font-size:0.72rem;padding:0 8px;" onchange="render()">
-            <option value="all">ทั้งหมด</option>
-            <option value="transfer">โอนจ่าย</option>
-            <option value="cash">เงินสด</option>
-            <option value="fixed">ประจำ</option>
-            <option value="general">ทั่วไป</option>
+          <span class="sec-title" id="lblTxLog">รายการเคลื่อนไหว</span>
+          <select id="filterSelect" style="width:auto;height:32px;font-size:0.75rem;padding:0 12px;border-radius:999px;" onchange="render()">
+            <option value="all" id="fltAll">ทั้งหมด</option>
+            <option value="transfer" id="fltTrf">โอนจ่าย</option>
+            <option value="cash" id="fltCash">เงินสด</option>
+            <option value="fixed" id="fltFix">ประจำ</option>
+            <option value="general" id="fltGen">ทั่วไป</option>
           </select>
         </div>
         <div id="txList"></div>
       </div>
     </div>
 
+    <!-- TAB 2: ANALYTICS -->
     <div class="tab-pane" id="paneSummary">
       <div class="card">
         <div class="chart-head">
-          <span class="sec-title mono">6-MONTH TREND</span>
-          <span class="trend-badge trend-flat mono" id="monthlyTrendBadge">0.0%</span>
+          <span class="sec-title" id="lblMonthlyChart">แนวโน้มย้อนหลัง 6 เดือน</span>
+          <span class="trend-badge trend-flat num" id="monthlyTrendBadge">0.0%</span>
         </div>
         <svg class="svg-chart" id="monthlyChart" viewBox="0 0 340 112" preserveAspectRatio="none"></svg>
       </div>
 
       <div class="card">
-        <div class="sec-title mono" style="margin-bottom:8px;">CATEGORY BREAKDOWN</div>
+        <div class="sec-title" id="lblCatBreakdown" style="margin-bottom:10px;">สัดส่วนตามหมวดหมู่</div>
         <div id="catSummaryList"></div>
       </div>
 
       <div class="card">
-        <div class="sec-title mono" style="margin-bottom:8px;">DATA I/O</div>
+        <div class="sec-title" id="lblSmartRules" style="margin-bottom:8px;">กฎจำปลายทางอัตโนมัติ</div>
+        <div id="savedRulesList"></div>
+      </div>
+
+      <div class="card">
+        <div class="sec-title" id="lblDataIO" style="margin-bottom:10px;">สำรองและส่งออกข้อมูล</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" onclick="exportJSON()">Export JSON</button>
-          <button class="btn" onclick="document.getElementById('importFile').click()">Import JSON</button>
-          <button class="btn" onclick="exportCSV()">Export CSV</button>
+          <button class="btn" id="btnExpJson" onclick="exportJSON()">ส่งออก JSON</button>
+          <button class="btn" id="btnImpJson" onclick="document.getElementById('importFile').click()">นำเข้า JSON</button>
+          <button class="btn" id="btnExpCsv" onclick="exportCSV()">ส่งออก CSV</button>
           <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
         </div>
       </div>
     </div>
   </div>
 
+  <!-- MODAL 0: LOCKED INCOME & EXTRA INCOME MANAGER -->
+  <div class="modal-bg" id="incomeModal" onclick="if(event.target===this) closeIncomeModal()">
+    <div class="modal-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <span class="sec-title" id="lblIncomeModalTitle">จัดการรายรับประจำเดือน</span>
+        <button class="btn-xs" id="btnCloseIncome" onclick="closeIncomeModal()">ปิด</button>
+      </div>
+
+      <!-- Base Salary Section -->
+      <div class="sub-section-box">
+        <label for="baseSalaryModalInput" id="lblBaseSalaryInput">เงินเดือนหลัก / รายรับตั้งต้น (฿)</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
+          <input type="number" id="baseSalaryModalInput" class="num" inputmode="decimal" placeholder="0" min="0" step="any" />
+          <button class="btn btn-primary" id="btnSaveBaseSalary" style="height:40px;padding:0 16px;" onclick="saveBaseSalaryFromModal()">บันทึก</button>
+        </div>
+      </div>
+
+      <!-- Add Extra Income Section -->
+      <div class="sub-section-box">
+        <label id="lblExtraIncomeHead">บวกรายรับเพิ่มระหว่างเดือน (โบนัส / เงินเสริม)</label>
+        <div class="form-2" style="margin-bottom:8px;">
+          <input type="text" id="extraIncomeNote" placeholder="เช่น โบนัส, ค่าคอม, เงินคืน" />
+          <input type="number" id="extraIncomeAmt" class="num" inputmode="decimal" placeholder="ยอดเงิน (฿)" min="0" step="any" />
+        </div>
+        <button class="btn" id="btnAddExtraIncome" style="width:100%;height:38px;border-color:var(--accent);color:var(--accent);font-weight:700;" onclick="addExtraIncome()">+ เพิ่มรายรับเสริม</button>
+      </div>
+
+      <div class="sec-title" id="lblIncomeBreakdownTitle" style="margin-bottom:6px;">สรุปรายรับในเดือนนี้</div>
+      <div id="incomeHistoryList"></div>
+    </div>
+  </div>
+
   <!-- MODAL 1: FIXED PLANS -->
   <div class="modal-bg" id="planModal" onclick="if(event.target===this) closePlanModal()">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
-        <span class="sec-title mono">SCHEDULED BILLS</span>
-        <button class="btn-xs" onclick="closePlanModal()">ปิด</button>
+        <span class="sec-title" id="lblPlanModalTitle">ตั้งค่ารายจ่ายประจำล่วงหน้า</span>
+        <button class="btn-xs" id="btnClosePlan" onclick="closePlanModal()">ปิด</button>
       </div>
 
       <div class="form-2">
         <div>
-          <label for="planName">ชื่อรายการ</label>
-          <input type="text" id="planName" placeholder="เช่น ผ่อนรถ, ผ่อนของ" />
+          <label for="planName" id="lblPlanName">ชื่อรายการ</label>
+          <input type="text" id="planName" placeholder="เช่น ผ่อนรถ, ค่าเน็ต" />
         </div>
         <div>
-          <label for="planDueDay">วันครบกำหนด (1-31)</label>
-          <input type="number" id="planDueDay" class="mono" min="1" max="31" placeholder="25" />
+          <label for="planDueDay" id="lblPlanDue">วันครบกำหนด (1-31)</label>
+          <input type="number" id="planDueDay" class="num" min="1" max="31" placeholder="25" />
         </div>
       </div>
 
-      <div style="margin-bottom:8px;">
-        <label for="planMode">รูปแบบรอบบิล</label>
+      <div style="margin-bottom:9px;">
+        <label for="planMode" id="lblPlanMode">รูปแบบรอบบิล</label>
         <select id="planMode" onchange="updatePlanModeUI()">
-          <option value="RANGE">ช่วงเดือน (ยอดคงที่จนครบงวด)</option>
-          <option value="CUSTOM">ระบุรายเดือน (ยอดไม่เท่ากัน)</option>
-          <option value="ALL">ทุกเดือน (ยอดคงที่)</option>
+          <option value="RANGE" id="optModeRange">ช่วงเดือน (ยอดคงที่จนครบงวด)</option>
+          <option value="CUSTOM" id="optModeCustom">ระบุรายเดือน (ยอดไม่เท่ากัน)</option>
+          <option value="ALL" id="optModeAll">ทุกเดือน (ยอดคงที่)</option>
         </select>
       </div>
 
       <div id="modeFixedAmtBox">
-        <div style="margin-bottom:8px;">
-          <label for="planAmount">ยอดต่อเดือน (฿)</label>
-          <input type="number" id="planAmount" class="mono" inputmode="decimal" placeholder="0" min="0" step="any" />
+        <div style="margin-bottom:9px;">
+          <label for="planAmount" id="lblPlanAmt">ยอดต่อเดือน (฿)</label>
+          <input type="number" id="planAmount" class="num" inputmode="decimal" placeholder="0" min="0" step="any" />
         </div>
         <div class="form-2" id="rangeMonthBox">
           <div>
-            <label for="planStartMonth">เริ่มเดือน</label>
-            <input type="month" id="planStartMonth" class="mono" />
+            <label for="planStartMonth" id="lblPlanStart">เริ่มเดือน</label>
+            <input type="month" id="planStartMonth" class="num" />
           </div>
           <div>
-            <label for="planEndMonth">ถึงเดือน</label>
-            <input type="month" id="planEndMonth" class="mono" />
+            <label for="planEndMonth" id="lblPlanEnd">ถึงเดือน</label>
+            <input type="month" id="planEndMonth" class="num" />
           </div>
         </div>
       </div>
 
-      <div id="modeCustomBox" style="display:none;margin-bottom:8px;">
-        <label>กำหนดยอดแต่ละเดือน</label>
+      <div id="modeCustomBox" style="display:none;margin-bottom:10px;">
+        <label id="lblCustomMonths">กำหนดยอดแต่ละเดือน</label>
         <div id="customRows"></div>
-        <button type="button" class="btn-xs" style="margin-top:4px;" onclick="addCustomRow()">+ เพิ่มเดือน</button>
+        <button type="button" class="btn-xs" id="btnAddCustomMonth" style="margin-top:4px;" onclick="addCustomRow()">+ เพิ่มเดือน</button>
       </div>
 
-      <button class="btn btn-primary" style="width:100%;height:36px;margin-bottom:12px;" onclick="addFixedPlan()">+ บันทึกรายการประจำ</button>
+      <button class="btn btn-primary" id="btnSavePlan" style="width:100%;height:40px;margin-bottom:14px;" onclick="addFixedPlan()">+ บันทึกรายการประจำ</button>
 
-      <div class="sec-title mono" style="margin-bottom:6px;" id="planListTitle">ACTIVE PLANS</div>
+      <div class="sec-title" style="margin-bottom:6px;" id="planListTitle">รายการประจำเดือนนี้</div>
       <div id="planList"></div>
     </div>
   </div>
@@ -762,45 +1065,53 @@
   <!-- MODAL 2: EDIT / CLASSIFY TX -->
   <div class="modal-bg" id="classifyModal" onclick="if(event.target===this) closeClassifyModal()">
     <div class="modal-box">
+      <div class="sheet-handle"></div>
       <div class="modal-head">
-        <span class="sec-title mono">EDIT TRANSACTION</span>
-        <button class="btn-xs" onclick="closeClassifyModal()">ปิด</button>
+        <span class="sec-title" id="lblClsModalTitle">แก้ไขรายการ</span>
+        <button class="btn-xs" id="btnCloseCls" onclick="closeClassifyModal()">ปิด</button>
       </div>
 
-      <div style="margin-bottom:8px;">
-        <label for="clsNote">รายละเอียด (จ่ายค่าอะไร)</label>
+      <div class="slip-origin-hint" id="clsOriginHint" style="display:none;"></div>
+
+      <div style="margin-bottom:9px;">
+        <label for="clsNote" id="lblClsNote">รายละเอียด (จ่ายค่าอะไร)</label>
         <input type="text" id="clsNote" placeholder="เช่น ค่าน้ำมัน, ค่ายา, ค่าอาหาร" />
       </div>
 
       <div class="form-2">
         <div>
-          <label for="clsCategory">หมวดหมู่</label>
+          <label for="clsCategory" id="lblClsCat">หมวดหมู่</label>
           <select id="clsCategory">
-            <option value="ค่าอาหาร">ค่าอาหาร</option>
-            <option value="ค่าน้ำมัน">ค่าน้ำมัน</option>
-            <option value="กาแฟ/น้ำ">กาแฟ/น้ำ</option>
-            <option value="สุขภาพ/ยา">สุขภาพ/ยา</option>
-            <option value="ของใช้">ของใช้</option>
-            <option value="บิล/ผ่อน">บิล/ผ่อน</option>
-            <option value="กดเงินสด">กดเงินสด</option>
-            <option value="อื่นๆ">อื่นๆ</option>
+            <option value="ค่าอาหาร" data-cat-opt="ค่าอาหาร">ค่าอาหาร</option>
+            <option value="ค่าน้ำมัน" data-cat-opt="ค่าน้ำมัน">ค่าน้ำมัน</option>
+            <option value="กาแฟ/น้ำ" data-cat-opt="กาแฟ/น้ำ">กาแฟ/น้ำ</option>
+            <option value="สุขภาพ/ยา" data-cat-opt="สุขภาพ/ยา">สุขภาพ/ยา</option>
+            <option value="ของใช้" data-cat-opt="ของใช้">ของใช้</option>
+            <option value="บิล/ผ่อน" data-cat-opt="บิล/ผ่อน">บิล/ผ่อน</option>
+            <option value="กดเงินสด" data-cat-opt="กดเงินสด">กดเงินสด</option>
+            <option value="อื่นๆ" data-cat-opt="อื่นๆ">อื่นๆ</option>
           </select>
         </div>
         <div>
-          <label for="clsType">ประเภท</label>
+          <label for="clsType" id="lblClsType">ประเภท</label>
           <select id="clsType" onchange="togglePlanLinkBox()">
-            <option value="general">ทั่วไป</option>
-            <option value="fixed">ประจำ</option>
+            <option value="general" id="optClsGen">ทั่วไป</option>
+            <option value="fixed" id="optClsFix">ประจำ</option>
           </select>
         </div>
       </div>
 
       <div id="planLinkBox" style="display:none;margin-bottom:10px;">
-        <label for="clsPlanSelect">ตัดรายการประจำที่ตั้งไว้</label>
+        <label for="clsPlanSelect" id="lblClsPlanLink">ตัดรายการประจำที่ตั้งไว้</label>
         <select id="clsPlanSelect"></select>
       </div>
 
-      <button class="btn btn-primary" style="width:100%;height:38px;" onclick="saveClassification()">บันทึกการแก้ไข</button>
+      <label class="remember-box" id="rememberRuleWrap" style="display:none;">
+        <input type="checkbox" id="clsRememberRule" />
+        <span id="rememberRuleLabel">จำปลายทางนี้ไว้จัดหมวดอัตโนมัติในครั้งถัดไป</span>
+      </label>
+
+      <button class="btn btn-primary" id="btnSaveCls" style="width:100%;height:42px;" onclick="saveClassification()">บันทึกการแก้ไข</button>
     </div>
   </div>
 
@@ -808,9 +1119,371 @@
     const SYNC_URL = "https://script.google.com/macros/s/AKfycbzdBWX0mdVEw2xXNXP4F7kUowVoeFXKgQC0H6JZdkwvKlTBb_NpiSXMuefAvGc5VMgf/exec";
     const STORAGE_KEY = "ate_budget_telemetry_v6";
     const THEME_KEY = "ate_budget_theme_v6";
+    const LANG_KEY = "ate_budget_lang_v1";
     const CIRC = 2 * Math.PI * 38;
-    const SHORT_MONTHS = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
 
+    const MONTHS_TH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
+    const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    const CAT_TRANSLATIONS = {
+      "ค่าอาหาร": { th: "ค่าอาหาร", en: "Food & Dining", chipTh: "🍔 อาหาร", chipEn: "🍔 Food" },
+      "ค่าน้ำมัน": { th: "ค่าน้ำมัน", en: "Fuel & EV", chipTh: "⛽ น้ำมัน", chipEn: "⛽ Fuel" },
+      "กาแฟ/น้ำ": { th: "กาแฟ/น้ำ", en: "Coffee & Drinks", chipTh: "☕ กาแฟ/น้ำ", chipEn: "☕ Drinks" },
+      "สุขภาพ/ยา": { th: "สุขภาพ/ยา", en: "Health & Meds", chipTh: "💊 ยา", chipEn: "💊 Health" },
+      "ของใช้": { th: "ของใช้", en: "Shopping", chipTh: "🛒 ของใช้", chipEn: "🛒 Shopping" },
+      "บิล/ผ่อน": { th: "บิล/ผ่อน", en: "Bills & Loans", chipTh: "📄 บิล/ผ่อน", chipEn: "📄 Bills" },
+      "กดเงินสด": { th: "กดเงินสด", en: "Cash Withdrawal", chipTh: "💵 เงินสด", chipEn: "💵 Cash Out" },
+      "อื่นๆ": { th: "อื่นๆ", en: "Other", chipTh: "✨ อื่นๆ", chipEn: "✨ Other" }
+    };
+
+    const I18N = {
+      th: {
+        brandSub: "สมาร์ทวอลเล็ตอัตโนมัติ",
+        ptrPull: "↓ ลากลงเพื่อซิงค์ข้อมูล",
+        ptrRelease: "↻ ปล่อยเพื่อซิงค์ข้อมูล",
+        tabLive: "ภาพรวม",
+        tabSum: "วิเคราะห์",
+        lblMonth: "เดือน",
+        lblIncome: "รายรับเดือนนี้",
+        incomeSetBtn: "ตั้งค่ารายรับ",
+        incomeManageBtn: "+ รายรับ / แก้ไข",
+        lblNetRemain: "คงเหลือสุทธิ",
+        lblPendingProj: "รอหักประจำ · คาดการณ์เหลือ",
+        lblUsed: "ใช้ไป",
+        legRem: "เหลือ",
+        legFix: "ประจำ",
+        legGen: "ทั่วไป",
+        lblDailyChart: "แนวโน้มรายจ่ายรายวัน",
+        noSignal: "ยังไม่มีรายการในเดือนนี้",
+        lblSplitTrf: "โอนจ่าย",
+        lblSplitCash: "เงินสด",
+        lblSplitFixed: "ประจำ (จ่ายแล้ว)",
+        lblSplitGen: "ทั่วไป",
+        splitSubFmt: (f, g) => `ประจำ ${f} · ทั่วไป ${g}`,
+        lblManualTitle: "บันทึกรายจ่ายเอง",
+        lblFormType: "ประเภท",
+        optTypeGen: "ทั่วไป",
+        optTypeFix: "ประจำ",
+        lblFormChannel: "ช่องทาง",
+        optChTrf: "โอนจ่าย",
+        optChCash: "เงินสด",
+        lblFormDate: "วันที่",
+        lblFormAmt: "ยอดเงิน (฿)",
+        btnClearAmt: "ล้าง",
+        notePlaceholder: "รายละเอียด (เช่น กดเงินสด, ค่าน้ำมัน)",
+        btnSaveManual: "+ บันทึกรายจ่าย",
+        lblTxLog: "รายการเคลื่อนไหว",
+        fltAll: "ทั้งหมด",
+        fltTrf: "โอนจ่าย",
+        fltCash: "เงินสด",
+        fltFix: "ประจำ",
+        fltGen: "ทั่วไป",
+        emptyTx: "ยังไม่มีรายการ",
+        pillFixed: "ประจำ",
+        pillGen: "ทั่วไป",
+        pillCash: "เงินสด",
+        pillTrf: "โอน",
+        pillAuto: "ออโต้",
+        btnEdit: "แก้ไข",
+        lblMonthlyChart: "แนวโน้มย้อนหลัง 6 เดือน",
+        lblCatBreakdown: "สัดส่วนตามหมวดหมู่",
+        emptyData: "ไม่มีข้อมูล",
+        lblSmartRules: "กฎจำปลายทางอัตโนมัติ",
+        emptyRules: "ยังไม่มีชื่อปลายทางที่สั่งจำเพิ่ม (ระบบจับชื่อร้านค้า/ปั๊ม/คาเฟ่/บิลพื้นฐานให้อัตโนมัติอยู่แล้ว)",
+        btnDelete: "ลบ",
+        lblDataIO: "สำรองและส่งออกข้อมูล",
+        btnExpJson: "ส่งออก JSON",
+        btnImpJson: "นำเข้า JSON",
+        btnExpCsv: "ส่งออก CSV",
+        close: "ปิด",
+        lblIncomeModalTitle: "จัดการรายรับประจำเดือน",
+        lblBaseSalaryInput: "เงินเดือนหลัก / รายรับตั้งต้น (฿)",
+        btnSaveBaseSalary: "บันทึก",
+        lblExtraIncomeHead: "บวกรายรับเพิ่มระหว่างเดือน (โบนัส / รายได้เสริม)",
+        extraNotePh: "เช่น โบนัส, ค่าคอม, เงินคืน",
+        extraAmtPh: "ยอดเงิน (฿)",
+        btnAddExtraIncome: "+ เพิ่มรายรับเสริม",
+        lblIncomeBreakdownTitle: "สรุปรายรับในเดือนนี้",
+        baseSalaryItemName: "เงินเดือนหลักตั้งต้น",
+        extraIncomeDefaultName: "รายรับเสริม",
+        emptyIncome: "ยังไม่ได้ตั้งค่ารายรับในเดือนนี้",
+        toastSavedIncome: "บันทึกรายรับเรียบร้อย",
+        lblPlanModalTitle: "ตั้งค่ารายจ่ายประจำล่วงหน้า",
+        lblPlanName: "ชื่อรายการ",
+        planNamePh: "เช่น ผ่อนรถ, ค่าเน็ต",
+        lblPlanDue: "วันครบกำหนด (1-31)",
+        lblPlanMode: "รูปแบบรอบบิล",
+        optModeRange: "ช่วงเดือน (ยอดคงที่จนครบงวด)",
+        optModeCustom: "ระบุรายเดือน (ยอดไม่เท่ากัน)",
+        optModeAll: "ทุกเดือน (ยอดคงที่)",
+        lblPlanAmt: "ยอดต่อเดือน (฿)",
+        lblPlanStart: "เริ่มเดือน",
+        lblPlanEnd: "ถึงเดือน",
+        lblCustomMonths: "กำหนดยอดแต่ละเดือน",
+        btnAddCustomMonth: "+ เพิ่มเดือน",
+        btnSavePlan: "+ บันทึกรายการประจำ",
+        activePlansTitle: (m) => `รายการประจำ (${m})`,
+        emptyPlans: "ไม่มีรายการประจำในเดือนนี้",
+        paidPill: "จ่ายแล้ว",
+        unpaidPill: "รอหัก",
+        dueDayFmt: (d, m) => `วันที่ ${d} · ${m}`,
+        modeAllTxt: "ทุกเดือน",
+        modeCustomTxt: "รายเดือน",
+        lblClsModalTitle: "แก้ไขรายการ",
+        lblClsNote: "รายละเอียด (จ่ายค่าอะไร)",
+        clsNotePh: "เช่น ค่าน้ำมัน, ค่ายา, ค่าอาหาร",
+        lblClsCat: "หมวดหมู่",
+        lblClsType: "ประเภท",
+        lblClsPlanLink: "ตัดรายการประจำที่ตั้งไว้",
+        noPlanLinkOpt: "-- ไม่ผูกบิล (ประจำทั่วไป) --",
+        paidSuffix: " [จ่ายแล้ว]",
+        btnSaveCls: "บันทึกการแก้ไข",
+        originHintPrefix: "ปลายทางจากสลิป: ",
+        rememberFmt: (name) => `จำปลายทาง "${name}" ไว้จัดหมวดออโต้ครั้งหน้า`,
+        alertOverdue: "เลยกำหนด: ",
+        alertToday: "ครบกำหนดวันนี้: ",
+        alertTmr: "พรุ่งนี้ครบกำหนด: ",
+        toastSyncOk: "ซิงค์ข้อมูลล่าสุดเรียบร้อย",
+        toastAutoPrefix: "ซิงค์ออโต้: ",
+        toastOfflineErr: "ออฟไลน์: ซิงค์ข้อมูลไม่สำเร็จ",
+        toastSavedExp: (n, a) => `บันทึก ${n} (-${a} ฿) แล้ว`,
+        errAmtZero: "กรอกยอดเงินมากกว่า 0",
+        confirmDelTx: (n, a) => `ลบรายการ "${n}" (${a} ฿)?`,
+        confirmDelRule: (n) => `ลบกฎจำชื่อปลายทาง "${n}"?`,
+        confirmDelIncome: (n, a) => `ลบรายรับเสริม "${n}" (+${a} ฿)?`,
+        errPlanFields: "กรอกชื่อรายการและวันครบกำหนด (1-31)",
+        errPlanAmt: "กรอกยอดต่อเดือนให้ถูกต้อง",
+        errPlanRange: "ตรวจสอบช่วงเดือนให้ถูกต้อง",
+        errPlanCustom: "กรอกยอดอย่างน้อย 1 เดือน",
+        promptEditPlanMonth: (n, m) => `แก้ไขยอด "${n}" เฉพาะเดือน ${m} (ใส่ 0 เพื่อยกเว้นเดือนนี้):`,
+        errInvalidAmt: "ยอดเงินไม่ถูกต้อง",
+        confirmDelPlan: "ลบรายการประจำนี้ทั้งหมด?",
+        errInvalidFile: "ไฟล์ไม่ถูกต้อง",
+        errReadFile: "อ่านไฟล์ไม่สำเร็จ",
+        importSuccess: "นำเข้าและซิงค์ขึ้น Cloud สำเร็จ"
+      },
+      en: {
+        brandSub: "Automated Smart Wallet",
+        ptrPull: "↓ Pull down to sync",
+        ptrRelease: "↻ Release to sync",
+        tabLive: "Overview",
+        tabSum: "Analytics",
+        lblMonth: "Month",
+        lblIncome: "Monthly Income",
+        incomeSetBtn: "Set Income",
+        incomeManageBtn: "+ Add / Edit",
+        lblNetRemain: "Available Balance",
+        lblPendingProj: "Pending Bills · Projected",
+        lblUsed: "Used",
+        legRem: "Left",
+        legFix: "Fixed",
+        legGen: "General",
+        lblDailyChart: "Daily Spending",
+        noSignal: "No transactions this month",
+        lblSplitTrf: "Transfer",
+        lblSplitCash: "Cash",
+        lblSplitFixed: "Fixed (Paid)",
+        lblSplitGen: "General",
+        splitSubFmt: (f, g) => `Fixed ${f} · Gen ${g}`,
+        lblManualTitle: "Add Expense Manually",
+        lblFormType: "Type",
+        optTypeGen: "General",
+        optTypeFix: "Fixed",
+        lblFormChannel: "Channel",
+        optChTrf: "Bank Transfer",
+        optChCash: "Cash",
+        lblFormDate: "Date",
+        lblFormAmt: "Amount (฿)",
+        btnClearAmt: "Clear",
+        notePlaceholder: "Note (e.g. Lunch, Fuel, Cash out)",
+        btnSaveManual: "+ Save Expense",
+        lblTxLog: "Transactions",
+        fltAll: "All",
+        fltTrf: "Transfer",
+        fltCash: "Cash",
+        fltFix: "Fixed",
+        fltGen: "General",
+        emptyTx: "No transactions yet",
+        pillFixed: "Fixed",
+        pillGen: "General",
+        pillCash: "Cash",
+        pillTrf: "Transfer",
+        pillAuto: "Auto",
+        btnEdit: "Edit",
+        lblMonthlyChart: "6-Month Trend",
+        lblCatBreakdown: "Category Breakdown",
+        emptyData: "No data yet",
+        lblSmartRules: "Smart Auto-Rules",
+        emptyRules: "No custom recipient rules saved yet (built-in merchant detection is active)",
+        btnDelete: "Delete",
+        lblDataIO: "Backup & Export",
+        btnExpJson: "Export JSON",
+        btnImpJson: "Import JSON",
+        btnExpCsv: "Export CSV",
+        close: "Close",
+        lblIncomeModalTitle: "Manage Monthly Income",
+        lblBaseSalaryInput: "Base Salary / Primary Income (฿)",
+        btnSaveBaseSalary: "Save",
+        lblExtraIncomeHead: "Add Extra Income (Bonus / Side Income)",
+        extraNotePh: "e.g. Bonus, Refund, Freelance",
+        extraAmtPh: "Amount (฿)",
+        btnAddExtraIncome: "+ Add Extra Income",
+        lblIncomeBreakdownTitle: "This Month's Income Summary",
+        baseSalaryItemName: "Base Salary",
+        extraIncomeDefaultName: "Extra Income",
+        emptyIncome: "No income set for this month",
+        toastSavedIncome: "Income updated",
+        lblPlanModalTitle: "Scheduled Bills",
+        lblPlanName: "Bill Name",
+        planNamePh: "e.g. Car Loan, Fiber Internet",
+        lblPlanDue: "Due Day (1-31)",
+        lblPlanMode: "Billing Cycle",
+        optModeRange: "Month Range (Fixed until end)",
+        optModeCustom: "Custom Monthly Amounts",
+        optModeAll: "Every Month (Fixed)",
+        lblPlanAmt: "Monthly Amount (฿)",
+        lblPlanStart: "Start Month",
+        lblPlanEnd: "End Month",
+        lblCustomMonths: "Set Amount per Month",
+        btnAddCustomMonth: "+ Add Month",
+        btnSavePlan: "+ Save Scheduled Bill",
+        activePlansTitle: (m) => `Scheduled Bills (${m})`,
+        emptyPlans: "No scheduled bills this month",
+        paidPill: "Paid",
+        unpaidPill: "Pending",
+        dueDayFmt: (d, m) => `Day ${d} · ${m}`,
+        modeAllTxt: "Monthly",
+        modeCustomTxt: "Custom",
+        lblClsModalTitle: "Edit Transaction",
+        lblClsNote: "Description",
+        clsNotePh: "e.g. Fuel, Pharmacy, Dinner",
+        lblClsCat: "Category",
+        lblClsType: "Type",
+        lblClsPlanLink: "Match Scheduled Bill",
+        noPlanLinkOpt: "-- None (General Fixed) --",
+        paidSuffix: " [Paid]",
+        btnSaveCls: "Save Changes",
+        originHintPrefix: "Slip Recipient: ",
+        rememberFmt: (name) => `Remember "${name}" for auto-category next time`,
+        alertOverdue: "Overdue: ",
+        alertToday: "Due Today: ",
+        alertTmr: "Due Tomorrow: ",
+        toastSyncOk: "Synced latest cloud data",
+        toastAutoPrefix: "Auto-synced: ",
+        toastOfflineErr: "Offline: Could not sync",
+        toastSavedExp: (n, a) => `Saved ${n} (-${a} ฿)`,
+        errAmtZero: "Please enter an amount greater than 0",
+        confirmDelTx: (n, a) => `Delete "${n}" (${a} ฿)?`,
+        confirmDelRule: (n) => `Remove saved rule for "${n}"?`,
+        confirmDelIncome: (n, a) => `Delete extra income "${n}" (+${a} ฿)?`,
+        errPlanFields: "Enter bill name and due day (1-31)",
+        errPlanAmt: "Enter a valid monthly amount",
+        errPlanRange: "Check start and end months",
+        errPlanCustom: "Enter at least 1 month amount",
+        promptEditPlanMonth: (n, m) => `Override "${n}" amount for ${m} only (enter 0 to skip this month):`,
+        errInvalidAmt: "Invalid amount",
+        confirmDelPlan: "Delete this scheduled bill across all months?",
+        errInvalidFile: "Invalid JSON file",
+        errReadFile: "Could not read file",
+        importSuccess: "Imported and synced to Cloud!"
+      }
+    };
+
+    const BUILTIN_MERCHANT_RULES = [
+      {
+        category: "ค่าน้ำมัน",
+        type: "general",
+        keywords: [
+          "ปตท", "พีทีที", "ptt", "or station", "ptt station",
+          "บางจาก", "bangchak", "bcp",
+          "เชลล์", "shell",
+          "คาลเท็กซ์", "caltex", "สตาร์ ปิโตรเลียม",
+          "พีทีจี", "ptg", "เอ็นเนอยี",
+          "ซัสโก้", "susco", "เอสโซ่", "esso",
+          "ปั๊ม", "บริการน้ำมัน", "ปิโตรเลียม", "petroleum",
+          "แก๊ส", "lpg", "ngv",
+          "ev station", "pluze", "pea volta", "elexa", "revercharger"
+        ]
+      },
+      {
+        category: "กาแฟ/น้ำ",
+        type: "general",
+        keywords: [
+          "cafe amazon", "คาเฟ่อเมซอน", "คาเฟ่ อเมซอน", "อเมซอน", "amazon",
+          "พันธุ์ไทย", "กาแฟพันธุ์ไทย", "punthai",
+          "อินทนิล", "inthanin",
+          "starbucks", "สตาร์บัค", "คอฟฟี่ คอนเซ็ปต์",
+          "all cafe", "ออลล์คาเฟ่",
+          "เต่าบิน", "taobin", "tao bin", "ฟอร์ท เวนดิ้ง",
+          "kamu", "คามุ", "koi the", "ชาตรามือ", "cha tra mue",
+          "nose tea", "bearhouse", "แบร์เฮาส์", "มี่เสวี่ย", "mixue",
+          "คาเฟ่", "cafe", "coffee", "กาแฟ", "ชานม", "ร้านน้ำ"
+        ]
+      },
+      {
+        category: "สุขภาพ/ยา",
+        type: "general",
+        keywords: [
+          "โรงพยาบาล", "รพ.", "hospital", "เวชการ", "การแพทย์",
+          "คลินิก", "clinic", "ทันตกรรม", "ทำฟัน", "dental",
+          "ร้านยา", "ขายยา", "เภสัช", "pharmacy", "drugstore",
+          "ฟาสซิโน", "fascino", "กรุงเทพดุสิตเวชการ",
+          "วัตสัน", "watsons", "บู๊ทส์", "boots"
+        ]
+      },
+      {
+        category: "ค่าอาหาร",
+        type: "general",
+        keywords: [
+          "grab", "แกร็บ", "line man", "lineman", "ไลน์แมน", "วงใน", "wongnai",
+          "foodpanda", "ฟู้ดแพนด้า", "robinhood",
+          "ตี๋น้อย", "tee noi", "บีเอ็นเอ็น เรสเตอรองท์",
+          "สุกี้", "suki", "ชาบู", "shabu", "เอ็มเค", "mk restaurant",
+          "kfc", "เคเอฟซี", "คิวเอสอาร์", "mcdonald", "แมคโดนัลด์", "แมคไทย",
+          "pizza", "พิซซ่า", "bonchon", "บอนชอน", "sizzler", "ซิซซ์เล่อร์",
+          "บาร์บีคิวพลาซ่า", "bar b q", "ฟู้ดแพชชั่น",
+          "yayoi", "ยาโยอิ", "fuji", "ฟูจิ", "oishi", "โออิชิ",
+          "chester", "เชสเตอร์", "subway", "burger king", "เบอร์เกอร์คิง",
+          "mister donut", "มิสเตอร์โดนัท", "dunkin", "ดังกิ้น", "auntie anne",
+          "after you", "อาฟเตอร์ยู", "s&p", "เอส แอนด์ พี", "swensen", "สเวนเซ่น",
+          "ร้านอาหาร", "ภัตตาคาร", "ข้าวมันไก่", "ก๋วยเตี๋ยว", "ตามสั่ง",
+          "ข้าวแกง", "ส้มตำ", "หมูกระทะ", "ปิ้งย่าง", "บุฟเฟต์", "buffet",
+          "เบเกอรี่", "bakery", "kitchen", "food"
+        ]
+      },
+      {
+        category: "ของใช้",
+        type: "general",
+        keywords: [
+          "7-eleven", "7-11", "cp all", "ซีพี ออลล์", "ซีพีออลล์",
+          "lotus", "โลตัส", "เอก-ชัย", "ek-chai", "ซีพี แอ็กซ์ตร้า", "cp axtra",
+          "big c", "บิ๊กซี", "makro", "แม็คโคร",
+          "cj more", "ซีเจ มอร์", "ซีเจ เอ็กซ์เพรส", "cj express", "ถูกดี",
+          "tops", "ท็อปส์", "เซ็นทรัล ฟู้ด", "central", "เซ็นทรัล", "robinson", "โรบินสัน",
+          "homepro", "โฮมโปร", "ไทวัสดุ", "บุญถาวร", "ikea", "อิเกีย", "อิคาโน่",
+          "mr.diy", "mr diy", "มิสเตอร์.ดี.ไอ.วาย", "daiso", "ไดโซะ", "moshi", "โมชิ",
+          "shopee", "ช้อปปี้", "lazada", "ลาซาด้า", "tiktok shop",
+          "donki", "ดองกิ", "lawson", "ลอว์สัน", "familymart", "maxvalu", "นายอินทร์"
+        ]
+      },
+      {
+        category: "บิล/ผ่อน",
+        type: "general",
+        keywords: [
+          "การไฟฟ้า", "pea", "mea", "การประปา", "pwa", "mwa",
+          "ais", "เอไอเอส", "แอดวานซ์ อินโฟร์", "แอดวานซ์ ไวร์เลส", "awn",
+          "true", "ทรู มูฟ", "ทรูอินเทอร์เน็ต", "ทรู คอร์ป", "dtac", "ดีแทค",
+          "3bb", "ทริปเปิลที", "โทรคมนาคม",
+          "บัตรเครดิต", "สินเชื่อ", "ลิสซิ่ง", "leasing", "ไฟแนนซ์", "finance",
+          "อิออน", "aeon", "เฟิร์สช้อยส์", "first choice", "กรุงศรี ออโต้",
+          "ktc", "บัตรกรุงไทย", "cardx", "คาร์ดเอกซ์",
+          "ประกัน", "insurance", "aia", "เอไอเอ", "เมืองไทยประกัน", "ไทยประกัน", "fwd",
+          "easy pass", "m-flow", "ทางพิเศษ"
+        ]
+      }
+    ];
+
+    let currentLang = "th";
     let currentYear, currentMonthIdx;
     let selectedCategory = "ค่าอาหาร";
     let editingTxId = null;
@@ -820,6 +1493,240 @@
     let lastSyncTime = 0;
     let lastPushTime = 0;
     let lastTodayISO = "";
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.th[key] || key;
+    }
+
+    function tCat(catKey) {
+      const entry = CAT_TRANSLATIONS[catKey];
+      if (!entry) return catKey || t("อื่นๆ");
+      return currentLang === "en" ? entry.en : entry.th;
+    }
+
+    function applyLanguageUI() {
+      document.documentElement.lang = currentLang;
+      document.getElementById("langBtn").textContent = currentLang.toUpperCase();
+      document.getElementById("brandSub").textContent = t("brandSub");
+      document.getElementById("ptrBar").textContent = t("ptrPull");
+      document.getElementById("tabBtnLive").textContent = t("tabLive");
+      document.getElementById("tabBtnSum").textContent = t("tabSum");
+      document.getElementById("lblMonth").textContent = t("lblMonth");
+      document.getElementById("lblIncome").textContent = t("lblIncome");
+      document.getElementById("lblNetRemain").textContent = t("lblNetRemain");
+      document.getElementById("lblPendingProj").textContent = t("lblPendingProj");
+      document.getElementById("lblUsed").textContent = t("lblUsed");
+      document.getElementById("legRem").textContent = t("legRem");
+      document.getElementById("legFix").textContent = t("legFix");
+      document.getElementById("legGen").textContent = t("legGen");
+      document.getElementById("lblDailyChart").textContent = t("lblDailyChart");
+      document.getElementById("lblSplitTrf").textContent = t("lblSplitTrf");
+      document.getElementById("lblSplitCash").textContent = t("lblSplitCash");
+      document.getElementById("lblSplitFixed").textContent = t("lblSplitFixed");
+      document.getElementById("lblSplitGen").textContent = t("lblSplitGen");
+      document.getElementById("lblManualTitle").textContent = t("lblManualTitle");
+      document.getElementById("lblFormType").textContent = t("lblFormType");
+      document.getElementById("optTypeGen").textContent = t("optTypeGen");
+      document.getElementById("optTypeFix").textContent = t("optTypeFix");
+      document.getElementById("lblFormChannel").textContent = t("lblFormChannel");
+      document.getElementById("optChTrf").textContent = t("optChTrf");
+      document.getElementById("optChCash").textContent = t("optChCash");
+      document.getElementById("lblFormDate").textContent = t("lblFormDate");
+      document.getElementById("lblFormAmt").textContent = t("lblFormAmt");
+      document.getElementById("btnClearAmt").textContent = t("btnClearAmt");
+      document.getElementById("noteInput").placeholder = t("notePlaceholder");
+      document.getElementById("btnSaveManual").textContent = t("btnSaveManual");
+      document.getElementById("lblTxLog").textContent = t("lblTxLog");
+      document.getElementById("fltAll").textContent = t("fltAll");
+      document.getElementById("fltTrf").textContent = t("fltTrf");
+      document.getElementById("fltCash").textContent = t("fltCash");
+      document.getElementById("fltFix").textContent = t("fltFix");
+      document.getElementById("fltGen").textContent = t("fltGen");
+      document.getElementById("lblMonthlyChart").textContent = t("lblMonthlyChart");
+      document.getElementById("lblCatBreakdown").textContent = t("lblCatBreakdown");
+      document.getElementById("lblSmartRules").textContent = t("lblSmartRules");
+      document.getElementById("lblDataIO").textContent = t("lblDataIO");
+      document.getElementById("btnExpJson").textContent = t("btnExpJson");
+      document.getElementById("btnImpJson").textContent = t("btnImpJson");
+      document.getElementById("btnExpCsv").textContent = t("btnExpCsv");
+
+      // Income modal
+      document.getElementById("lblIncomeModalTitle").textContent = t("lblIncomeModalTitle");
+      document.getElementById("btnCloseIncome").textContent = t("close");
+      document.getElementById("lblBaseSalaryInput").textContent = t("lblBaseSalaryInput");
+      document.getElementById("btnSaveBaseSalary").textContent = t("btnSaveBaseSalary");
+      document.getElementById("lblExtraIncomeHead").textContent = t("lblExtraIncomeHead");
+      document.getElementById("extraIncomeNote").placeholder = t("extraNotePh");
+      document.getElementById("extraIncomeAmt").placeholder = t("extraAmtPh");
+      document.getElementById("btnAddExtraIncome").textContent = t("btnAddExtraIncome");
+      document.getElementById("lblIncomeBreakdownTitle").textContent = t("lblIncomeBreakdownTitle");
+
+      // Plan modal
+      document.getElementById("lblPlanModalTitle").textContent = t("lblPlanModalTitle");
+      document.getElementById("btnClosePlan").textContent = t("close");
+      document.getElementById("lblPlanName").textContent = t("lblPlanName");
+      document.getElementById("planName").placeholder = t("planNamePh");
+      document.getElementById("lblPlanDue").textContent = t("lblPlanDue");
+      document.getElementById("lblPlanMode").textContent = t("lblPlanMode");
+      document.getElementById("optModeRange").textContent = t("optModeRange");
+      document.getElementById("optModeCustom").textContent = t("optModeCustom");
+      document.getElementById("optModeAll").textContent = t("optModeAll");
+      document.getElementById("lblPlanAmt").textContent = t("lblPlanAmt");
+      document.getElementById("lblPlanStart").textContent = t("lblPlanStart");
+      document.getElementById("lblPlanEnd").textContent = t("lblPlanEnd");
+      document.getElementById("lblCustomMonths").textContent = t("lblCustomMonths");
+      document.getElementById("btnAddCustomMonth").textContent = t("btnAddCustomMonth");
+      document.getElementById("btnSavePlan").textContent = t("btnSavePlan");
+
+      // Classify modal
+      document.getElementById("lblClsModalTitle").textContent = t("lblClsModalTitle");
+      document.getElementById("btnCloseCls").textContent = t("close");
+      document.getElementById("lblClsNote").textContent = t("lblClsNote");
+      document.getElementById("clsNote").placeholder = t("clsNotePh");
+      document.getElementById("lblClsCat").textContent = t("lblClsCat");
+      document.getElementById("lblClsType").textContent = t("lblClsType");
+      document.getElementById("optClsGen").textContent = t("optTypeGen");
+      document.getElementById("optClsFix").textContent = t("optTypeFix");
+      document.getElementById("lblClsPlanLink").textContent = t("lblClsPlanLink");
+      document.getElementById("btnSaveCls").textContent = t("btnSaveCls");
+
+      // Category chips & modal options
+      document.querySelectorAll("#catChips .chip").forEach(btn => {
+        const ck = btn.getAttribute("data-cat");
+        if (CAT_TRANSLATIONS[ck]) {
+          btn.textContent = currentLang === "en" ? CAT_TRANSLATIONS[ck].chipEn : CAT_TRANSLATIONS[ck].chipTh;
+        }
+      });
+      document.querySelectorAll("#clsCategory option").forEach(opt => {
+        const ck = opt.getAttribute("data-cat-opt");
+        if (CAT_TRANSLATIONS[ck]) {
+          opt.textContent = currentLang === "en" ? CAT_TRANSLATIONS[ck].en : CAT_TRANSLATIONS[ck].th;
+        }
+      });
+    }
+
+    function toggleLang() {
+      currentLang = currentLang === "th" ? "en" : "th";
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyLanguageUI();
+      render();
+      if (document.getElementById("planModal").classList.contains("open")) renderPlanList();
+      if (document.getElementById("incomeModal").classList.contains("open")) renderIncomeModal();
+    }
+
+    function normalizeRecipientKey(raw) {
+      if (!raw) return "";
+      return String(raw)
+        .replace(/โอนออก\s*\(KTB\)/gi, "")
+        .replace(/^(โอนเงินไป|โอนไป|ไปยัง|ผู้รับ)\s*[:\-]?\s*/i, "")
+        .trim()
+        .toLowerCase();
+    }
+
+    function isGenericPlaceholder(raw) {
+      const n = normalizeRecipientKey(raw);
+      return !n || n === "โอนออก" || n === "ktb" || n === "-";
+    }
+
+    function isLikelyPersonName(raw) {
+      if (!raw) return false;
+      const text = String(raw)
+        .replace(/โอนออก\s*\(KTB\)/gi, "")
+        .replace(/^[\s\-:]+/, "")
+        .trim();
+      if (!text) return false;
+
+      if (/(บจก\.?|บมจ\.?|หจก\.?|บริษัท|ห้างหุ้นส่วน|จำกัด|ร้าน|สาขา|co\.,?\s*ltd|public\s+co|corp)/i.test(text)) {
+        return false;
+      }
+      if (/นายอินทร์/i.test(text)) return false;
+
+      return /^(นาย|นางสาว|นาง|น\.ส\.|ด\.ช\.|ด\.ญ\.|ว่าที่\s*ร\.ต\.|ร\.ต\.|พ\.ต\.|จ\.ส\.ต\.|ส\.ต\.|นพ\.|พญ\.|ทพ\.|ทพญ\.|คุณ\s+|mr\.?\s+|mrs\.?\s+|ms\.?\s+|miss\s+)/i.test(text);
+    }
+
+    function autoClassifyIncomingItem(item, store, rec, monthKey) {
+      const amount = Number(item.amount || 0);
+      const isoDate = item.date || todayISO();
+      const txDay = parseInt(isoDate.slice(8, 10), 10) || 1;
+      const rawRecipient = String(
+        item.recipient || item.to || item.merchant || item.dest || item.note || ""
+      ).trim();
+      const displayFallback = rawRecipient || "โอนออก (KTB)";
+
+      // 1) Auto-match unpaid scheduled bills with exact amount
+      const unpaidPlans = getActivePlansForMonth(store, monthKey).filter(p => !isPlanPaid(rec, p.id));
+      const amountMatches = unpaidPlans.filter(p => Math.abs(Number(p.resolvedAmount) - amount) < 0.01);
+      if (amountMatches.length > 0) {
+        const normRaw = rawRecipient.toLowerCase();
+        amountMatches.sort((a, b) => {
+          const aHit = normRaw && normRaw.includes(a.name.toLowerCase()) ? 0 : 1;
+          const bHit = normRaw && normRaw.includes(b.name.toLowerCase()) ? 0 : 1;
+          if (aHit !== bHit) return aHit - bHit;
+          return Math.abs(a.dueDay - txDay) - Math.abs(b.dueDay - txDay);
+        });
+        const matchedPlan = amountMatches[0];
+        return {
+          type: "fixed",
+          category: "บิล/ผ่อน",
+          note: matchedPlan.name,
+          rawRecipient: isGenericPlaceholder(rawRecipient) ? "" : rawRecipient,
+          linkedPlanId: matchedPlan.id,
+          autoTag: matchedPlan.name
+        };
+      }
+
+      // 2) Check user's remembered merchant rules
+      const normKey = normalizeRecipientKey(rawRecipient);
+      if (normKey && Array.isArray(store.merchantRules)) {
+        const customRule = store.merchantRules.find(r => r.pattern && normKey === r.pattern);
+        if (customRule) {
+          return {
+            type: customRule.type || "general",
+            category: customRule.category || "อื่นๆ",
+            note: customRule.label || displayFallback,
+            rawRecipient: rawRecipient,
+            linkedPlanId: null,
+            autoTag: tCat(customRule.category)
+          };
+        }
+      }
+
+      // 3) Person names -> general / other for manual edit
+      if (!normKey || isLikelyPersonName(rawRecipient)) {
+        return {
+          type: "general",
+          category: "อื่นๆ",
+          note: displayFallback,
+          rawRecipient: isGenericPlaceholder(rawRecipient) ? "" : rawRecipient,
+          linkedPlanId: null,
+          autoTag: null
+        };
+      }
+
+      // 4) Built-in merchant keywords
+      for (const group of BUILTIN_MERCHANT_RULES) {
+        if (group.keywords.some(kw => normKey.includes(kw))) {
+          return {
+            type: group.type || "general",
+            category: group.category,
+            note: displayFallback,
+            rawRecipient: rawRecipient,
+            linkedPlanId: null,
+            autoTag: tCat(group.category)
+          };
+        }
+      }
+
+      // 5) Unknown destination -> general / other
+      return {
+        type: "general",
+        category: "อื่นๆ",
+        note: displayFallback,
+        rawRecipient: rawRecipient,
+        linkedPlanId: null,
+        autoTag: null
+      };
+    }
 
     function setOnlineStatus(online) {
       const led = document.getElementById("statusDot");
@@ -833,58 +1740,6 @@
       } else {
         card.classList.toggle("open");
       }
-    }
-
-    function buildAppleIcon() {
-      const c = document.createElement("canvas");
-      c.width = 180;
-      c.height = 180;
-      const ctx = c.getContext("2d");
-
-      const bg = ctx.createLinearGradient(0, 0, 180, 180);
-      bg.addColorStop(0, "#0d172a");
-      bg.addColorStop(1, "#05080f");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, 180, 180);
-
-      ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
-      ctx.lineWidth = 1;
-      for (let i = 20; i < 180; i += 20) {
-        ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 180); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(180, i); ctx.stroke();
-      }
-
-      const lineGrad = ctx.createLinearGradient(24, 0, 156, 0);
-      lineGrad.addColorStop(0, "#38bdf8");
-      lineGrad.addColorStop(1, "#10b981");
-      ctx.shadowColor = "rgba(56, 189, 248, 0.55)";
-      ctx.shadowBlur = 12;
-      ctx.strokeStyle = lineGrad;
-      ctx.lineWidth = 10;
-      ctx.lineCap = "round";
-      ctx.lineJoin = "round";
-      ctx.beginPath();
-      ctx.moveTo(26, 114);
-      ctx.lineTo(62, 82);
-      ctx.lineTo(92, 98);
-      ctx.lineTo(128, 48);
-      ctx.lineTo(154, 62);
-      ctx.stroke();
-
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = "#10b981";
-      ctx.beginPath();
-      ctx.arc(128, 48, 8, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#e2e8f0";
-      ctx.font = "800 24px ui-monospace, SFMono-Regular, Menlo, monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("ATE ฿", 90, 152);
-
-      const link = document.getElementById("appleTouchIcon");
-      if (link) link.href = c.toDataURL("image/png");
     }
 
     function todayISO() {
@@ -915,7 +1770,10 @@
     }
 
     function formatShortMonth(y, mIdx) {
-      return `${SHORT_MONTHS[mIdx]} ${String((y + 543) % 100).padStart(2, "0")}`;
+      if (currentLang === "en") {
+        return `${MONTHS_EN[mIdx]} ${y}`;
+      }
+      return `${MONTHS_TH[mIdx]} ${String((y + 543) % 100).padStart(2, "0")}`;
     }
 
     function loadStore() {
@@ -925,9 +1783,10 @@
         if (!parsed.months) parsed.months = {};
         if (!Array.isArray(parsed.fixedPlans)) parsed.fixedPlans = [];
         if (!Array.isArray(parsed.syncedRefs)) parsed.syncedRefs = [];
+        if (!Array.isArray(parsed.merchantRules)) parsed.merchantRules = [];
         return parsed;
       } catch {
-        return { months: {}, fixedPlans: [], syncedRefs: [] };
+        return { months: {}, fixedPlans: [], syncedRefs: [], merchantRules: [] };
       }
     }
 
@@ -968,7 +1827,138 @@
 
     function getRec(store, key) {
       if (!store.months[key]) store.months[key] = { salary: 0, expenses: [] };
-      return store.months[key];
+      const rec = store.months[key];
+      if (!Array.isArray(rec.expenses)) rec.expenses = [];
+      return rec;
+    }
+
+    // Normalize Base Salary + Extra Incomes while remaining 100% compatible with existing rec.salary
+    function getNormalizedIncome(rec) {
+      const extras = Array.isArray(rec.incomes) ? rec.incomes : [];
+      const extraSum = extras.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const base = rec.baseSalary !== undefined
+        ? Number(rec.baseSalary || 0)
+        : Math.max(0, Number(rec.salary || 0) - extraSum);
+      const total = base + extraSum;
+      return { base, extras, extraSum, total };
+    }
+
+    function openIncomeModal() {
+      const key = getMonthKey();
+      const store = loadStore();
+      const rec = getRec(store, key);
+      const inc = getNormalizedIncome(rec);
+      document.getElementById("baseSalaryModalInput").value = inc.base > 0 ? inc.base : "";
+      document.getElementById("extraIncomeNote").value = "";
+      document.getElementById("extraIncomeAmt").value = "";
+      renderIncomeModal();
+      document.getElementById("incomeModal").classList.add("open");
+    }
+
+    function closeIncomeModal() {
+      document.getElementById("incomeModal").classList.remove("open");
+    }
+
+    function saveBaseSalaryFromModal() {
+      const key = getMonthKey();
+      const rawVal = document.getElementById("baseSalaryModalInput").value;
+      const parsed = rawVal === "" ? 0 : parseFloat(rawVal);
+      if (isNaN(parsed) || parsed < 0) return alert(t("errInvalidAmt"));
+
+      const store = loadStore();
+      const rec = getRec(store, key);
+      if (!Array.isArray(rec.incomes)) rec.incomes = [];
+      rec.baseSalary = parsed;
+      const extraSum = rec.incomes.reduce((s, x) => s + Number(x.amount || 0), 0);
+      rec.salary = rec.baseSalary + extraSum;
+
+      saveStore(store, true);
+      renderIncomeModal();
+      render();
+      showSyncToast(t("toastSavedIncome"));
+    }
+
+    function addExtraIncome() {
+      const key = getMonthKey();
+      const amt = parseFloat(document.getElementById("extraIncomeAmt").value);
+      const note = document.getElementById("extraIncomeNote").value.trim() || t("extraIncomeDefaultName");
+      if (isNaN(amt) || amt <= 0) return alert(t("errAmtZero"));
+
+      const store = loadStore();
+      const rec = getRec(store, key);
+      const inc = getNormalizedIncome(rec);
+      rec.baseSalary = inc.base;
+      if (!Array.isArray(rec.incomes)) rec.incomes = [];
+      rec.incomes.unshift({
+        id: "inc_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+        note,
+        amount: amt,
+        date: todayISO()
+      });
+      rec.salary = rec.baseSalary + rec.incomes.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      saveStore(store, true);
+      document.getElementById("extraIncomeNote").value = "";
+      document.getElementById("extraIncomeAmt").value = "";
+      renderIncomeModal();
+      render();
+      showSyncToast(t("toastSavedIncome"));
+    }
+
+    function deleteExtraIncome(incId) {
+      const key = getMonthKey();
+      const store = loadStore();
+      const rec = getRec(store, key);
+      if (!Array.isArray(rec.incomes)) return;
+      const target = rec.incomes.find(x => x.id === incId);
+      if (!target) return;
+      if (!confirm(t("confirmDelIncome")(target.note, fmt(target.amount)))) return;
+
+      const inc = getNormalizedIncome(rec);
+      rec.baseSalary = inc.base;
+      rec.incomes = rec.incomes.filter(x => x.id !== incId);
+      rec.salary = rec.baseSalary + rec.incomes.reduce((s, x) => s + Number(x.amount || 0), 0);
+
+      saveStore(store, true);
+      renderIncomeModal();
+      render();
+    }
+
+    function renderIncomeModal() {
+      const key = getMonthKey();
+      const store = loadStore();
+      const rec = getRec(store, key);
+      const inc = getNormalizedIncome(rec);
+      const listEl = document.getElementById("incomeHistoryList");
+
+      const rows = [];
+      if (inc.base > 0) {
+        rows.push(`
+          <div class="tx-item">
+            <div>
+              <div class="tx-name">${escapeHtml(t("baseSalaryItemName"))}</div>
+              <div class="tx-meta num">${formatShortMonth(currentYear, currentMonthIdx)}</div>
+            </div>
+            <span class="tx-amt num" style="color:var(--ok);">+${fmt(inc.base)} ฿</span>
+          </div>
+        `);
+      }
+      inc.extras.forEach(item => {
+        rows.push(`
+          <div class="tx-item">
+            <div>
+              <div class="tx-name">${escapeHtml(item.note)}</div>
+              <div class="tx-meta num">${escapeHtml(item.date || key)}</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="tx-amt num" style="color:var(--ok);">+${fmt(item.amount)} ฿</span>
+              <button class="btn-xs" onclick="deleteExtraIncome('${item.id}')">×</button>
+            </div>
+          </div>
+        `);
+      });
+
+      listEl.innerHTML = rows.length ? rows.join("") : `<div class="empty">${escapeHtml(t("emptyIncome"))}</div>`;
     }
 
     function showSyncToast(msg, isErr = false) {
@@ -976,7 +1966,7 @@
       el.textContent = msg;
       el.className = isErr ? "sync-toast err" : "sync-toast";
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 2600);
+      setTimeout(() => { el.style.display = "none"; }, 2800);
     }
 
     function triggerAutoSync() {
@@ -1010,16 +2000,22 @@
         const data = await res.json();
         const items = Array.isArray(data.items) ? data.items : [];
 
-        let store = loadStore();
+        const localStore = loadStore();
+        let store = localStore;
         let needPush = false;
 
         if (data.state && typeof data.state === "object" && data.state.months) {
           store = data.state;
           if (!Array.isArray(store.fixedPlans)) store.fixedPlans = [];
           if (!Array.isArray(store.syncedRefs)) store.syncedRefs = [];
+          if (!Array.isArray(store.merchantRules)) {
+            store.merchantRules = Array.isArray(localStore.merchantRules) ? localStore.merchantRules : [];
+          }
         } else if (Object.keys(store.months).length > 0 || store.fixedPlans.length > 0) {
           needPush = true;
         }
+
+        const autoAlerts = [];
 
         items.forEach(item => {
           if (!item.ref || !item.amount || Number(item.amount) <= 0) return;
@@ -1029,17 +2025,26 @@
           const key = isoDate.slice(0, 7);
           const rec = getRec(store, key);
 
+          const classified = autoClassifyIncomingItem(item, store, rec, key);
+
           rec.expenses.unshift({
             id: "ktb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
             ref: item.ref,
-            type: "general",
+            type: classified.type,
             channel: "transfer",
-            category: "อื่นๆ",
+            category: classified.category,
             amount: Number(item.amount),
-            note: item.note || "โอนออก (KTB)",
+            note: classified.note,
+            rawRecipient: classified.rawRecipient || "",
+            autoClassified: Boolean(classified.autoTag),
             date: isoDate,
-            linkedPlanId: null
+            linkedPlanId: classified.linkedPlanId
           });
+
+          if (classified.autoTag) {
+            autoAlerts.push(`${classified.note} (${classified.autoTag})`);
+          }
+
           store.syncedRefs.push(item.ref);
           needPush = true;
         });
@@ -1048,10 +2053,16 @@
         render();
         setOnlineStatus(true);
 
+        if (autoAlerts.length > 0) {
+          showSyncToast(`${t("toastAutoPrefix")}${autoAlerts.slice(0, 2).join(", ")}${autoAlerts.length > 2 ? ` +${autoAlerts.length - 2}` : ""}`);
+        } else if (manual) {
+          showSyncToast(t("toastSyncOk"));
+        }
+
         if (needPush) await pushStateToCloud(store);
       } catch (err) {
         setOnlineStatus(false);
-        if (manual) showSyncToast("ออฟไลน์: ซิงค์ข้อมูลไม่สำเร็จ", true);
+        if (manual) showSyncToast(t("toastOfflineErr"), true);
       } finally {
         if (icon) icon.classList.remove("spinning");
         isSyncing = false;
@@ -1078,7 +2089,7 @@
         if (dy > 12 && window.scrollY <= 0) {
           const h = Math.min(44, (dy - 12) * 0.45);
           bar.style.height = `${h}px`;
-          bar.textContent = dy > 85 ? "↻ ปล่อยเพื่อซิงค์ข้อมูล" : "↓ ลากลงเพื่อซิงค์ข้อมูล";
+          bar.textContent = dy > 85 ? t("ptrRelease") : t("ptrPull");
         } else {
           bar.style.height = "0px";
         }
@@ -1158,28 +2169,26 @@
       el.value = (parseFloat(el.value) || 0) + v;
     }
 
-    function saveSalary() {
-      const key = getMonthKey();
-      const val = parseFloat(document.getElementById("salaryInput").value);
-      const store = loadStore();
-      const rec = getRec(store, key);
-      rec.salary = isNaN(val) || val < 0 ? 0 : val;
-      saveStore(store, true);
-      render();
-    }
-
     function addManualExpense() {
       const txDate = document.getElementById("txDateInput").value || todayISO();
       const key = txDate.slice(0, 7);
       const type = document.getElementById("typeSelect").value;
       const channel = document.getElementById("channelSelect").value;
       const amount = parseFloat(document.getElementById("amountInput").value);
-      const note = document.getElementById("noteInput").value.trim() || selectedCategory;
+      const note = document.getElementById("noteInput").value.trim() || tCat(selectedCategory);
 
-      if (isNaN(amount) || amount <= 0) return alert("กรอกยอดเงินมากกว่า 0");
+      if (isNaN(amount) || amount <= 0) return alert(t("errAmtZero"));
 
       const store = loadStore();
       const rec = getRec(store, key);
+
+      let linkedPlanId = null;
+      if (type === "fixed") {
+        const unpaid = getActivePlansForMonth(store, key).filter(p => !isPlanPaid(rec, p.id));
+        const exact = unpaid.find(p => Math.abs(Number(p.resolvedAmount) - amount) < 0.01);
+        if (exact) linkedPlanId = exact.id;
+      }
+
       rec.expenses.unshift({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         type,
@@ -1188,7 +2197,7 @@
         amount,
         note,
         date: txDate,
-        linkedPlanId: null
+        linkedPlanId
       });
       saveStore(store, true);
 
@@ -1199,7 +2208,7 @@
       document.getElementById("amountInput").value = "";
       document.getElementById("noteInput").value = "";
       toggleManualCard(false);
-      showSyncToast(`บันทึก ${note} (-${fmt(amount)} ฿) แล้ว`);
+      showSyncToast(t("toastSavedExp")(note, fmt(amount)));
       render();
     }
 
@@ -1209,8 +2218,18 @@
       const rec = getRec(store, key);
       const tx = rec.expenses.find(x => x.id === id);
       if (!tx) return;
-      if (!confirm(`ลบรายการ "${tx.note}" (${fmt(tx.amount)} ฿)?`)) return;
+      if (!confirm(t("confirmDelTx")(tx.note, fmt(tx.amount)))) return;
       rec.expenses = rec.expenses.filter(x => x.id !== id);
+      saveStore(store, true);
+      render();
+    }
+
+    function deleteMerchantRule(idx) {
+      const store = loadStore();
+      if (!Array.isArray(store.merchantRules) || !store.merchantRules[idx]) return;
+      const r = store.merchantRules[idx];
+      if (!confirm(t("confirmDelRule")(r.rawName || r.pattern))) return;
+      store.merchantRules.splice(idx, 1);
       saveStore(store, true);
       render();
     }
@@ -1229,8 +2248,8 @@
       const div = document.createElement("div");
       div.className = "custom-row";
       div.innerHTML = `
-        <input type="month" class="mono c-month" value="${defaultMonth}" />
-        <input type="number" class="mono c-amt" inputmode="decimal" placeholder="ยอด (฿)" value="${amt}" />
+        <input type="month" class="num c-month" value="${defaultMonth}" />
+        <input type="number" class="num c-amt" inputmode="decimal" placeholder="${t("extraAmtPh")}" value="${amt}" />
         <button type="button" class="btn-xs" onclick="this.parentElement.remove()">×</button>
       `;
       container.appendChild(div);
@@ -1256,7 +2275,7 @@
       const dueDay = parseInt(document.getElementById("planDueDay").value, 10);
       const mode = document.getElementById("planMode").value;
 
-      if (!name || isNaN(dueDay) || dueDay < 1 || dueDay > 31) return alert("กรอกชื่อรายการและวันครบกำหนด (1-31)");
+      if (!name || isNaN(dueDay) || dueDay < 1 || dueDay > 31) return alert(t("errPlanFields"));
 
       const plan = {
         id: "fp_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
@@ -1268,12 +2287,12 @@
 
       if (mode === "ALL" || mode === "RANGE") {
         const amt = parseFloat(document.getElementById("planAmount").value);
-        if (isNaN(amt) || amt <= 0) return alert("กรอกยอดต่อเดือนให้ถูกต้อง");
+        if (isNaN(amt) || amt <= 0) return alert(t("errPlanAmt"));
         plan.defaultAmount = amt;
         if (mode === "RANGE") {
           const s = document.getElementById("planStartMonth").value;
           const e = document.getElementById("planEndMonth").value;
-          if (!s || !e || s > e) return alert("ตรวจสอบช่วงเดือนให้ถูกต้อง");
+          if (!s || !e || s > e) return alert(t("errPlanRange"));
           plan.startMonth = s;
           plan.endMonth = e;
         }
@@ -1284,12 +2303,30 @@
           const v = parseFloat(row.querySelector(".c-amt").value);
           if (mk && !isNaN(v) && v > 0) schedule[mk] = v;
         });
-        if (!Object.keys(schedule).length) return alert("กรอกยอดอย่างน้อย 1 เดือน");
+        if (!Object.keys(schedule).length) return alert(t("errPlanCustom"));
         plan.schedule = schedule;
       }
 
       const store = loadStore();
       store.fixedPlans.push(plan);
+
+      const curKey = getMonthKey();
+      const planAmt = getPlanAmountForMonth(plan, curKey);
+      if (planAmt && planAmt > 0) {
+        const curRec = getRec(store, curKey);
+        const existingTx = (curRec.expenses || []).find(
+          e => !e.linkedPlanId && e.channel === "transfer" && Math.abs(Number(e.amount) - planAmt) < 0.01 && e.category === "อื่นๆ"
+        );
+        if (existingTx) {
+          existingTx.type = "fixed";
+          existingTx.category = "บิล/ผ่อน";
+          existingTx.linkedPlanId = plan.id;
+          if (!existingTx.rawRecipient && existingTx.note) existingTx.rawRecipient = existingTx.note;
+          existingTx.note = plan.name;
+          existingTx.autoClassified = true;
+        }
+      }
+
       saveStore(store, true);
 
       document.getElementById("planName").value = "";
@@ -1306,10 +2343,10 @@
       if (!plan) return;
 
       const curAmt = getPlanAmountForMonth(plan, key) || 0;
-      const input = prompt(`แก้ไขยอด "${plan.name}" เฉพาะเดือน ${formatShortMonth(currentYear, currentMonthIdx)} (ใส่ 0 เพื่อยกเว้นเดือนนี้):`, curAmt);
+      const input = prompt(t("promptEditPlanMonth")(plan.name, formatShortMonth(currentYear, currentMonthIdx)), curAmt);
       if (input === null) return;
       const newVal = parseFloat(input);
-      if (isNaN(newVal) || newVal < 0) return alert("ยอดเงินไม่ถูกต้อง");
+      if (isNaN(newVal) || newVal < 0) return alert(t("errInvalidAmt"));
 
       if (plan.mode === "CUSTOM") {
         if (!plan.schedule) plan.schedule = {};
@@ -1326,7 +2363,7 @@
     }
 
     function deleteFixedPlan(planId) {
-      if (!confirm("ลบรายการประจำนี้ทั้งหมด?")) return;
+      if (!confirm(t("confirmDelPlan"))) return;
       const store = loadStore();
       store.fixedPlans = store.fixedPlans.filter(p => p.id !== planId);
       saveStore(store, true);
@@ -1364,29 +2401,29 @@
       const rec = getRec(store, key);
       const plans = getActivePlansForMonth(store, key).sort((a, b) => a.dueDay - b.dueDay);
 
-      document.getElementById("planListTitle").textContent = `ACTIVE PLANS (${formatShortMonth(currentYear, currentMonthIdx)})`;
+      document.getElementById("planListTitle").textContent = t("activePlansTitle")(formatShortMonth(currentYear, currentMonthIdx));
       const el = document.getElementById("planList");
       if (!plans.length) {
-        el.innerHTML = `<div class="empty">ไม่มีรายการประจำในเดือนนี้</div>`;
+        el.innerHTML = `<div class="empty">${escapeHtml(t("emptyPlans"))}</div>`;
         return;
       }
 
       el.innerHTML = plans.map(p => {
         const paid = isPlanPaid(rec, p.id);
-        const modeTxt = p.mode === "ALL" ? "ทุกเดือน" : (p.mode === "RANGE" ? `${p.startMonth}–${p.endMonth}` : "รายเดือน");
+        const modeTxt = p.mode === "ALL" ? t("modeAllTxt") : (p.mode === "RANGE" ? `${p.startMonth}–${p.endMonth}` : t("modeCustomTxt"));
         return `
           <div class="tx-item">
             <div>
               <div class="tx-name">
-                <span class="pill ${paid ? "p-gen" : "p-fixed"}">${paid ? "จ่ายแล้ว" : "รอหัก"}</span>
+                <span class="pill ${paid ? "p-gen" : "p-fixed"}">${paid ? t("paidPill") : t("unpaidPill")}</span>
                 ${escapeHtml(p.name)}
               </div>
-              <div class="tx-meta mono">วันที่ ${p.dueDay} · ${modeTxt}</div>
+              <div class="tx-meta num">${escapeHtml(t("dueDayFmt")(p.dueDay, modeTxt))}</div>
             </div>
             <div style="display:flex;align-items:center;gap:5px;">
-              <span class="tx-amt mono">${fmt(p.resolvedAmount)} ฿</span>
-              <button class="btn-xs" title="แก้ยอดเดือนนี้" onclick="editPlanMonthAmount('${p.id}')">✎</button>
-              ${!paid ? `<button class="btn-xs" style="color:var(--ok);" title="จ่ายแล้ว" onclick="markPlanPaidNow('${p.id}')">✓</button>` : ""}
+              <span class="tx-amt num">${fmt(p.resolvedAmount)} ฿</span>
+              <button class="btn-xs" onclick="editPlanMonthAmount('${p.id}')">✎</button>
+              ${!paid ? `<button class="btn-xs" style="color:var(--ok);" onclick="markPlanPaidNow('${p.id}')">✓</button>` : ""}
               <button class="btn-xs" onclick="deleteFixedPlan('${p.id}')">×</button>
             </div>
           </div>
@@ -1406,11 +2443,33 @@
       document.getElementById("clsCategory").value = tx.category || "อื่นๆ";
       document.getElementById("clsType").value = tx.type;
 
+      const originCandidate = tx.rawRecipient || (!isGenericPlaceholder(tx.note) ? tx.note : "");
+      const hintEl = document.getElementById("clsOriginHint");
+      if (tx.rawRecipient && tx.rawRecipient !== tx.note) {
+        hintEl.style.display = "block";
+        hintEl.textContent = `${t("originHintPrefix")}${tx.rawRecipient}`;
+      } else {
+        hintEl.style.display = "none";
+      }
+
+      const rememberWrap = document.getElementById("rememberRuleWrap");
+      const rememberChk = document.getElementById("clsRememberRule");
+      const normOrigin = normalizeRecipientKey(originCandidate);
+      if (normOrigin && !isGenericPlaceholder(originCandidate)) {
+        rememberWrap.style.display = "flex";
+        const existingRule = (store.merchantRules || []).find(r => r.pattern === normOrigin);
+        rememberChk.checked = Boolean(existingRule);
+        document.getElementById("rememberRuleLabel").textContent = t("rememberFmt")(originCandidate.slice(0, 26));
+      } else {
+        rememberWrap.style.display = "none";
+        rememberChk.checked = false;
+      }
+
       const plans = getActivePlansForMonth(store, key);
       const sel = document.getElementById("clsPlanSelect");
-      sel.innerHTML = `<option value="">-- ไม่ผูก (ประจำทั่วไป) --</option>` + plans.map(p => {
+      sel.innerHTML = `<option value="">${escapeHtml(t("noPlanLinkOpt"))}</option>` + plans.map(p => {
         const paid = isPlanPaid(rec, p.id) && tx.linkedPlanId !== p.id;
-        return `<option value="${p.id}" ${tx.linkedPlanId === p.id ? "selected" : ""}>${escapeHtml(p.name)} (${fmt(p.resolvedAmount)} ฿)${paid ? " [จ่ายแล้ว]" : ""}</option>`;
+        return `<option value="${p.id}" ${tx.linkedPlanId === p.id ? "selected" : ""}>${escapeHtml(p.name)} (${fmt(p.resolvedAmount)} ฿)${paid ? escapeHtml(t("paidSuffix")) : ""}</option>`;
       }).join("");
 
       togglePlanLinkBox();
@@ -1435,6 +2494,11 @@
       const tx = rec.expenses.find(e => e.id === editingTxId);
       if (!tx) return;
 
+      const originCandidate = tx.rawRecipient || (!isGenericPlaceholder(tx.note) ? tx.note : "");
+      if (!tx.rawRecipient && originCandidate) {
+        tx.rawRecipient = originCandidate;
+      }
+
       const newNote = document.getElementById("clsNote").value.trim();
       const newCat = document.getElementById("clsCategory").value;
       const newType = document.getElementById("clsType").value;
@@ -1455,6 +2519,26 @@
         }
       } else {
         tx.linkedPlanId = null;
+      }
+
+      const normOrigin = normalizeRecipientKey(originCandidate);
+      if (normOrigin && !isGenericPlaceholder(originCandidate)) {
+        if (!Array.isArray(store.merchantRules)) store.merchantRules = [];
+        const remember = document.getElementById("clsRememberRule").checked;
+        const idx = store.merchantRules.findIndex(r => r.pattern === normOrigin);
+        if (remember) {
+          const ruleObj = {
+            pattern: normOrigin,
+            rawName: originCandidate,
+            category: tx.category,
+            type: tx.type === "fixed" && !tx.linkedPlanId ? "fixed" : "general",
+            label: tx.note
+          };
+          if (idx >= 0) store.merchantRules[idx] = ruleObj;
+          else store.merchantRules.push(ruleObj);
+        } else if (idx >= 0) {
+          store.merchantRules.splice(idx, 1);
+        }
       }
 
       saveStore(store, true);
@@ -1478,13 +2562,13 @@
 
       if (overdue.length) {
         strip.className = "alert-strip show is-bad";
-        txt.textContent = `เลยกำหนด: ${overdue.map(p => p.name).join(", ")}`;
+        txt.textContent = `${t("alertOverdue")}${overdue.map(p => p.name).join(", ")}`;
       } else if (dueToday.length) {
         strip.className = "alert-strip show is-warn";
-        txt.textContent = `ครบกำหนดวันนี้: ${dueToday.map(p => p.name).join(", ")}`;
+        txt.textContent = `${t("alertToday")}${dueToday.map(p => p.name).join(", ")}`;
       } else if (dueTmr.length) {
         strip.className = "alert-strip show is-warn";
-        txt.textContent = `พรุ่งนี้ครบกำหนด: ${dueTmr.map(p => p.name).join(", ")}`;
+        txt.textContent = `${t("alertTmr")}${dueTmr.map(p => p.name).join(", ")}`;
       } else {
         strip.className = "alert-strip";
       }
@@ -1493,8 +2577,8 @@
     function drawStockChart(svgId, points, labels, strokeColor) {
       const svg = document.getElementById(svgId);
       const W = 340, H = 88, padX = 12, padY = 10;
-      if (!points.length) {
-        svg.innerHTML = `<text x="170" y="50" text-anchor="middle" fill="var(--muted)" font-size="11">NO SIGNAL</text>`;
+      if (!points.length || points.every(v => v === 0)) {
+        svg.innerHTML = `<text x="170" y="52" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="500">${escapeHtml(t("noSignal"))}</text>`;
         return;
       }
       const maxVal = Math.max(...points, 1);
@@ -1513,23 +2597,23 @@
       const dots = coords.map((c, i) => {
         const showLbl = i === 0 || i === coords.length - 1 || coords.length <= 6;
         return `
-          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="${strokeColor}" />
-          ${showLbl ? `<text x="${c.x.toFixed(1)}" y="${H + 14}" text-anchor="middle" fill="var(--muted)" font-size="9">${c.lbl}</text>` : ""}
+          <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3.2" fill="${strokeColor}" />
+          ${showLbl ? `<text x="${c.x.toFixed(1)}" y="${H + 14}" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-weight="600">${c.lbl}</text>` : ""}
         `;
       }).join("");
 
       svg.innerHTML = `
         <defs>
           <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.3" />
+            <stop offset="0%" stop-color="${strokeColor}" stop-opacity="0.32" />
             <stop offset="100%" stop-color="${strokeColor}" stop-opacity="0.0" />
           </linearGradient>
         </defs>
-        <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="0.7" />
-        <line x1="${padX}" y1="${H / 2}" x2="${W - padX}" y2="${H / 2}" stroke="var(--border)" stroke-dasharray="3 3" stroke-width="0.7" />
-        <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="var(--border)" stroke-width="1" />
+        <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="var(--glass-stroke)" stroke-dasharray="3 3" stroke-width="0.8" />
+        <line x1="${padX}" y1="${H / 2}" x2="${W - padX}" y2="${H / 2}" stroke="var(--glass-stroke)" stroke-dasharray="3 3" stroke-width="0.8" />
+        <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="var(--glass-stroke)" stroke-width="1" />
         ${points.length > 1 ? `<path d="${areaPath}" fill="url(#${gradId})" />` : ""}
-        ${points.length > 1 ? `<path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />` : ""}
+        ${points.length > 1 ? `<path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />` : ""}
         ${dots}
       `;
     }
@@ -1542,10 +2626,12 @@
       updateAlerts(store);
 
       const rec = getRec(store, key);
-      const sInput = document.getElementById("salaryInput");
-      if (document.activeElement !== sInput) sInput.value = rec.salary || "";
+      const inc = getNormalizedIncome(rec);
+      const salary = inc.total;
 
-      const salary = Number(rec.salary || 0);
+      document.getElementById("salaryDisplayVal").textContent = `${fmt(salary)} ฿`;
+      document.getElementById("incomeActionPill").textContent = salary > 0 ? t("incomeManageBtn") : t("incomeSetBtn");
+
       const exps = rec.expenses || [];
 
       let fixedSum = 0, genSum = 0;
@@ -1598,9 +2684,9 @@
       document.getElementById("arcRem").setAttribute("stroke-dashoffset", `${-(fLen + gLen)}`);
 
       document.getElementById("trfSumVal").textContent = `${fmt(trfFixed + trfGen)} ฿`;
-      document.getElementById("trfSubVal").textContent = `ประจำ ${fmt(trfFixed)} · ทั่วไป ${fmt(trfGen)}`;
+      document.getElementById("trfSubVal").textContent = t("splitSubFmt")(fmt(trfFixed), fmt(trfGen));
       document.getElementById("cashSumVal").textContent = `${fmt(cashFixed + cashGen)} ฿`;
-      document.getElementById("cashSubVal").textContent = `ประจำ ${fmt(cashFixed)} · ทั่วไป ${fmt(cashGen)}`;
+      document.getElementById("cashSubVal").textContent = t("splitSubFmt")(fmt(cashFixed), fmt(cashGen));
       document.getElementById("fixedSumVal").textContent = `${fmt(fixedSum)} ฿`;
       document.getElementById("genSumVal").textContent = `${fmt(genSum)} ฿`;
 
@@ -1613,11 +2699,11 @@
           ? ((dayVals[dayVals.length - 1] - dayVals[dayVals.length - 2]) / dayVals[dayVals.length - 2]) * 100
           : 0;
         dBadge.textContent = `${diff >= 0 ? "▲ +" : "▼ "}${diff.toFixed(1)}%`;
-        dBadge.className = `trend-badge mono ${diff > 0 ? "trend-up" : "trend-down"}`;
-        dailyColor = diff > 0 ? "#f43f5e" : "#10b981";
+        dBadge.className = `trend-badge num ${diff > 0 ? "trend-up" : "trend-down"}`;
+        dailyColor = diff > 0 ? "#fb7185" : "#10b981";
       } else {
         dBadge.textContent = "0.0%";
-        dBadge.className = "trend-badge trend-flat mono";
+        dBadge.className = "trend-badge trend-flat num";
       }
       drawStockChart("dailyChart", dayVals, daysSorted.map(d => `${parseInt(d, 10)}`), dailyColor);
 
@@ -1629,21 +2715,22 @@
       });
       const listEl = document.getElementById("txList");
       if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty">ไม่มีรายการ</div>`;
+        listEl.innerHTML = `<div class="empty">${escapeHtml(t("emptyTx"))}</div>`;
       } else {
         listEl.innerHTML = filtered.map(item => `
           <div class="tx-item">
             <div>
               <div class="tx-name">
-                <span class="pill ${item.type === "fixed" ? "p-fixed" : "p-gen"}">${item.type === "fixed" ? "ประจำ" : "ทั่วไป"}</span>
-                <span class="pill ${item.channel === "cash" ? "p-cash" : "p-trf"}">${item.channel === "cash" ? "เงินสด" : "โอน"}</span>
+                <span class="pill ${item.type === "fixed" ? "p-fixed" : "p-gen"}">${item.type === "fixed" ? t("pillFixed") : t("pillGen")}</span>
+                <span class="pill ${item.channel === "cash" ? "p-cash" : "p-trf"}">${item.channel === "cash" ? t("pillCash") : t("pillTrf")}</span>
+                ${item.autoClassified ? `<span class="pill p-auto">${t("pillAuto")}</span>` : ""}
                 ${escapeHtml(item.note)}
               </div>
-              <div class="tx-meta mono">${escapeHtml(item.date || key)} · ${escapeHtml(item.category || "อื่นๆ")}</div>
+              <div class="tx-meta num">${escapeHtml(item.date || key)} · ${escapeHtml(tCat(item.category || "อื่นๆ"))}</div>
             </div>
             <div style="display:flex;align-items:center;gap:5px;">
-              <span class="tx-amt mono">-${fmt(item.amount)}</span>
-              <button class="btn-xs" onclick="openClassifyModal('${item.id}')">แก้ไข</button>
+              <span class="tx-amt num">-${fmt(item.amount)}</span>
+              <button class="btn-xs" onclick="openClassifyModal('${item.id}')">${escapeHtml(t("btnEdit"))}</button>
               <button class="btn-xs" onclick="deleteExpense('${item.id}')">×</button>
             </div>
           </div>
@@ -1653,15 +2740,15 @@
       const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
       const catEl = document.getElementById("catSummaryList");
       if (!catEntries.length) {
-        catEl.innerHTML = `<div class="empty">ไม่มีข้อมูล</div>`;
+        catEl.innerHTML = `<div class="empty">${escapeHtml(t("emptyData"))}</div>`;
       } else {
         catEl.innerHTML = catEntries.map(([cat, val]) => {
           const share = totalExp > 0 ? (val / totalExp) * 100 : 0;
           return `
             <div class="cat-row">
               <div class="cat-head">
-                <span>${escapeHtml(cat)}</span>
-                <span class="mono">${fmt(val)} ฿ (${share.toFixed(1)}%)</span>
+                <span>${escapeHtml(tCat(cat))}</span>
+                <span class="num">${fmt(val)} ฿ (${share.toFixed(1)}%)</span>
               </div>
               <div class="bar-track"><div class="bar-fill" style="width:${share.toFixed(1)}%"></div></div>
             </div>
@@ -1669,31 +2756,50 @@
         }).join("");
       }
 
+      const rulesEl = document.getElementById("savedRulesList");
+      if (rulesEl) {
+        const rules = store.merchantRules || [];
+        if (!rules.length) {
+          rulesEl.innerHTML = `<div class="empty">${escapeHtml(t("emptyRules"))}</div>`;
+        } else {
+          rulesEl.innerHTML = rules.map((r, idx) => `
+            <div class="tx-item">
+              <div>
+                <div class="tx-name">${escapeHtml(r.label || r.rawName)}</div>
+                <div class="tx-meta">${escapeHtml(r.rawName || r.pattern)} → ${escapeHtml(tCat(r.category))}</div>
+              </div>
+              <button class="btn-xs" onclick="deleteMerchantRule(${idx})">${escapeHtml(t("btnDelete"))}</button>
+            </div>
+          `).join("");
+        }
+      }
+
       const mVals = [], mLbls = [];
+      const mNames = currentLang === "en" ? MONTHS_EN : MONTHS_TH;
       for (let i = 5; i >= 0; i--) {
         const d = new Date(currentYear, currentMonthIdx - i, 1);
         const mk = getMonthKey(d.getFullYear(), d.getMonth());
         const mRec = store.months[mk];
-        const sum = mRec ? mRec.expenses.reduce((a, b) => a + Number(b.amount || 0), 0) : 0;
+        const sum = mRec && Array.isArray(mRec.expenses) ? mRec.expenses.reduce((a, b) => a + Number(b.amount || 0), 0) : 0;
         mVals.push(sum);
-        mLbls.push(SHORT_MONTHS[d.getMonth()]);
+        mLbls.push(mNames[d.getMonth()]);
       }
       const mBadge = document.getElementById("monthlyTrendBadge");
       let mColor = "#38bdf8";
       if (mVals[4] > 0) {
         const mPct = ((mVals[5] - mVals[4]) / mVals[4]) * 100;
         mBadge.textContent = `${mPct >= 0 ? "▲ +" : "▼ "}${mPct.toFixed(1)}%`;
-        mBadge.className = `trend-badge mono ${mPct > 0 ? "trend-up" : "trend-down"}`;
-        mColor = mPct > 0 ? "#f43f5e" : "#10b981";
+        mBadge.className = `trend-badge num ${mPct > 0 ? "trend-up" : "trend-down"}`;
+        mColor = mPct > 0 ? "#fb7185" : "#10b981";
       } else {
         mBadge.textContent = "0.0%";
-        mBadge.className = "trend-badge trend-flat mono";
+        mBadge.className = "trend-badge trend-flat num";
       }
       drawStockChart("monthlyChart", mVals, mLbls, mColor);
     }
 
     function exportJSON() {
-      const raw = localStorage.getItem(STORAGE_KEY) || '{"months":{},"fixedPlans":[],"syncedRefs":[]}';
+      const raw = localStorage.getItem(STORAGE_KEY) || '{"months":{},"fixedPlans":[],"syncedRefs":[],"merchantRules":[]}';
       const blob = new Blob([raw], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
@@ -1710,13 +2816,14 @@
       reader.onload = e => {
         try {
           const parsed = JSON.parse(e.target.result);
-          if (!parsed || typeof parsed.months !== "object") return alert("ไฟล์ไม่ถูกต้อง");
+          if (!parsed || typeof parsed.months !== "object") return alert(t("errInvalidFile"));
           if (!Array.isArray(parsed.fixedPlans)) parsed.fixedPlans = [];
           if (!Array.isArray(parsed.syncedRefs)) parsed.syncedRefs = [];
+          if (!Array.isArray(parsed.merchantRules)) parsed.merchantRules = [];
           saveStore(parsed, true);
           render();
-          alert("นำเข้าและซิงค์ขึ้น Cloud สำเร็จ");
-        } catch { alert("อ่านไฟล์ไม่สำเร็จ"); }
+          alert(t("importSuccess"));
+        } catch { alert(t("errReadFile")); }
       };
       reader.readAsText(file);
       ev.target.value = "";
@@ -1727,7 +2834,7 @@
       const rec = getRec(loadStore(), key);
       const rows = [["Date", "Category", "Type", "Channel", "Note", "Amount"]];
       rec.expenses.forEach(e => {
-        rows.push([e.date || key, e.category || "", e.type, e.channel, `"${(e.note || "").replace(/"/g, '""')}"`, e.amount]);
+        rows.push([e.date || key, tCat(e.category || "อื่นๆ"), e.type, e.channel, `"${(e.note || "").replace(/"/g, '""')}"`, e.amount]);
       });
       const csv = "\uFEFF" + rows.map(r => r.join(",")).join("\n");
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -1741,7 +2848,11 @@
 
     function applyTheme(dark) {
       document.body.classList.toggle("dark", dark);
-      document.getElementById("themeBtn").textContent = dark ? "☀" : "☾";
+      const metaTheme = document.getElementById("metaThemeColor");
+      if (metaTheme) metaTheme.setAttribute("content", dark ? "#060a12" : "#eef3f9");
+      document.getElementById("themeBtn").innerHTML = dark
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`
+        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
       localStorage.setItem(THEME_KEY, dark ? "1" : "0");
     }
 
@@ -1763,16 +2874,27 @@
     window.addEventListener("offline", () => setOnlineStatus(false));
     setInterval(triggerAutoSync, 30000);
 
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+
     (function init() {
-      buildAppleIcon();
       setOnlineStatus(navigator.onLine);
       const now = new Date();
       currentYear = now.getFullYear();
       currentMonthIdx = now.getMonth();
       lastTodayISO = todayISO();
       document.getElementById("txDateInput").value = lastTodayISO;
+
+      const savedLang = localStorage.getItem(LANG_KEY);
+      currentLang = savedLang === "en" ? "en" : "th";
+      applyLanguageUI();
+
       const savedTheme = localStorage.getItem(THEME_KEY);
       applyTheme(savedTheme === null ? true : savedTheme === "1");
+
       render();
       syncFromCloud(false);
     })();

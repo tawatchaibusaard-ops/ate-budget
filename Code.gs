@@ -1,0 +1,212 @@
+const THAI_MO = {
+  "ม.ค.":"01","มกราคม":"01","ก.พ.":"02","กุมภาพันธ์":"02","มี.ค.":"03","มีนาคม":"03",
+  "เม.ย.":"04","เมษายน":"04","พ.ค.":"05","พฤษภาคม":"05","มิ.ย.":"06","มิถุนายน":"06",
+  "ก.ค.":"07","กรกฎาคม":"07","ส.ค.":"08","สิงหาคม":"08","ก.ย.":"09","กันยายน":"09",
+  "ต.ค.":"10","ตุลาคม":"10","พ.ย.":"11","พฤศจิกายน":"11","ธ.ค.":"12","ธันวาคม":"12"
+};
+
+const BANK_STOP_RE = /^(ธนาคาร|กรุงไทย|กสิกรไทย|ไทยพาณิชย์|กรุงเทพ|กรุงศรี|ทีทีบี|ออมสิน|ธ\.ก\.ส\.|ธอส\.|เกียรตินาคิน|ซีไอเอ็มบี|ยูโอบี|ทิสโก้|แลนด์ แอนด์ เฮ้าส์|อิสลาม|พร้อมเพย์|ทรูมันนี่|krungthai|ktb|kbank|k\s*plus|scb|bbl|bay|ttb|gsb|baac|ghb|uob|cimb|kkp|tisco|promptpay|truemoney|biller\s*id|ref\s*\d|รหัส|เลขที่|จำนวนเงิน|ค่าธรรมเนียม|วันที่|บันทึกช่วยจำ|หมายเหตุ|หมายเลข)/i;
+
+const MASKED_ACCT_RE = /(?:[xX\*]{2,}[\-\s]?[xX\*\d]{1,}|\d{3}\-\d\-\d{5}\-\d|xxx)/i;
+
+function getStateSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let st = ss.getSheetByName("APP_STATE");
+  if (!st) st = ss.insertSheet("APP_STATE");
+  return st;
+}
+
+function isNoiseLine(line) {
+  if (!line) return true;
+  const s = line.trim();
+  if (s.length < 2) return true;
+  if (/^[\-\–\—\•\|\/\\><↓→vV\.\,\:\;]+$/.test(s)) return true;
+  if (/^[0-9\-\s\.\,\:]+$/.test(s)) return true;
+  if (MASKED_ACCT_RE.test(s)) return true;
+  if (BANK_STOP_RE.test(s)) return true;
+  if (/^(โอนเงินสำเร็จ|จ่ายบิลสำเร็จ|ชำระเงินสำเร็จ|เติมเงินสำเร็จ|จาก|ไปยัง|ไปที่|ถึง|to|from)$/i.test(s)) return true;
+  return false;
+}
+
+function extractRecipientName(rawText) {
+  const lines = String(rawText || "")
+    .split(/\r?\n/)
+    .map(l => l.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+
+  let recipient = "";
+
+  // วิธีที่ 1: หาจากบรรทัด "ไปยัง" / "ไปที่" / "ถึง" / "To"
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^(?:ไปยัง|ไปที่|ถึง|to)\s*[:\-]?\s*(.*)$/i);
+    if (m) {
+      const inlineVal = (m[1] || "").trim();
+      if (inlineVal && !isNoiseLine(inlineVal)) {
+        recipient = inlineVal;
+        break;
+      }
+      // อ่านบรรทัดถัดไป (รองรับชื่อร้านที่ยาว 1-2 บรรทัด)
+      const parts = [];
+      for (let j = i + 1; j < Math.min(i + 4, lines.length); j++) {
+        const nextLine = lines[j];
+        if (BANK_STOP_RE.test(nextLine) || MASKED_ACCT_RE.test(nextLine)) break;
+        if (!isNoiseLine(nextLine)) {
+          parts.push(nextLine);
+          if (parts.length >= 2) break;
+        }
+      }
+      if (parts.length > 0) {
+        recipient = parts.join(" ");
+        break;
+      }
+    }
+  }
+
+  // วิธีที่ 2 (Fallback): กรณีสลิป KTB รุ่นใหม่ที่ใช้ไอคอนลูกศรแทนคำว่า "ไปยัง"
+  // หาเลขบัญชีผู้โอน (XXX-X-XX...) บรรทัดแรก แล้วดึงชื่อปลายทางที่อยู่ถัดลงมา
+  if (!recipient) {
+    let firstMaskedIdx = -1;
+    for (let i = 0; i < lines.length; i++) {
+      if (MASKED_ACCT_RE.test(lines[i])) {
+        firstMaskedIdx = i;
+        break;
+      }
+    }
+    if (firstMaskedIdx >= 0) {
+      const parts = [];
+      for (let j = firstMaskedIdx + 1; j < Math.min(firstMaskedIdx + 5, lines.length); j++) {
+        const nextLine = lines[j];
+        if (/^(จำนวนเงิน|ค่าธรรมเนียม|วันที่ทำรายการ|รหัสอ้างอิง)/i.test(nextLine)) break;
+        if (parts.length > 0 && (BANK_STOP_RE.test(nextLine) || MASKED_ACCT_RE.test(nextLine))) break;
+        if (!isNoiseLine(nextLine)) {
+          parts.push(nextLine);
+          if (parts.length >= 2) break;
+        }
+      }
+      if (parts.length > 0) recipient = parts.join(" ");
+    }
+  }
+
+  // ดึง "บันทึกช่วยจำ" (ถ้ามีพิมพ์ไว้ตอนโอนในแอปธนาคาร)
+  let memo = "";
+  for (let i = 0; i < lines.length; i++) {
+    const mm = lines[i].match(/^(?:บันทึกช่วยจำ|หมายเหตุ|memo)\s*[:\-]?\s*(.*)$/i);
+    if (mm) {
+      const val = (mm[1] || "").trim() || (lines[i + 1] && !isNoiseLine(lines[i + 1]) ? lines[i + 1] : "");
+      if (val && val !== "-") {
+        memo = val;
+        break;
+      }
+    }
+  }
+
+  // ทำความสะอาดชื่อปลายทาง (ตัดคำว่า "ไปยัง" หรือสัญลักษณ์แปลกๆ ที่อาจติดมา)
+  recipient = recipient
+    .replace(/^(?:ไปยัง|ไปที่|ถึง)\s*[:\-]?\s*/i, "")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  if (recipient && memo && !recipient.includes(memo)) {
+    return `${recipient} (${memo})`;
+  }
+  return recipient || memo || "";
+}
+
+function doPost(e) {
+  try {
+    const body = JSON.parse(e.postData.contents || "{}");
+
+    // 1. บันทึกข้อมูลทั้งหมดจากหน้าเว็บ (Cloud Sync 100%)
+    if (body.action === "save_state" && body.state) {
+      const st = getStateSheet();
+      const raw = JSON.stringify(body.state);
+      st.clearContents();
+      const chunks = raw.match(/.{1,40000}/g) || ["{}"];
+      chunks.forEach((c, idx) => st.getRange(idx + 1, 1).setValue(c));
+      st.getRange(1, 2).setValue(new Date().toISOString());
+      return jsonOut({ status: "state_saved" });
+    }
+
+    // 2. รับสลิปจาก iOS Shortcuts (รองรับทั้งโอนเงิน, พร้อมเพย์, สแกนจ่าย QR, จ่ายบิล)
+    const rawText = String(body.text || "");
+    const clean = rawText.replace(/\s+/g, " ").trim();
+    const isKTB =
+      clean.toLowerCase().includes("krungthai") ||
+      clean.includes("กรุงไทย") ||
+      clean.includes("โอนเงินสำเร็จ") ||
+      clean.includes("จ่ายบิลสำเร็จ") ||
+      clean.includes("ชำระเงินสำเร็จ") ||
+      clean.includes("เติมเงินสำเร็จ");
+    if (!isKTB) return jsonOut({ status: "ignored", reason: "not_ktb" });
+
+    const amtMatch =
+      clean.match(/จำนวนเงิน[^0-9]*([0-9]{1,3}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)/) ||
+      clean.match(/([0-9]{1,3}(?:,[0-9]{3})*\.[0-9]{2})\s*บาท/);
+    const amount = amtMatch ? parseFloat(amtMatch[1].replace(/,/g, "")) : 0;
+    if (!amount || amount <= 0) return jsonOut({ status: "ignored", reason: "no_amount" });
+
+    const refMatch = clean.match(/(?:รหัสอ้างอิง|Ref\.?)\s*[:\-]?\s*([A-Za-z0-9]+)/i);
+    const ref = refMatch ? refMatch[1] : ("NO_REF_" + Date.now());
+
+    let isoDate = Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd");
+    const dMatch = clean.match(/(\d{1,2})\s*(ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.|มกราคม|กุมภาพันธ์|มีนาคม|เมษายน|พฤษภาคม|มิถุนายน|กรกฎาคม|สิงหาคม|กันยายน|ตุลาคม|พฤศจิกายน|ธันวาคม)\s*(\d{4})/);
+    if (dMatch) {
+      const dd = ("0" + dMatch[1]).slice(-2);
+      const mm = THAI_MO[dMatch[2]] || "01";
+      let yy = parseInt(dMatch[3], 10);
+      if (yy > 2400) yy -= 543;
+      isoDate = `${yy}-${mm}-${dd}`;
+    }
+
+    // ดึงชื่อผู้รับปลายทางจากข้อความสลิปจริง (ถ้าอ่านไม่ได้ค่อยใช้ข้อความสำรองเดิม)
+    const recipient = extractRecipientName(rawText);
+    const fallbackNote = clean.includes("พร้อมเพย์") ? "โอนพร้อมเพย์ (KTB)" : "โอนออก (KTB)";
+    const note = recipient || fallbackNote;
+
+    const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+    const lastRow = sheet.getLastRow();
+    if (lastRow > 0) {
+      const refs = sheet.getRange(1, 1, lastRow, 1).getValues().flat();
+      if (refs.includes(ref)) return jsonOut({ status: "duplicate", ref });
+    }
+
+    sheet.appendRow([ref, isoDate, amount, note, new Date().toISOString()]);
+    return jsonOut({ status: "ok", ref, amount, date: isoDate, note });
+  } catch (err) {
+    return jsonOut({ status: "error", message: String(err) });
+  }
+}
+
+function doGet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const sheet = ss.getSheets()[0];
+  const lastRow = sheet.getLastRow();
+  let items = [];
+
+  if (lastRow > 0) {
+    const rows = sheet.getRange(1, 1, lastRow, 4).getValues();
+    items = rows
+      .filter(r => r[0] && Number(r[2]) > 0)
+      .map(r => ({
+        ref: String(r[0]),
+        date: typeof r[1] === "string" ? r[1] : Utilities.formatDate(new Date(r[1]), "Asia/Bangkok", "yyyy-MM-dd"),
+        amount: Number(r[2]),
+        note: String(r[3] || "โอนออก (KTB)")
+      }));
+  }
+
+  let state = null;
+  const st = ss.getSheetByName("APP_STATE");
+  if (st && st.getLastRow() > 0) {
+    try {
+      const chunks = st.getRange(1, 1, st.getLastRow(), 1).getValues().flat().join("");
+      if (chunks) state = JSON.parse(chunks);
+    } catch (e) {}
+  }
+
+  return jsonOut({ items, state });
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
