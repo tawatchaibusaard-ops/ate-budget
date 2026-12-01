@@ -16,6 +16,26 @@ function getStateSheet() {
   return st;
 }
 
+function nowThaiTimestamp() {
+  return Utilities.formatDate(new Date(), "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss");
+}
+
+function formatToThaiTimeHHMM(rawVal) {
+  if (!rawVal) return "";
+  if (rawVal instanceof Date) {
+    return Utilities.formatDate(rawVal, "Asia/Bangkok", "HH:mm");
+  }
+  const s = String(rawVal).trim();
+  // กรณีเป็น ISO UTC เดิม เช่น 2026-12-01T11:03:58.229Z -> แปลงเป็นเวลาไทย (UTC+7)
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) && s.endsWith("Z")) {
+    const d = new Date(s);
+    if (!isNaN(d.getTime())) return Utilities.formatDate(d, "Asia/Bangkok", "HH:mm");
+  }
+  // กรณีเป็นเวลาไทยอยู่แล้ว เช่น 2026-12-01 18:03:41 หรือ 18:03
+  const m = s.match(/(\d{2}:\d{2})/);
+  return m ? m[1] : "";
+}
+
 function isNoiseLine(line) {
   if (!line) return true;
   const s = line.trim();
@@ -106,7 +126,21 @@ function extractRecipientName(rawText) {
   return recipient || memo || "";
 }
 
-// ฟังก์ชันอ่านอีเมล Krungthai NEXT (รองรับทั้งโอนเงิน, พร้อมเพย์, จ่ายบิล และดึงแม้ตก Spam)
+// ดึงเวลาโอนจริงจากข้อความสลิป/เมล เช่น "18:03:41" หรือ "18:03 น."
+function extractTxTime(text) {
+  const s = String(text || "");
+  const mFull = s.match(/(\d{1,2}):(\d{2}):(\d{2})/);
+  if (mFull) {
+    return `${("0" + mFull[1]).slice(-2)}:${mFull[2]}:${mFull[3]}`;
+  }
+  const mShort = s.match(/(?:[\-\s]|เวลา\s*)(\d{1,2}):(\d{2})(?:\s*น\.?)?/);
+  if (mShort) {
+    return `${("0" + mShort[1]).slice(-2)}:${mShort[2]}:00`;
+  }
+  return "";
+}
+
+// อ่านอีเมล Krungthai NEXT (ดึงวันที่ + เวลาโอนจริงเป๊ะๆ)
 function parseKrungthaiEmail(bodyText) {
   const text = String(bodyText || "");
 
@@ -137,6 +171,7 @@ function parseKrungthaiEmail(bodyText) {
     }
   }
 
+  const txTime = extractTxTime(text); // เช่น "18:03:41"
   const destMatch = text.match(/(?:ไปยังบัญชี|ไปยังผู้ให้บริการ|ไปยังพร้อมเพย์|ไปยังผู้รับ|ไปยัง)\s*[:\-]?\s*([^\r\n]+)/);
   const memoMatch = text.match(/(?:บันทึกช่วยจำ|หมายเหตุ)\s*[:\-]?\s*([^\r\n]+)/);
 
@@ -148,10 +183,42 @@ function parseKrungthaiEmail(bodyText) {
   }
 
   const note = recipient || (text.includes("พร้อมเพย์") ? "โอนพร้อมเพย์ (KTB)" : "โอนออก (KTB)");
-  return { ref, isoDate, amount, note };
+  return { ref, isoDate, txTime, amount, note };
 }
 
-// ตั้ง Trigger ให้รันฟังก์ชันนี้ทุก 5 นาที (เก็บตกสลิปจาก Gmail ออโต้ 24 ชม. ไม่ซ้ำกับ Shortcut!)
+// กดรันฟังก์ชันนี้ 1 ครั้ง เพื่อแก้เวลาคอลัมน์ E ของข้อมูลเก่าทั้งหมดใน Sheet ให้เป็นเวลาไทย (UTC+7)
+function fixOldTimestampsToThaiTime() {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheets()[0];
+  const lastRow = sheet.getLastRow();
+  if (lastRow <= 0) return { fixed: 0 };
+
+  const range = sheet.getRange(1, 5, lastRow, 1);
+  const vals = range.getValues();
+  let fixed = 0;
+
+  for (let i = 0; i < vals.length; i++) {
+    const v = vals[i][0];
+    if (!v) continue;
+    if (v instanceof Date) {
+      vals[i][0] = Utilities.formatDate(v, "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss");
+      fixed++;
+    } else {
+      const s = String(v).trim();
+      if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(s) && s.endsWith("Z")) {
+        const d = new Date(s);
+        if (!isNaN(d.getTime())) {
+          vals[i][0] = Utilities.formatDate(d, "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss");
+          fixed++;
+        }
+      }
+    }
+  }
+
+  range.setNumberFormat("@");
+  range.setValues(vals);
+  return { status: "fixed_timestamps", fixed };
+}
+
 function syncFromGmail() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheets()[0];
@@ -164,7 +231,6 @@ function syncFromGmail() {
     });
   }
 
-  // ใช้ in:anywhere เพื่อดึงได้ทั้งจาก Inbox และกรณีเผลอตก Spam (ย้อนหลัง 2 วัน)
   const threads = GmailApp.search('from:noreply@krungthai.com newer_than:2d in:anywhere', 0, 40);
   let addedCount = 0;
 
@@ -177,7 +243,11 @@ function syncFromGmail() {
       if (!parsed || !parsed.ref || existingRefs.has(parsed.ref)) return;
 
       const finalDate = parsed.isoDate || Utilities.formatDate(msg.getDate(), "Asia/Bangkok", "yyyy-MM-dd");
-      sheet.appendRow([parsed.ref, finalDate, parsed.amount, parsed.note, new Date().toISOString()]);
+      const finalTimestamp = parsed.txTime
+        ? `${finalDate} ${parsed.txTime}`
+        : Utilities.formatDate(msg.getDate(), "Asia/Bangkok", "yyyy-MM-dd HH:mm:ss");
+
+      sheet.appendRow([parsed.ref, finalDate, parsed.amount, parsed.note, finalTimestamp]);
       existingRefs.add(parsed.ref);
       addedCount++;
     });
@@ -190,18 +260,16 @@ function doPost(e) {
   try {
     const body = JSON.parse(e.postData.contents || "{}");
 
-    // 1. บันทึกข้อมูลทั้งหมดจากหน้าเว็บ (Cloud Sync 100%)
     if (body.action === "save_state" && body.state) {
       const st = getStateSheet();
       const raw = JSON.stringify(body.state);
       st.clearContents();
       const chunks = raw.match(/.{1,40000}/g) || ["{}"];
       chunks.forEach((c, idx) => st.getRange(idx + 1, 1).setValue(c));
-      st.getRange(1, 2).setValue(new Date().toISOString());
+      st.getRange(1, 2).setValue(nowThaiTimestamp());
       return jsonOut({ status: "state_saved" });
     }
 
-    // 2. รับสลิปจาก iOS Shortcuts (ทำงานควบคู่กับ Gmail ได้โดยไม่ซ้ำ)
     const rawText = String(body.text || "");
     const clean = rawText.replace(/\s+/g, " ").trim();
     const isKTB =
@@ -232,6 +300,9 @@ function doPost(e) {
       isoDate = `${yy}-${mm}-${dd}`;
     }
 
+    const txTime = extractTxTime(rawText);
+    const thaiTimestamp = txTime ? `${isoDate} ${txTime}` : nowThaiTimestamp();
+
     const recipient = extractRecipientName(rawText);
     const fallbackNote = clean.includes("พร้อมเพย์") ? "โอนพร้อมเพย์ (KTB)" : "โอนออก (KTB)";
     const note = recipient || fallbackNote;
@@ -243,8 +314,8 @@ function doPost(e) {
       if (refs.includes(ref)) return jsonOut({ status: "duplicate", ref });
     }
 
-    sheet.appendRow([ref, isoDate, amount, note, new Date().toISOString()]);
-    return jsonOut({ status: "ok", ref, amount, date: isoDate, note });
+    sheet.appendRow([ref, isoDate, amount, note, thaiTimestamp]);
+    return jsonOut({ status: "ok", ref, amount, date: isoDate, time: formatToThaiTimeHHMM(thaiTimestamp), note });
   } catch (err) {
     return jsonOut({ status: "error", message: String(err) });
   }
@@ -257,14 +328,15 @@ function doGet() {
   let items = [];
 
   if (lastRow > 0) {
-    const rows = sheet.getRange(1, 1, lastRow, 4).getValues();
+    const rows = sheet.getRange(1, 1, lastRow, 5).getValues();
     items = rows
       .filter(r => r[0] && Number(r[2]) > 0)
       .map(r => ({
         ref: String(r[0]),
         date: typeof r[1] === "string" ? r[1] : Utilities.formatDate(new Date(r[1]), "Asia/Bangkok", "yyyy-MM-dd"),
         amount: Number(r[2]),
-        note: String(r[3] || "โอนออก (KTB)")
+        note: String(r[3] || "โอนออก (KTB)"),
+        time: formatToThaiTimeHHMM(r[4])
       }));
   }
 

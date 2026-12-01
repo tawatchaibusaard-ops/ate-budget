@@ -1928,6 +1928,11 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
+    function nowTimeHHMM() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
     function syncDateIfRolledOver() {
       const nowISO = todayISO();
       if (nowISO !== lastTodayISO) {
@@ -2161,18 +2166,30 @@
         const autoAlerts = [];
         items.forEach(item => {
           if (!item.ref || !item.amount || Number(item.amount) <= 0) return;
-          if (store.syncedRefs.includes(item.ref)) return;
 
           const isoDate = item.date || todayISO();
           const key = isoDate.slice(0, 7);
           const rec = getRec(store, key);
+
+          // อัปเดตเวลาย้อนหลังให้รายการเก่าที่ซิงค์ไปแล้วแต่ยังไม่มีเวลา (Backfill)
+          if (store.syncedRefs.includes(item.ref)) {
+            if (item.time) {
+              const existing = (rec.expenses || []).find(e => e.ref === item.ref);
+              if (existing && !existing.time) {
+                existing.time = item.time;
+                needPush = true;
+              }
+            }
+            return;
+          }
+
           const classified = autoClassifyIncomingItem(item, store, rec, key);
 
           rec.expenses.unshift({
             id: "ktb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
             ref: item.ref, type: classified.type, channel: "transfer", category: classified.category,
             amount: Number(item.amount), note: classified.note, rawRecipient: classified.rawRecipient || "",
-            autoClassified: Boolean(classified.autoTag), date: isoDate, linkedPlanId: classified.linkedPlanId
+            autoClassified: Boolean(classified.autoTag), date: isoDate, time: item.time || "", linkedPlanId: classified.linkedPlanId
           });
 
           if (classified.autoTag) autoAlerts.push(`${classified.note} (${classified.autoTag})`);
@@ -2433,7 +2450,7 @@
 
       rec.expenses.unshift({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        type, channel, category: selectedCategory, amount, note, date: txDate, linkedPlanId
+        type, channel, category: selectedCategory, amount, note, date: txDate, time: nowTimeHHMM(), linkedPlanId
       });
       saveStore(store, true);
 
@@ -2897,7 +2914,10 @@
                   <span class="pill ${typeClass}">${typeTxt}</span>
                   <span style="font-size:0.77rem;font-weight:600;">${escapeHtml(item.note)}</span>
                 </div>
-                <span class="num" style="font-size:0.79rem;font-weight:700;flex-shrink:0;">-${fmt(item.amount)} ฿</span>
+                <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
+                  ${item.time ? `<span class="num" style="font-size:0.65rem;color:var(--muted);">${escapeHtml(item.time)}</span>` : ""}
+                  <span class="num" style="font-size:0.79rem;font-weight:700;">-${fmt(item.amount)} ฿</span>
+                </div>
               </div>
             `;
           }).join("");
@@ -2951,7 +2971,7 @@
                   ${item.autoClassified ? `<span class="pill p-auto">${t("pillAuto")}</span>` : ""}
                   ${escapeHtml(item.note)}
                 </div>
-                <div class="tx-meta num">${escapeHtml(item.date || key)} · ${escapeHtml(tCat(item.category || "อื่นๆ"))}</div>
+                <div class="tx-meta num">${escapeHtml(item.date || key)}${item.time ? ` · ${escapeHtml(item.time)}` : ""} · ${escapeHtml(tCat(item.category || "อื่นๆ"))}</div>
               </div>
               <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
                 <span class="tx-amt num">-${fmt(item.amount)}</span>
