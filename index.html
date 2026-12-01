@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="ATE Budget" />
-  <meta name="theme-color" content="#070b14" id="metaThemeColor" />
+  <meta name="theme-color" content="#060a12" id="metaThemeColor" />
   <title>ATE Budget</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
@@ -17,13 +17,13 @@
       --orb-1: rgba(56, 189, 248, 0.24);
       --orb-2: rgba(99, 102, 241, 0.18);
       --orb-3: rgba(16, 185, 129, 0.18);
-      --glass: rgba(255, 255, 255, 0.72);
-      --glass-strong: rgba(255, 255, 255, 0.88);
-      --glass-sub: rgba(241, 245, 249, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.85);
-      --glass-stroke: rgba(15, 23, 42, 0.07);
+      --glass: rgba(255, 255, 255, 0.74);
+      --glass-strong: rgba(255, 255, 255, 0.9);
+      --glass-sub: rgba(241, 245, 249, 0.75);
+      --glass-border: rgba(255, 255, 255, 0.88);
+      --glass-stroke: rgba(15, 23, 42, 0.075);
       --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      --card-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
+      --card-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.03);
       --text: #0f172a;
       --muted: #64748b;
       --accent: #007aff;
@@ -48,13 +48,13 @@
       --orb-1: rgba(14, 165, 233, 0.22);
       --orb-2: rgba(99, 102, 241, 0.18);
       --orb-3: rgba(16, 185, 129, 0.15);
-      --glass: rgba(17, 25, 40, 0.62);
-      --glass-strong: rgba(20, 29, 47, 0.86);
-      --glass-sub: rgba(255, 255, 255, 0.045);
-      --glass-border: rgba(255, 255, 255, 0.11);
-      --glass-stroke: rgba(255, 255, 255, 0.08);
+      --glass: rgba(17, 25, 40, 0.64);
+      --glass-strong: rgba(18, 27, 44, 0.9);
+      --glass-sub: rgba(255, 255, 255, 0.048);
+      --glass-border: rgba(255, 255, 255, 0.12);
+      --glass-stroke: rgba(255, 255, 255, 0.085);
       --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.13);
-      --card-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
+      --card-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.3);
       --text: #f1f5f9;
       --muted: #8b9bb4;
       --accent: #38bdf8;
@@ -76,44 +76,70 @@
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-    body {
+    html, body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "SF Pro Text", "Noto Sans Thai", sans-serif;
+      padding: 0;
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
       background-color: var(--bg);
       color: var(--text);
-      padding:
-        calc(14px + env(safe-area-inset-top))
-        calc(14px + env(safe-area-inset-right))
-        calc(76px + env(safe-area-inset-bottom))
-        calc(14px + env(safe-area-inset-left));
-      overscroll-behavior-y: contain;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "SF Pro Text", "Noto Sans Thai", sans-serif;
       transition: background-color 0.3s ease, color 0.25s ease;
-      min-height: 100vh;
-      position: relative;
-      overflow-x: hidden;
     }
 
-    /* Ambient iOS 27 Spatial Aura */
+    /* Ambient Spatial Aura */
     .ambient-bg {
       position: fixed;
       inset: 0;
       pointer-events: none;
-      z-index: -1;
+      z-index: 0;
       overflow: hidden;
     }
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(72px);
-      transform: translateZ(0);
-    }
-    .orb-a { width: 300px; height: 300px; top: -80px; left: -60px; background: var(--orb-1); }
-    .orb-b { width: 280px; height: 280px; top: 180px; right: -80px; background: var(--orb-2); }
-    .orb-c { width: 260px; height: 260px; bottom: 40px; left: 10%; background: var(--orb-3); }
+    .orb { position: absolute; border-radius: 50%; filter: blur(72px); transform: translateZ(0); }
+    .orb-a { width: 290px; height: 290px; top: -70px; left: -60px; background: var(--orb-1); }
+    .orb-b { width: 260px; height: 260px; top: 200px; right: -80px; background: var(--orb-2); }
+    .orb-c { width: 240px; height: 240px; bottom: 50px; left: 10%; background: var(--orb-3); }
 
-    .app { max-width: 460px; margin: 0 auto; }
+    /* Fixed Native iPhone 16 App Frame (393x852 proportion on desktop, 100dvh on mobile) */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .app-shell {
+        width: 393px;
+        height: min(852px, calc(100dvh - 32px));
+        border-radius: 44px;
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.35);
+        background: rgba(255, 255, 255, 0.03);
+      }
+    }
 
     .num { font-variant-numeric: tabular-nums; letter-spacing: -0.015em; }
+
+    /* Fixed Top Bar (Respects Dynamic Island safe-area) */
+    .top-chrome {
+      flex-shrink: 0;
+      padding: calc(10px + env(safe-area-inset-top)) 14px 6px 14px;
+      position: relative;
+      z-index: 10;
+    }
 
     .ptr-indicator {
       height: 0;
@@ -121,207 +147,138 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.76rem;
+      font-size: 0.72rem;
       font-weight: 600;
       color: var(--accent);
-      transition: height 0.18s ease;
+      transition: height 0.16s ease;
     }
 
-    /* Header */
     .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
       gap: 8px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .brand-mark {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
       overflow: hidden;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
       border: 1px solid var(--glass-border);
       flex-shrink: 0;
       background: #08101f;
-      display: grid;
-      place-items: center;
     }
     .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-text-wrap { min-width: 0; }
     .brand-title-row { display: flex; align-items: center; gap: 6px; }
-    .brand-title {
-      font-size: 1.08rem;
-      font-weight: 800;
-      margin: 0;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
+    .brand-title { font-size: 1rem; font-weight: 800; margin: 0; letter-spacing: -0.02em; line-height: 1.1; }
     .led {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 8px var(--ok);
-      transition: background-color 0.25s, box-shadow 0.25s;
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--ok); box-shadow: 0 0 8px var(--ok);
       flex-shrink: 0;
     }
     .led.offline { background: var(--offline); box-shadow: none; }
-    .brand-sub {
-      font-size: 0.68rem;
-      color: var(--muted);
-      font-weight: 500;
-      margin-top: 1px;
-    }
+    .brand-sub { font-size: 0.66rem; color: var(--muted); font-weight: 500; margin-top: 1px; }
 
-    /* Liquid Glass Capsule Action Bar */
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 4px;
-      padding: 4px;
+      gap: 3px;
+      padding: 3px;
       border-radius: 999px;
       background: var(--glass);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid var(--glass-stroke);
-      box-shadow: var(--glass-highlight), 0 4px 16px rgba(0, 0, 0, 0.06);
+      box-shadow: var(--glass-highlight);
     }
     .icon-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      transition: background-color 0.15s, transform 0.12s;
-      padding: 0;
+      width: 30px; height: 30px; border-radius: 999px;
+      border: none; background: transparent; color: var(--text);
+      display: grid; place-items: center; cursor: pointer; padding: 0;
+      transition: transform 0.12s, background-color 0.15s;
     }
     .icon-btn:active { transform: scale(0.9); background: var(--glass-sub); }
-    .icon-btn svg { width: 17px; height: 17px; stroke-width: 2; }
+    .icon-btn svg { width: 16px; height: 16px; stroke-width: 2; }
 
     .lang-btn {
-      height: 28px;
-      padding: 0 9px;
-      border-radius: 999px;
-      border: none;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 0.7rem;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      transition: transform 0.12s;
+      height: 26px; padding: 0 9px; border-radius: 999px;
+      border: none; background: var(--accent-soft); color: var(--accent);
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.03em; cursor: pointer;
     }
     .lang-btn:active { transform: scale(0.92); }
-
     .spinning { animation: spin 0.75s linear infinite; }
     @keyframes spin { 100% { transform: rotate(360deg); } }
 
-    /* Toast & Alert Banner */
     .sync-toast {
       display: none;
-      font-size: 0.76rem;
-      padding: 9px 14px;
-      border-radius: 16px;
-      margin-bottom: 12px;
+      font-size: 0.72rem;
+      padding: 7px 12px;
+      border-radius: 14px;
+      margin-top: 7px;
       background: var(--ok-soft);
       color: var(--ok);
       border: 1px solid rgba(16, 185, 129, 0.28);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       font-weight: 600;
     }
-    .sync-toast.err {
-      background: var(--warn-soft);
-      color: var(--warn);
-      border-color: rgba(245, 158, 11, 0.3);
-    }
+    .sync-toast.err { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.3); }
 
     .alert-strip {
       display: none;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 9px 14px;
-      border-radius: 16px;
-      font-size: 0.76rem;
+      padding: 7px 12px;
+      border-radius: 14px;
+      font-size: 0.72rem;
       font-weight: 600;
-      margin-bottom: 12px;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
+      margin-top: 7px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       cursor: pointer;
     }
     .alert-strip.show { display: flex; }
     .alert-strip.is-bad { border: 1px solid rgba(244, 63, 94, 0.35); color: var(--bad); background: var(--bad-soft); }
     .alert-strip.is-warn { border: 1px solid rgba(245, 158, 11, 0.35); color: var(--warn); background: var(--warn-soft); }
 
-    /* iOS 27 Segmented Pill Control */
-    .tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-      background: var(--glass);
-      backdrop-filter: blur(28px) saturate(180%);
-      -webkit-backdrop-filter: blur(28px) saturate(180%);
-      border: 1px solid var(--glass-stroke);
-      box-shadow: var(--glass-highlight), var(--card-shadow);
-      padding: 4px;
-      border-radius: 999px;
-      margin-bottom: 14px;
+    /* Main Content Viewport (Scrollable internally per tab, never runs into Dynamic Island or Bottom Bar) */
+    .main-viewport {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 4px 14px 12px 14px;
     }
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px 12px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-    .tab-btn.active {
-      background: var(--glass-strong);
-      color: var(--text);
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1), var(--glass-highlight);
-    }
+    .main-viewport::-webkit-scrollbar { display: none; }
 
-    .tab-pane { display: none; }
-    .tab-pane.active { display: block; animation: fadeUp 0.22s ease-out; }
+    .page-view { display: none; }
+    .page-view.active { display: flex; flex-direction: column; gap: 10px; animation: fadeUp 0.2s ease-out; }
     @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Liquid Glass Cards */
+    /* Liquid Glass Card */
     .card {
       background: var(--glass);
       backdrop-filter: blur(28px) saturate(185%);
       -webkit-backdrop-filter: blur(28px) saturate(185%);
       border: 1px solid var(--glass-stroke);
       box-shadow: var(--glass-highlight), var(--card-shadow);
-      border-radius: 26px;
-      padding: 15px;
-      margin-bottom: 12px;
+      border-radius: 24px;
+      padding: 13px;
     }
 
-    label {
-      display: block;
-      font-size: 0.7rem;
-      color: var(--muted);
-      margin-bottom: 5px;
-      font-weight: 600;
-    }
+    label { display: block; font-size: 0.68rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
 
+    /* Top Month + Locked Income Bar (Zero truncation!) */
     .top-bar {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-      gap: 10px;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: 9px;
       align-items: end;
     }
 
@@ -329,90 +286,178 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 42px;
+      height: 38px;
       background: var(--glass-sub);
       border: 1px solid var(--glass-stroke);
-      border-radius: 15px;
-      padding: 0 5px;
+      border-radius: 14px;
+      padding: 0 4px;
     }
     .step-btn {
-      width: 30px;
-      height: 30px;
-      border-radius: 999px;
-      border: none;
-      background: transparent;
-      color: var(--accent);
-      font-size: 1.1rem;
-      font-weight: 700;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
+      width: 28px; height: 28px; border-radius: 999px;
+      border: none; background: transparent; color: var(--accent);
+      font-size: 1.05rem; font-weight: 700; cursor: pointer;
+      display: grid; place-items: center;
     }
     .step-btn:active { background: var(--accent-soft); }
-    .month-label { font-size: 0.86rem; font-weight: 700; white-space: nowrap; }
+    .month-label { font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
 
-    /* Locked Income Button Tile */
     .income-lock-tile {
       width: 100%;
-      height: 42px;
-      border-radius: 15px;
+      height: 38px;
+      border-radius: 14px;
       border: 1px solid var(--glass-stroke);
       background: var(--glass-sub);
       color: var(--text);
-      padding: 0 10px;
+      padding: 0 7px 0 10px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 4px;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.18s;
-      text-align: left;
+      transition: transform 0.12s, border-color 0.15s;
     }
     .income-lock-tile:active { transform: scale(0.98); border-color: var(--accent); }
-    .income-lock-val {
-      font-size: 0.88rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .income-lock-val { font-size: 0.84rem; font-weight: 800; white-space: nowrap; }
     .income-edit-pill {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      padding: 3px 8px;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
       border-radius: 999px;
       background: var(--accent-soft);
       color: var(--accent);
-      font-size: 0.66rem;
-      font-weight: 700;
+      font-size: 0.85rem;
+      font-weight: 800;
       flex-shrink: 0;
     }
-    .label-with-lock {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .label-with-lock svg { width: 11px; height: 11px; opacity: 0.75; }
+    .label-with-lock { display: flex; align-items: center; gap: 4px; }
+    .label-with-lock svg { width: 10px; height: 10px; opacity: 0.75; }
 
-    /* Inputs inside modals & manual entry */
+    /* Hero KPI + Donut */
+    .overview-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+      gap: 9px;
+      margin-top: 10px;
+      align-items: stretch;
+    }
+    .kpi-stack { display: flex; flex-direction: column; gap: 7px; }
+    .kpi-box {
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 16px;
+      padding: 8px 11px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .kpi-lbl { font-size: 0.65rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.15rem; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+    .kpi-val-sm { font-size: 0.88rem; font-weight: 700; margin-top: 2px; }
+
+    .donut-card {
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 16px;
+      padding: 8px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .donut-wrap { position: relative; width: 82px; height: 82px; display: grid; place-items: center; }
+    .donut-center { position: absolute; text-align: center; line-height: 1.12; }
+    .donut-pct { font-size: 0.86rem; font-weight: 800; }
+    .donut-sub { font-size: 0.56rem; color: var(--muted); font-weight: 600; }
+    .donut-legend { display: flex; gap: 6px; margin-top: 5px; font-size: 0.59rem; color: var(--muted); font-weight: 600; }
+    .leg-item { display: flex; align-items: center; gap: 3px; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+    /* Graph Controls (3-Mode Segment + Category Filter) */
+    .chart-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 7px; }
+    .chart-title-group { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+    .sec-title { font-size: 0.82rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap; }
+    .chart-total-sub { font-size: 0.68rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
+    .chart-right { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+
+    .mini-select {
+      height: 26px !important;
+      width: auto !important;
+      padding: 0 9px !important;
+      border-radius: 999px !important;
+      font-size: 0.68rem !important;
+      font-weight: 700 !important;
+      background: var(--glass-sub) !important;
+      border: 1px solid var(--glass-stroke) !important;
+      color: var(--text) !important;
+    }
+
+    .mode-pills {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3px;
+      padding: 3px;
+      border-radius: 999px;
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      margin-bottom: 7px;
+    }
+    .mode-pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 4px 6px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .mode-pill-btn.active {
+      background: var(--glass-strong);
+      color: var(--accent);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.09);
+    }
+
+    .trend-badge { font-size: 0.66rem; font-weight: 700; padding: 3px 7px; border-radius: 999px; }
+    .trend-up { background: var(--bad-soft); color: var(--bad); }
+    .trend-down { background: var(--ok-soft); color: var(--ok); }
+    .trend-flat { background: var(--warn-soft); color: var(--warn); }
+    .svg-chart { width: 100%; height: 96px; display: block; overflow: visible; }
+    .svg-chart-tall { height: 118px; }
+
+    /* 4-Box Split Grid */
+    .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+    .split-box {
+      background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke);
+      border-radius: 16px;
+      padding: 9px 11px;
+    }
+    .split-head { display: flex; align-items: center; gap: 5px; font-size: 0.68rem; color: var(--muted); font-weight: 600; }
+    .split-val { font-size: 0.94rem; font-weight: 800; margin-top: 2px; }
+    .split-meta { font-size: 0.61rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Inputs & Buttons */
     input:not([type="checkbox"]), select {
       display: block;
       width: 100%;
       min-width: 0;
       max-width: 100%;
-      height: 40px;
-      padding: 0 12px;
-      border-radius: 14px;
+      height: 38px;
+      padding: 0 11px;
+      border-radius: 13px;
       border: 1px solid var(--glass-stroke);
       background: var(--glass-sub);
       color: var(--text);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
       -webkit-appearance: none;
       appearance: none;
-      transition: border-color 0.15s, box-shadow 0.15s;
     }
     input:not([type="checkbox"]):focus, select:focus {
       outline: none;
@@ -420,131 +465,16 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    .overview-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 1.16fr) minmax(0, 0.84fr);
-      gap: 10px;
-      margin-top: 12px;
-      align-items: stretch;
-    }
-
-    .kpi-stack { display: flex; flex-direction: column; gap: 8px; }
-    .kpi-box {
-      background: var(--glass-sub);
-      border: 1px solid var(--glass-stroke);
-      border-radius: 18px;
-      padding: 10px 12px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-    }
-    .kpi-lbl { font-size: 0.68rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.2rem; font-weight: 800; margin-top: 3px; letter-spacing: -0.02em; }
-    .kpi-val-sm { font-size: 0.92rem; font-weight: 700; margin-top: 3px; }
-
-    .donut-card {
-      background: var(--glass-sub);
-      border: 1px solid var(--glass-stroke);
-      border-radius: 18px;
-      padding: 10px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-    .donut-wrap { position: relative; width: 92px; height: 92px; display: grid; place-items: center; }
-    .donut-center { position: absolute; text-align: center; line-height: 1.15; }
-    .donut-pct { font-size: 0.92rem; font-weight: 800; }
-    .donut-sub { font-size: 0.6rem; color: var(--muted); font-weight: 600; }
-    .donut-legend { display: flex; gap: 7px; margin-top: 7px; font-size: 0.62rem; color: var(--muted); font-weight: 600; flex-wrap: wrap; justify-content: center; }
-    .leg-item { display: flex; align-items: center; gap: 3px; }
-    .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
-
-    /* Charts & Sections */
-    .chart-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .sec-title { font-size: 0.84rem; font-weight: 700; letter-spacing: -0.01em; }
-    .trend-badge { font-size: 0.68rem; font-weight: 700; padding: 3px 8px; border-radius: 999px; }
-    .trend-up { background: var(--bad-soft); color: var(--bad); }
-    .trend-down { background: var(--ok-soft); color: var(--ok); }
-    .trend-flat { background: var(--warn-soft); color: var(--warn); }
-    .svg-chart { width: 100%; height: 112px; display: block; overflow: visible; }
-
-    .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
-    .split-box {
-      background: var(--glass-sub);
-      border: 1px solid var(--glass-stroke);
-      border-radius: 18px;
-      padding: 10px 12px;
-    }
-    .split-head { display: flex; align-items: center; gap: 6px; font-size: 0.7rem; color: var(--muted); font-weight: 600; }
-    .split-val { font-size: 0.98rem; font-weight: 800; margin-top: 3px; }
-    .split-meta { font-size: 0.64rem; color: var(--muted); margin-top: 2px; }
-
-    /* Collapsible Manual Card */
-    .collapsible-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      cursor: pointer;
-      user-select: none;
-      padding: 2px 0;
-    }
-    .collapsible-title {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-    .plus-circle {
-      width: 26px;
-      height: 26px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 1rem;
-      line-height: 1;
-    }
-    .chevron {
-      width: 28px;
-      height: 28px;
-      border-radius: 999px;
-      background: var(--glass-sub);
-      border: 1px solid var(--glass-stroke);
-      color: var(--muted);
-      display: grid;
-      place-items: center;
-      font-size: 0.85rem;
-      transition: transform 0.24s ease;
-    }
-    .collapsible-card.open .chevron { transform: rotate(180deg); color: var(--accent); }
-    .collapsible-body {
-      display: none;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--glass-stroke);
-    }
-    .collapsible-card.open .collapsible-body {
-      display: block;
-      animation: fadeUp 0.2s ease-out;
-    }
-
-    /* Buttons & Chips */
     .btn {
       border: 1px solid var(--glass-stroke);
       background: var(--glass-sub);
       color: var(--text);
-      padding: 8px 13px;
+      padding: 7px 12px;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
       cursor: pointer;
-      transition: transform 0.12s, opacity 0.15s;
     }
     .btn:active, .chip:active { transform: scale(0.96); }
     .btn-primary {
@@ -552,49 +482,59 @@
       color: #ffffff;
       border: none;
       font-weight: 700;
-      box-shadow: 0 6px 18px -4px rgba(0, 122, 255, 0.4);
+      box-shadow: 0 6px 16px -4px rgba(0, 122, 255, 0.4);
     }
     body.dark .btn-primary { color: #04101d; font-weight: 800; }
 
-    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 9px; }
     .chip {
       border: 1px solid var(--glass-stroke);
       background: var(--glass-sub);
       color: var(--text);
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s;
     }
-    .chip.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      color: var(--accent);
+    .chip.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .form-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-bottom: 8px; }
+
+    /* Compact Month Mini-bar for sub-pages */
+    .subpage-month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 18px;
+      background: var(--glass);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--glass-stroke);
     }
+    .subpage-month-title { font-size: 0.84rem; font-weight: 800; }
 
-    .form-2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; margin-bottom: 9px; }
-
-    /* Transaction Items */
+    /* Transaction List & Pagination */
     .tx-item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
-      padding: 10px 0;
+      padding: 8px 0;
       border-bottom: 1px solid var(--glass-stroke);
     }
     .tx-item:last-child { border-bottom: none; padding-bottom: 2px; }
 
     .pill {
       display: inline-block;
-      padding: 2px 7px;
+      padding: 2px 6px;
       border-radius: 999px;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 700;
-      margin-right: 4px;
+      margin-right: 3px;
     }
     .p-fixed { background: rgba(129, 140, 248, 0.16); color: var(--fixed); }
     .p-gen { background: rgba(52, 211, 153, 0.16); color: var(--gen); }
@@ -602,30 +542,113 @@
     .p-cash { background: rgba(251, 191, 36, 0.16); color: var(--cash); }
     .p-auto { background: var(--accent-soft); color: var(--accent); }
 
-    .tx-name { font-size: 0.85rem; font-weight: 600; line-height: 1.35; }
-    .tx-meta { font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
-    .tx-amt { font-size: 0.88rem; font-weight: 700; white-space: nowrap; }
+    .tx-name { font-size: 0.82rem; font-weight: 600; line-height: 1.3; }
+    .tx-meta { font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+    .tx-amt { font-size: 0.84rem; font-weight: 700; white-space: nowrap; }
 
     .btn-xs {
       background: var(--glass-sub);
       border: 1px solid var(--glass-stroke);
       color: var(--text);
-      padding: 5px 9px;
+      padding: 4px 8px;
       border-radius: 999px;
       font-family: inherit;
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 600;
       cursor: pointer;
     }
     .btn-xs:active { transform: scale(0.94); }
 
-    .cat-row { margin-bottom: 10px; }
-    .cat-head { display: flex; justify-content: space-between; font-size: 0.78rem; font-weight: 600; margin-bottom: 5px; }
-    .bar-track { height: 8px; background: var(--glass-sub); border-radius: 999px; overflow: hidden; border: 1px solid var(--glass-stroke); }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
-    .empty { text-align: center; color: var(--muted); font-size: 0.78rem; padding: 16px 8px; }
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--glass-stroke);
+    }
+    .page-info { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+    .page-nav-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .page-nav-btn:disabled { opacity: 0.35; cursor: default; }
 
-    /* iOS 27 Glass Bottom Sheet Modals */
+    .cat-row {
+      margin-bottom: 9px;
+      padding: 5px 7px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background-color 0.15s;
+    }
+    .cat-row:active { background: var(--glass-sub); }
+    .cat-row.selected { background: var(--accent-soft); }
+    .cat-head { display: flex; justify-content: space-between; font-size: 0.76rem; font-weight: 600; margin-bottom: 4px; }
+    .bar-track { height: 7px; background: var(--glass-sub); border-radius: 999px; overflow: hidden; border: 1px solid var(--glass-stroke); }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
+    .empty { text-align: center; color: var(--muted); font-size: 0.76rem; padding: 14px 8px; }
+
+    /* Floating iOS 27 Liquid Glass Bottom Tab Bar */
+    .bottom-dock-wrap {
+      flex-shrink: 0;
+      padding: 6px 14px calc(10px + env(safe-area-inset-bottom)) 14px;
+      position: relative;
+      z-index: 20;
+    }
+    .bottom-dock {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      padding: 5px 4px;
+      border-radius: 28px;
+      background: var(--glass-strong);
+      backdrop-filter: blur(32px) saturate(195%);
+      -webkit-backdrop-filter: blur(32px) saturate(195%);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), 0 12px 30px rgba(0, 0, 0, 0.18);
+    }
+    .dock-item {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 5px 2px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.18s ease;
+    }
+    .dock-item svg { width: 20px; height: 20px; stroke-width: 2; }
+    .dock-lbl { font-size: 0.6rem; font-weight: 700; white-space: nowrap; }
+    .dock-item.active {
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dock-item.dock-add {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
+      width: 46px;
+      height: 40px;
+      margin: 0 auto;
+      border-radius: 999px;
+      box-shadow: 0 6px 16px -3px rgba(0, 122, 255, 0.45);
+    }
+    body.dark .dock-item.dock-add { color: #04101d; }
+    .dock-item.dock-add:active { transform: scale(0.92); }
+
+    /* Bottom Sheet Modals */
     .modal-bg {
       display: none;
       position: fixed;
@@ -643,8 +666,8 @@
 
     .modal-box {
       width: 100%;
-      max-width: 460px;
-      max-height: 86vh;
+      max-width: 430px;
+      max-height: 84vh;
       overflow-y: auto;
       background: var(--glass-strong);
       backdrop-filter: blur(32px) saturate(190%);
@@ -652,58 +675,34 @@
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-highlight), 0 24px 48px rgba(0, 0, 0, 0.45);
       border-radius: 28px;
-      padding: 16px;
+      padding: 15px;
     }
     .sheet-handle {
-      width: 38px;
-      height: 4px;
-      border-radius: 999px;
-      background: var(--muted);
-      opacity: 0.35;
-      margin: 0 auto 12px;
+      width: 38px; height: 4px; border-radius: 999px;
+      background: var(--muted); opacity: 0.35; margin: 0 auto 10px;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
     .custom-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 6px; margin-bottom: 6px; align-items: center; }
 
     .sub-section-box {
       background: var(--glass-sub);
       border: 1px solid var(--glass-stroke);
-      border-radius: 18px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .slip-origin-hint {
-      font-size: 0.7rem;
-      color: var(--muted);
-      background: var(--glass-sub);
-      border: 1px dashed var(--glass-stroke);
-      border-radius: 12px;
-      padding: 7px 10px;
+      border-radius: 16px;
+      padding: 11px;
       margin-bottom: 10px;
     }
-
+    .slip-origin-hint {
+      font-size: 0.68rem; color: var(--muted);
+      background: var(--glass-sub); border: 1px dashed var(--glass-stroke);
+      border-radius: 11px; padding: 6px 9px; margin-bottom: 9px;
+    }
     .remember-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 14px;
-      background: var(--glass-sub);
-      border: 1px solid var(--glass-stroke);
-      margin-bottom: 12px;
-      cursor: pointer;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: var(--text);
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 11px; border-radius: 13px;
+      background: var(--glass-sub); border: 1px solid var(--glass-stroke);
+      margin-bottom: 10px; cursor: pointer; font-size: 0.73rem; font-weight: 600; color: var(--text);
     }
-    .remember-box input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--accent);
-      margin: 0;
-      flex-shrink: 0;
-    }
+    .remember-box input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -713,162 +712,199 @@
     <div class="orb orb-c"></div>
   </div>
 
-  <div class="app">
-    <div class="ptr-indicator" id="ptrBar">↓ ลากลงเพื่อซิงค์ข้อมูล</div>
-
-    <div class="header">
-      <div class="brand">
-        <div class="brand-mark">
-          <img src="icon-180.png" alt="ATE" onerror="this.style.display='none'" />
-        </div>
-        <div class="brand-text-wrap">
-          <div class="brand-title-row">
-            <h1 class="brand-title">ATE Budget</h1>
-            <span class="led" id="statusDot"></span>
+  <div class="app-shell">
+    <!-- FIXED TOP CHROME -->
+    <div class="top-chrome">
+      <div class="ptr-indicator" id="ptrBar">↓ ลากลงเพื่อซิงค์ข้อมูล</div>
+      <div class="header">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="icon-180.png" alt="ATE" onerror="this.style.display='none'" />
           </div>
-          <div class="brand-sub" id="brandSub">สมาร์ทวอลเล็ตอัตโนมัติ</div>
+          <div>
+            <div class="brand-title-row">
+              <h1 class="brand-title">ATE Budget</h1>
+              <span class="led" id="statusDot"></span>
+            </div>
+            <div class="brand-sub" id="brandSub">สมาร์ทวอลเล็ตอัตโนมัติ</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button class="lang-btn" id="langBtn" onclick="toggleLang()">TH</button>
+          <button class="icon-btn" id="syncBtn" onclick="syncFromCloud(true)" title="Sync">
+            <svg id="syncIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+              <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+              <path d="M16 16h5v5" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme"></button>
         </div>
       </div>
 
-      <div class="header-actions">
-        <button class="lang-btn" id="langBtn" onclick="toggleLang()" title="Switch Language">TH</button>
-        <button class="icon-btn" id="syncBtn" onclick="syncFromCloud(true)" title="Sync">
-          <svg id="syncIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-            <path d="M3 3v5h5" />
-            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
-            <path d="M16 16h5v5" />
-          </svg>
-        </button>
-        <button class="icon-btn" id="planBtn" onclick="openPlanModal()" title="Scheduled Bills">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="4" />
-            <line x1="16" y1="2" x2="16" y2="6" />
-            <line x1="8" y1="2" x2="8" y2="6" />
-            <line x1="3" y1="10" x2="21" y2="10" />
-            <path d="M9 15l2 2 4-4" />
-          </svg>
-        </button>
-        <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme"></button>
+      <div class="sync-toast" id="syncToast"></div>
+      <div class="alert-strip" id="alertStrip" onclick="switchView('bills')">
+        <span id="alertText"></span>
+        <span>›</span>
       </div>
     </div>
 
-    <div class="sync-toast" id="syncToast"></div>
+    <!-- MAIN VIEWPORT -->
+    <div class="main-viewport" id="mainViewport">
 
-    <div class="alert-strip" id="alertStrip" onclick="openPlanModal()">
-      <span id="alertText"></span>
-      <span>›</span>
-    </div>
+      <!-- VIEW 1: HOME (FITS 1 IPHONE 16 SCREEN CLEANLY) -->
+      <div class="page-view active" id="viewHome">
+        <div class="card">
+          <div class="top-bar">
+            <div>
+              <label id="lblMonth">เดือน</label>
+              <div class="month-stepper">
+                <button class="step-btn" onclick="changeMonth(-1)">‹</button>
+                <span class="month-label num" id="monthLabel">ธ.ค. 69</span>
+                <button class="step-btn" onclick="changeMonth(1)">›</button>
+              </div>
+            </div>
+            <div>
+              <label class="label-with-lock">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span id="lblIncome">รายรับเดือนนี้</span>
+              </label>
+              <button type="button" class="income-lock-tile" onclick="openIncomeModal()">
+                <span class="income-lock-val num" id="salaryDisplayVal">0 ฿</span>
+                <span class="income-edit-pill" title="Manage Income">+</span>
+              </button>
+            </div>
+          </div>
 
-    <div class="tabs">
-      <button class="tab-btn active" id="tabBtnLive" onclick="switchTab('live')">ภาพรวม</button>
-      <button class="tab-btn" id="tabBtnSum" onclick="switchTab('summary')">วิเคราะห์</button>
-    </div>
+          <div class="overview-grid">
+            <div class="kpi-stack">
+              <div class="kpi-box">
+                <div class="kpi-lbl" id="lblNetRemain">คงเหลือสุทธิ</div>
+                <div class="kpi-val num" id="netRemainVal">0 ฿</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-lbl" id="lblPendingProj">รอหักประจำ · คาดการณ์เหลือ</div>
+                <div class="kpi-val-sm num" id="pendingProjectedVal">0 · 0 ฿</div>
+              </div>
+            </div>
 
-    <!-- HERO OVERVIEW CARD -->
-    <div class="card">
-      <div class="top-bar">
-        <div>
-          <label id="lblMonth">เดือน</label>
-          <div class="month-stepper">
+            <div class="donut-card">
+              <div class="donut-wrap">
+                <svg width="82" height="82" viewBox="0 0 100 100" style="transform:rotate(-90deg);">
+                  <circle cx="50" cy="50" r="38" fill="none" stroke="var(--glass-stroke)" stroke-width="11" />
+                  <circle id="arcFixed" cx="50" cy="50" r="38" fill="none" stroke="var(--fixed)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
+                  <circle id="arcGen" cx="50" cy="50" r="38" fill="none" stroke="var(--gen)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
+                  <circle id="arcRem" cx="50" cy="50" r="38" fill="none" stroke="var(--remain)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
+                </svg>
+                <div class="donut-center">
+                  <div class="donut-pct num" id="donutPct">0%</div>
+                  <div class="donut-sub" id="lblUsed">ใช้ไป</div>
+                </div>
+              </div>
+              <div class="donut-legend">
+                <span class="leg-item"><span class="dot" style="background:var(--remain)"></span><span id="legRem">เหลือ</span></span>
+                <span class="leg-item"><span class="dot" style="background:var(--fixed)"></span><span id="legFix">ประจำ</span></span>
+                <span class="leg-item"><span class="dot" style="background:var(--gen)"></span><span id="legGen">ทั่วไป</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DAILY CHART CARD WITH 3-MODE & CATEGORY DRILL-DOWN -->
+        <div class="card">
+          <div class="chart-head">
+            <div class="chart-title-group">
+              <span class="sec-title" id="lblDailyChart">แนวโน้มรายวัน</span>
+              <span class="chart-total-sub num" id="dailyTotalSub">0 ฿</span>
+            </div>
+            <div class="chart-right">
+              <select class="mini-select" id="dailyCatFilter" onchange="onChartCatChange('daily', this.value)"></select>
+              <span class="trend-badge trend-flat num" id="dailyTrendBadge">0.0%</span>
+            </div>
+          </div>
+          <div class="mode-pills" id="dailyModePills">
+            <button type="button" class="mode-pill-btn active" data-mode="general" onclick="setChartMode('daily', 'general')">ทั่วไป</button>
+            <button type="button" class="mode-pill-btn" data-mode="fixed" onclick="setChartMode('daily', 'fixed')">ประจำ</button>
+            <button type="button" class="mode-pill-btn" data-mode="all" onclick="setChartMode('daily', 'all')">รวมทั้งหมด</button>
+          </div>
+          <svg class="svg-chart" id="dailyChart" viewBox="0 0 340 104" preserveAspectRatio="none"></svg>
+        </div>
+
+        <!-- 4-BOX SPLIT SUMMARY CARD -->
+        <div class="card">
+          <div class="split-grid">
+            <div class="split-box">
+              <div class="split-head"><span class="dot" style="background:var(--transfer)"></span><span id="lblSplitTrf">โอนจ่าย</span></div>
+              <div class="split-val num" id="trfSumVal">0 ฿</div>
+              <div class="split-meta num" id="trfSubVal">ประจำ 0 · ทั่วไป 0</div>
+            </div>
+            <div class="split-box">
+              <div class="split-head"><span class="dot" style="background:var(--cash)"></span><span id="lblSplitCash">เงินสด</span></div>
+              <div class="split-val num" id="cashSumVal">0 ฿</div>
+              <div class="split-meta num" id="cashSubVal">ประจำ 0 · ทั่วไป 0</div>
+            </div>
+            <div class="split-box">
+              <div class="split-head"><span class="dot" style="background:var(--fixed)"></span><span id="lblSplitFixed">ประจำ (จ่ายแล้ว)</span></div>
+              <div class="split-val num" id="fixedSumVal">0 ฿</div>
+            </div>
+            <div class="split-box">
+              <div class="split-head"><span class="dot" style="background:var(--gen)"></span><span id="lblSplitGen">ทั่วไป</span></div>
+              <div class="split-val num" id="genSumVal">0 ฿</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 2: HISTORY (PAGINATED!) -->
+      <div class="page-view" id="viewHistory">
+        <div class="subpage-month-bar">
+          <span class="subpage-month-title" id="lblTxLog">ประวัติรายการ</span>
+          <div class="month-stepper" style="height:32px;min-width:132px;">
             <button class="step-btn" onclick="changeMonth(-1)">‹</button>
-            <span class="month-label num" id="monthLabel">ธ.ค. 69</span>
+            <span class="month-label num" id="monthLabelHistory">ธ.ค. 69</span>
             <button class="step-btn" onclick="changeMonth(1)">›</button>
           </div>
         </div>
-        <div>
-          <label class="label-with-lock">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-            </svg>
-            <span id="lblIncome">รายรับเดือนนี้</span>
-          </label>
-          <button type="button" class="income-lock-tile" onclick="openIncomeModal()">
-            <span class="income-lock-val num" id="salaryDisplayVal">0 ฿</span>
-            <span class="income-edit-pill" id="incomeActionPill">+ รายรับ</span>
-          </button>
-        </div>
-      </div>
 
-      <div class="overview-grid">
-        <div class="kpi-stack">
-          <div class="kpi-box">
-            <div class="kpi-lbl" id="lblNetRemain">คงเหลือสุทธิ</div>
-            <div class="kpi-val num" id="netRemainVal">0 ฿</div>
+        <div class="card">
+          <div class="chart-head" style="margin-bottom:6px;">
+            <select id="filterSelect" class="mini-select" style="height:30px !important;font-size:0.74rem !important;" onchange="resetHistoryPageAndRender()">
+              <option value="all" id="fltAll">ทั้งหมด</option>
+              <option value="general" id="fltGen">ทั่วไป</option>
+              <option value="fixed" id="fltFix">ประจำ</option>
+              <option value="transfer" id="fltTrf">โอนจ่าย</option>
+              <option value="cash" id="fltCash">เงินสด</option>
+            </select>
+            <select id="pageSizeSelect" class="mini-select" style="height:30px !important;font-size:0.72rem !important;" onchange="onPageSizeChange(this.value)">
+              <option value="8" id="pgSz8">8 / หน้า</option>
+              <option value="15" id="pgSz15">15 / หน้า</option>
+              <option value="30" id="pgSz30">30 / หน้า</option>
+            </select>
           </div>
-          <div class="kpi-box">
-            <div class="kpi-lbl" id="lblPendingProj">รอหักประจำ · คาดการณ์เหลือ</div>
-            <div class="kpi-val-sm num" id="pendingProjectedVal">0 · 0 ฿</div>
-          </div>
-        </div>
 
-        <div class="donut-card">
-          <div class="donut-wrap">
-            <svg width="92" height="92" viewBox="0 0 100 100" style="transform:rotate(-90deg);">
-              <circle cx="50" cy="50" r="38" fill="none" stroke="var(--glass-stroke)" stroke-width="11" />
-              <circle id="arcFixed" cx="50" cy="50" r="38" fill="none" stroke="var(--fixed)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
-              <circle id="arcGen" cx="50" cy="50" r="38" fill="none" stroke="var(--gen)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
-              <circle id="arcRem" cx="50" cy="50" r="38" fill="none" stroke="var(--remain)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 238.76" />
-            </svg>
-            <div class="donut-center">
-              <div class="donut-pct num" id="donutPct">0%</div>
-              <div class="donut-sub" id="lblUsed">ใช้ไป</div>
-            </div>
-          </div>
-          <div class="donut-legend">
-            <span class="leg-item"><span class="dot" style="background:var(--remain)"></span><span id="legRem">เหลือ</span></span>
-            <span class="leg-item"><span class="dot" style="background:var(--fixed)"></span><span id="legFix">ประจำ</span></span>
-            <span class="leg-item"><span class="dot" style="background:var(--gen)"></span><span id="legGen">ทั่วไป</span></span>
-          </div>
-        </div>
-      </div>
-    </div>
+          <div id="txList"></div>
 
-    <!-- TAB 1: OVERVIEW -->
-    <div class="tab-pane active" id="paneLive">
-      <div class="card">
-        <div class="chart-head">
-          <span class="sec-title" id="lblDailyChart">แนวโน้มรายจ่ายรายวัน</span>
-          <span class="trend-badge trend-flat num" id="dailyTrendBadge">0.0%</span>
-        </div>
-        <svg class="svg-chart" id="dailyChart" viewBox="0 0 340 108" preserveAspectRatio="none"></svg>
-      </div>
-
-      <div class="card">
-        <div class="split-grid">
-          <div class="split-box">
-            <div class="split-head"><span class="dot" style="background:var(--transfer)"></span><span id="lblSplitTrf">โอนจ่าย</span></div>
-            <div class="split-val num" id="trfSumVal">0 ฿</div>
-            <div class="split-meta num" id="trfSubVal">ประจำ 0 · ทั่วไป 0</div>
-          </div>
-          <div class="split-box">
-            <div class="split-head"><span class="dot" style="background:var(--cash)"></span><span id="lblSplitCash">เงินสด</span></div>
-            <div class="split-val num" id="cashSumVal">0 ฿</div>
-            <div class="split-meta num" id="cashSubVal">ประจำ 0 · ทั่วไป 0</div>
-          </div>
-          <div class="split-box">
-            <div class="split-head"><span class="dot" style="background:var(--fixed)"></span><span id="lblSplitFixed">ประจำ (จ่ายแล้ว)</span></div>
-            <div class="split-val num" id="fixedSumVal">0 ฿</div>
-          </div>
-          <div class="split-box">
-            <div class="split-head"><span class="dot" style="background:var(--gen)"></span><span id="lblSplitGen">ทั่วไป</span></div>
-            <div class="split-val num" id="genSumVal">0 ฿</div>
+          <div class="pagination-bar" id="paginationBar" style="display:none;">
+            <button class="page-nav-btn" id="btnPrevPage" onclick="changeHistoryPage(-1)">‹ ก่อนหน้า</button>
+            <span class="page-info num" id="pageInfoText">1 / 1</span>
+            <button class="page-nav-btn" id="btnNextPage" onclick="changeHistoryPage(1)">ถัดไป ›</button>
           </div>
         </div>
       </div>
 
-      <!-- COLLAPSIBLE MANUAL ENTRY CARD -->
-      <div class="card collapsible-card" id="manualCard">
-        <div class="collapsible-head" onclick="toggleManualCard()">
-          <div class="collapsible-title">
-            <span class="plus-circle">+</span>
-            <span id="lblManualTitle">บันทึกรายจ่ายเอง</span>
-          </div>
-          <span class="chevron" id="manualChevron">▾</span>
+      <!-- VIEW 3: MANUAL ADD EXPENSE / INCOME -->
+      <div class="page-view" id="viewAdd">
+        <div class="subpage-month-bar">
+          <span class="subpage-month-title" id="lblManualTitle">บันทึกรายจ่ายเอง</span>
+          <button class="btn" id="btnQuickIncome" style="padding:5px 11px;font-size:0.72rem;color:var(--ok);border-color:rgba(16,185,129,0.35);" onclick="openIncomeModal()">+ เพิ่มรายรับ</button>
         </div>
 
-        <div class="collapsible-body" id="manualBody">
+        <div class="card">
           <div class="chips" id="catChips">
             <button type="button" class="chip active" data-cat="ค่าอาหาร" onclick="selectCat(this, 'ค่าอาหาร', 'general')">🍔 อาหาร</button>
             <button type="button" class="chip" data-cat="ค่าน้ำมัน" onclick="selectCat(this, 'ค่าน้ำมัน', 'general')">⛽ น้ำมัน</button>
@@ -915,7 +951,7 @@
             <button type="button" class="chip" id="btnClearAmt" onclick="document.getElementById('amountInput').value=''">ล้าง</button>
           </div>
 
-          <div style="margin-bottom:10px;">
+          <div style="margin-bottom:11px;">
             <input type="text" id="noteInput" placeholder="รายละเอียด (เช่น กดเงินสด, ค่าน้ำมัน)" />
           </div>
 
@@ -923,54 +959,176 @@
         </div>
       </div>
 
-      <div class="card">
-        <div class="chart-head">
-          <span class="sec-title" id="lblTxLog">รายการเคลื่อนไหว</span>
-          <select id="filterSelect" style="width:auto;height:32px;font-size:0.75rem;padding:0 12px;border-radius:999px;" onchange="render()">
-            <option value="all" id="fltAll">ทั้งหมด</option>
-            <option value="transfer" id="fltTrf">โอนจ่าย</option>
-            <option value="cash" id="fltCash">เงินสด</option>
-            <option value="fixed" id="fltFix">ประจำ</option>
-            <option value="general" id="fltGen">ทั่วไป</option>
-          </select>
+      <!-- VIEW 4: ANALYTICS -->
+      <div class="page-view" id="viewAnalytics">
+        <div class="subpage-month-bar">
+          <span class="subpage-month-title" id="lblAnalyticsPageTitle">สรุปและวิเคราะห์</span>
+          <div class="month-stepper" style="height:32px;min-width:132px;">
+            <button class="step-btn" onclick="changeMonth(-1)">‹</button>
+            <span class="month-label num" id="monthLabelAnalytics">ธ.ค. 69</span>
+            <button class="step-btn" onclick="changeMonth(1)">›</button>
+          </div>
         </div>
-        <div id="txList"></div>
+
+        <!-- 6-MONTH TREND WITH 3-MODE & CATEGORY DRILL-DOWN -->
+        <div class="card">
+          <div class="chart-head">
+            <div class="chart-title-group">
+              <span class="sec-title" id="lblMonthlyChart">แนวโน้ม 6 เดือน</span>
+            </div>
+            <div class="chart-right">
+              <select class="mini-select" id="monthlyCatFilter" onchange="onChartCatChange('monthly', this.value)"></select>
+              <span class="trend-badge trend-flat num" id="monthlyTrendBadge">0.0%</span>
+            </div>
+          </div>
+          <div class="mode-pills" id="monthlyModePills">
+            <button type="button" class="mode-pill-btn active" data-mode="general" onclick="setChartMode('monthly', 'general')">ทั่วไป</button>
+            <button type="button" class="mode-pill-btn" data-mode="fixed" onclick="setChartMode('monthly', 'fixed')">ประจำ</button>
+            <button type="button" class="mode-pill-btn" data-mode="all" onclick="setChartMode('monthly', 'all')">รวมทั้งหมด</button>
+          </div>
+          <svg class="svg-chart svg-chart-tall" id="monthlyChart" viewBox="0 0 340 112" preserveAspectRatio="none"></svg>
+        </div>
+
+        <div class="card">
+          <div class="chart-head">
+            <span class="sec-title" id="lblCatBreakdown">สัดส่วนตามหมวดหมู่</span>
+            <span class="chart-total-sub" id="lblTapCatHint">แตะเพื่อดูแนวโน้ม</span>
+          </div>
+          <div id="catSummaryList"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" id="lblSmartRules" style="margin-bottom:8px;">กฎจำปลายทางอัตโนมัติ</div>
+          <div id="savedRulesList"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" id="lblDataIO" style="margin-bottom:9px;">สำรองและส่งออกข้อมูล</div>
+          <div style="display:flex;gap:7px;flex-wrap:wrap;">
+            <button class="btn" id="btnExpJson" onclick="exportJSON()">ส่งออก JSON</button>
+            <button class="btn" id="btnImpJson" onclick="document.getElementById('importFile').click()">นำเข้า JSON</button>
+            <button class="btn" id="btnExpCsv" onclick="exportCSV()">ส่งออก CSV</button>
+            <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+          </div>
+        </div>
       </div>
+
+      <!-- VIEW 5: SCHEDULED BILLS -->
+      <div class="page-view" id="viewBills">
+        <div class="subpage-month-bar">
+          <span class="subpage-month-title" id="lblPlanModalTitle">ตั้งค่ารายจ่ายล่วงหน้า</span>
+          <div class="month-stepper" style="height:32px;min-width:132px;">
+            <button class="step-btn" onclick="changeMonth(-1)">‹</button>
+            <span class="month-label num" id="monthLabelBills">ธ.ค. 69</span>
+            <button class="step-btn" onclick="changeMonth(1)">›</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" style="margin-bottom:7px;" id="planListTitle">รายการประจำเดือนนี้</div>
+          <div id="planList"></div>
+        </div>
+
+        <div class="card">
+          <div class="sec-title" id="lblAddBillTitle" style="margin-bottom:9px;">เพิ่มรายการประจำใหม่</div>
+          <div class="form-2">
+            <div>
+              <label for="planName" id="lblPlanName">ชื่อรายการ</label>
+              <input type="text" id="planName" placeholder="เช่น ผ่อนรถ, ค่าเน็ต" />
+            </div>
+            <div>
+              <label for="planDueDay" id="lblPlanDue">วันครบกำหนด (1-31)</label>
+              <input type="number" id="planDueDay" class="num" min="1" max="31" placeholder="25" />
+            </div>
+          </div>
+
+          <div style="margin-bottom:8px;">
+            <label for="planMode" id="lblPlanMode">รูปแบบรอบบิล</label>
+            <select id="planMode" onchange="updatePlanModeUI()">
+              <option value="RANGE" id="optModeRange">ช่วงเดือน (ยอดคงที่จนครบงวด)</option>
+              <option value="CUSTOM" id="optModeCustom">ระบุรายเดือน (ยอดไม่เท่ากัน)</option>
+              <option value="ALL" id="optModeAll">ทุกเดือน (ยอดคงที่)</option>
+            </select>
+          </div>
+
+          <div id="modeFixedAmtBox">
+            <div style="margin-bottom:8px;">
+              <label for="planAmount" id="lblPlanAmt">ยอดต่อเดือน (฿)</label>
+              <input type="number" id="planAmount" class="num" inputmode="decimal" placeholder="0" min="0" step="any" />
+            </div>
+            <div class="form-2" id="rangeMonthBox">
+              <div>
+                <label for="planStartMonth" id="lblPlanStart">เริ่มเดือน</label>
+                <input type="month" id="planStartMonth" class="num" />
+              </div>
+              <div>
+                <label for="planEndMonth" id="lblPlanEnd">ถึงเดือน</label>
+                <input type="month" id="planEndMonth" class="num" />
+              </div>
+            </div>
+          </div>
+
+          <div id="modeCustomBox" style="display:none;margin-bottom:9px;">
+            <label id="lblCustomMonths">กำหนดยอดแต่ละเดือน</label>
+            <div id="customRows"></div>
+            <button type="button" class="btn-xs" id="btnAddCustomMonth" style="margin-top:4px;" onclick="addCustomRow()">+ เพิ่มเดือน</button>
+          </div>
+
+          <button class="btn btn-primary" id="btnSavePlan" style="width:100%;height:40px;" onclick="addFixedPlan()">+ บันทึกรายการประจำ</button>
+        </div>
+      </div>
+
     </div>
 
-    <!-- TAB 2: ANALYTICS -->
-    <div class="tab-pane" id="paneSummary">
-      <div class="card">
-        <div class="chart-head">
-          <span class="sec-title" id="lblMonthlyChart">แนวโน้มย้อนหลัง 6 เดือน</span>
-          <span class="trend-badge trend-flat num" id="monthlyTrendBadge">0.0%</span>
-        </div>
-        <svg class="svg-chart" id="monthlyChart" viewBox="0 0 340 112" preserveAspectRatio="none"></svg>
-      </div>
+    <!-- FLOATING IOS 27 LIQUID GLASS BOTTOM DOCK -->
+    <div class="bottom-dock-wrap">
+      <nav class="bottom-dock">
+        <button class="dock-item active" id="dockHome" onclick="switchView('home')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>
+          </svg>
+          <span class="dock-lbl" id="dockLblHome">ภาพรวม</span>
+        </button>
 
-      <div class="card">
-        <div class="sec-title" id="lblCatBreakdown" style="margin-bottom:10px;">สัดส่วนตามหมวดหมู่</div>
-        <div id="catSummaryList"></div>
-      </div>
+        <button class="dock-item" id="dockHistory" onclick="switchView('history')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+            <path d="M12 7v5l3 2"/>
+          </svg>
+          <span class="dock-lbl" id="dockLblHistory">ประวัติ</span>
+        </button>
 
-      <div class="card">
-        <div class="sec-title" id="lblSmartRules" style="margin-bottom:8px;">กฎจำปลายทางอัตโนมัติ</div>
-        <div id="savedRulesList"></div>
-      </div>
+        <button class="dock-item dock-add" id="dockAdd" onclick="switchView('add')" title="Add">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+        </button>
 
-      <div class="card">
-        <div class="sec-title" id="lblDataIO" style="margin-bottom:10px;">สำรองและส่งออกข้อมูล</div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn" id="btnExpJson" onclick="exportJSON()">ส่งออก JSON</button>
-          <button class="btn" id="btnImpJson" onclick="document.getElementById('importFile').click()">นำเข้า JSON</button>
-          <button class="btn" id="btnExpCsv" onclick="exportCSV()">ส่งออก CSV</button>
-          <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
-        </div>
-      </div>
+        <button class="dock-item" id="dockAnalytics" onclick="switchView('analytics')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"/>
+            <path d="m19 9-5 5-4-4-3 3"/>
+          </svg>
+          <span class="dock-lbl" id="dockLblAnalytics">สรุปผล</span>
+        </button>
+
+        <button class="dock-item" id="dockBills" onclick="switchView('bills')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="4"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+            <path d="m9 15 2 2 4-4"/>
+          </svg>
+          <span class="dock-lbl" id="dockLblBills">บิลประจำ</span>
+        </button>
+      </nav>
     </div>
   </div>
 
-  <!-- MODAL 0: LOCKED INCOME & EXTRA INCOME MANAGER -->
+  <!-- MODAL 1: LOCKED INCOME & EXTRA INCOME MANAGER -->
   <div class="modal-bg" id="incomeModal" onclick="if(event.target===this) closeIncomeModal()">
     <div class="modal-box">
       <div class="sheet-handle"></div>
@@ -979,16 +1137,14 @@
         <button class="btn-xs" id="btnCloseIncome" onclick="closeIncomeModal()">ปิด</button>
       </div>
 
-      <!-- Base Salary Section -->
       <div class="sub-section-box">
         <label for="baseSalaryModalInput" id="lblBaseSalaryInput">เงินเดือนหลัก / รายรับตั้งต้น (฿)</label>
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
           <input type="number" id="baseSalaryModalInput" class="num" inputmode="decimal" placeholder="0" min="0" step="any" />
-          <button class="btn btn-primary" id="btnSaveBaseSalary" style="height:40px;padding:0 16px;" onclick="saveBaseSalaryFromModal()">บันทึก</button>
+          <button class="btn btn-primary" id="btnSaveBaseSalary" style="height:38px;padding:0 16px;" onclick="saveBaseSalaryFromModal()">บันทึก</button>
         </div>
       </div>
 
-      <!-- Add Extra Income Section -->
       <div class="sub-section-box">
         <label id="lblExtraIncomeHead">บวกรายรับเพิ่มระหว่างเดือน (โบนัส / เงินเสริม)</label>
         <div class="form-2" style="margin-bottom:8px;">
@@ -1003,65 +1159,6 @@
     </div>
   </div>
 
-  <!-- MODAL 1: FIXED PLANS -->
-  <div class="modal-bg" id="planModal" onclick="if(event.target===this) closePlanModal()">
-    <div class="modal-box">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <span class="sec-title" id="lblPlanModalTitle">ตั้งค่ารายจ่ายประจำล่วงหน้า</span>
-        <button class="btn-xs" id="btnClosePlan" onclick="closePlanModal()">ปิด</button>
-      </div>
-
-      <div class="form-2">
-        <div>
-          <label for="planName" id="lblPlanName">ชื่อรายการ</label>
-          <input type="text" id="planName" placeholder="เช่น ผ่อนรถ, ค่าเน็ต" />
-        </div>
-        <div>
-          <label for="planDueDay" id="lblPlanDue">วันครบกำหนด (1-31)</label>
-          <input type="number" id="planDueDay" class="num" min="1" max="31" placeholder="25" />
-        </div>
-      </div>
-
-      <div style="margin-bottom:9px;">
-        <label for="planMode" id="lblPlanMode">รูปแบบรอบบิล</label>
-        <select id="planMode" onchange="updatePlanModeUI()">
-          <option value="RANGE" id="optModeRange">ช่วงเดือน (ยอดคงที่จนครบงวด)</option>
-          <option value="CUSTOM" id="optModeCustom">ระบุรายเดือน (ยอดไม่เท่ากัน)</option>
-          <option value="ALL" id="optModeAll">ทุกเดือน (ยอดคงที่)</option>
-        </select>
-      </div>
-
-      <div id="modeFixedAmtBox">
-        <div style="margin-bottom:9px;">
-          <label for="planAmount" id="lblPlanAmt">ยอดต่อเดือน (฿)</label>
-          <input type="number" id="planAmount" class="num" inputmode="decimal" placeholder="0" min="0" step="any" />
-        </div>
-        <div class="form-2" id="rangeMonthBox">
-          <div>
-            <label for="planStartMonth" id="lblPlanStart">เริ่มเดือน</label>
-            <input type="month" id="planStartMonth" class="num" />
-          </div>
-          <div>
-            <label for="planEndMonth" id="lblPlanEnd">ถึงเดือน</label>
-            <input type="month" id="planEndMonth" class="num" />
-          </div>
-        </div>
-      </div>
-
-      <div id="modeCustomBox" style="display:none;margin-bottom:10px;">
-        <label id="lblCustomMonths">กำหนดยอดแต่ละเดือน</label>
-        <div id="customRows"></div>
-        <button type="button" class="btn-xs" id="btnAddCustomMonth" style="margin-top:4px;" onclick="addCustomRow()">+ เพิ่มเดือน</button>
-      </div>
-
-      <button class="btn btn-primary" id="btnSavePlan" style="width:100%;height:40px;margin-bottom:14px;" onclick="addFixedPlan()">+ บันทึกรายการประจำ</button>
-
-      <div class="sec-title" style="margin-bottom:6px;" id="planListTitle">รายการประจำเดือนนี้</div>
-      <div id="planList"></div>
-    </div>
-  </div>
-
   <!-- MODAL 2: EDIT / CLASSIFY TX -->
   <div class="modal-bg" id="classifyModal" onclick="if(event.target===this) closeClassifyModal()">
     <div class="modal-box">
@@ -1073,7 +1170,7 @@
 
       <div class="slip-origin-hint" id="clsOriginHint" style="display:none;"></div>
 
-      <div style="margin-bottom:9px;">
+      <div style="margin-bottom:8px;">
         <label for="clsNote" id="lblClsNote">รายละเอียด (จ่ายค่าอะไร)</label>
         <input type="text" id="clsNote" placeholder="เช่น ค่าน้ำมัน, ค่ายา, ค่าอาหาร" />
       </div>
@@ -1101,7 +1198,7 @@
         </div>
       </div>
 
-      <div id="planLinkBox" style="display:none;margin-bottom:10px;">
+      <div id="planLinkBox" style="display:none;margin-bottom:9px;">
         <label for="clsPlanSelect" id="lblClsPlanLink">ตัดรายการประจำที่ตั้งไว้</label>
         <select id="clsPlanSelect"></select>
       </div>
@@ -1111,7 +1208,7 @@
         <span id="rememberRuleLabel">จำปลายทางนี้ไว้จัดหมวดอัตโนมัติในครั้งถัดไป</span>
       </label>
 
-      <button class="btn btn-primary" id="btnSaveCls" style="width:100%;height:42px;" onclick="saveClassification()">บันทึกการแก้ไข</button>
+      <button class="btn btn-primary" id="btnSaveCls" style="width:100%;height:40px;" onclick="saveClassification()">บันทึกการแก้ไข</button>
     </div>
   </div>
 
@@ -1125,14 +1222,15 @@
     const MONTHS_TH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
     const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+    const CAT_ORDER = ["ค่าอาหาร", "กาแฟ/น้ำ", "ค่าน้ำมัน", "ของใช้", "สุขภาพ/ยา", "บิล/ผ่อน", "กดเงินสด", "อื่นๆ"];
     const CAT_TRANSLATIONS = {
-      "ค่าอาหาร": { th: "ค่าอาหาร", en: "Food & Dining", chipTh: "🍔 อาหาร", chipEn: "🍔 Food" },
+      "ค่าอาหาร": { th: "ค่าอาหาร", en: "Food", chipTh: "🍔 อาหาร", chipEn: "🍔 Food" },
       "ค่าน้ำมัน": { th: "ค่าน้ำมัน", en: "Fuel & EV", chipTh: "⛽ น้ำมัน", chipEn: "⛽ Fuel" },
-      "กาแฟ/น้ำ": { th: "กาแฟ/น้ำ", en: "Coffee & Drinks", chipTh: "☕ กาแฟ/น้ำ", chipEn: "☕ Drinks" },
-      "สุขภาพ/ยา": { th: "สุขภาพ/ยา", en: "Health & Meds", chipTh: "💊 ยา", chipEn: "💊 Health" },
+      "กาแฟ/น้ำ": { th: "กาแฟ/น้ำ", en: "Coffee/Drinks", chipTh: "☕ กาแฟ/น้ำ", chipEn: "☕ Drinks" },
+      "สุขภาพ/ยา": { th: "สุขภาพ/ยา", en: "Health", chipTh: "💊 ยา", chipEn: "💊 Health" },
       "ของใช้": { th: "ของใช้", en: "Shopping", chipTh: "🛒 ของใช้", chipEn: "🛒 Shopping" },
       "บิล/ผ่อน": { th: "บิล/ผ่อน", en: "Bills & Loans", chipTh: "📄 บิล/ผ่อน", chipEn: "📄 Bills" },
-      "กดเงินสด": { th: "กดเงินสด", en: "Cash Withdrawal", chipTh: "💵 เงินสด", chipEn: "💵 Cash Out" },
+      "กดเงินสด": { th: "กดเงินสด", en: "Cash Out", chipTh: "💵 เงินสด", chipEn: "💵 Cash Out" },
       "อื่นๆ": { th: "อื่นๆ", en: "Other", chipTh: "✨ อื่นๆ", chipEn: "✨ Other" }
     };
 
@@ -1141,26 +1239,31 @@
         brandSub: "สมาร์ทวอลเล็ตอัตโนมัติ",
         ptrPull: "↓ ลากลงเพื่อซิงค์ข้อมูล",
         ptrRelease: "↻ ปล่อยเพื่อซิงค์ข้อมูล",
-        tabLive: "ภาพรวม",
-        tabSum: "วิเคราะห์",
+        dockHome: "ภาพรวม",
+        dockHistory: "ประวัติ",
+        dockAnalytics: "สรุปผล",
+        dockBills: "บิลประจำ",
         lblMonth: "เดือน",
         lblIncome: "รายรับเดือนนี้",
-        incomeSetBtn: "ตั้งค่ารายรับ",
-        incomeManageBtn: "+ รายรับ / แก้ไข",
         lblNetRemain: "คงเหลือสุทธิ",
         lblPendingProj: "รอหักประจำ · คาดการณ์เหลือ",
         lblUsed: "ใช้ไป",
         legRem: "เหลือ",
         legFix: "ประจำ",
         legGen: "ทั่วไป",
-        lblDailyChart: "แนวโน้มรายจ่ายรายวัน",
-        noSignal: "ยังไม่มีรายการในเดือนนี้",
+        lblDailyChart: "แนวโน้มรายวัน",
+        modeGeneral: "ทั่วไป",
+        modeFixed: "ประจำ",
+        modeAll: "รวมทั้งหมด",
+        catAllOpt: "ทุกหมวด",
+        noSignal: "ยังไม่มีรายการตามเงื่อนไขนี้",
         lblSplitTrf: "โอนจ่าย",
         lblSplitCash: "เงินสด",
         lblSplitFixed: "ประจำ (จ่ายแล้ว)",
         lblSplitGen: "ทั่วไป",
         splitSubFmt: (f, g) => `ประจำ ${f} · ทั่วไป ${g}`,
         lblManualTitle: "บันทึกรายจ่ายเอง",
+        btnQuickIncome: "+ เพิ่มรายรับ",
         lblFormType: "ประเภท",
         optTypeGen: "ทั่วไป",
         optTypeFix: "ประจำ",
@@ -1172,12 +1275,16 @@
         btnClearAmt: "ล้าง",
         notePlaceholder: "รายละเอียด (เช่น กดเงินสด, ค่าน้ำมัน)",
         btnSaveManual: "+ บันทึกรายจ่าย",
-        lblTxLog: "รายการเคลื่อนไหว",
+        lblTxLog: "ประวัติรายการ",
         fltAll: "ทั้งหมด",
         fltTrf: "โอนจ่าย",
         fltCash: "เงินสด",
         fltFix: "ประจำ",
         fltGen: "ทั่วไป",
+        pgSzFmt: (n) => `${n} / หน้า`,
+        prevPage: "‹ ก่อนหน้า",
+        nextPage: "ถัดไป ›",
+        pageInfoFmt: (p, totalP, count) => `หน้า ${p}/${totalP} (${count} รายการ)`,
         emptyTx: "ยังไม่มีรายการ",
         pillFixed: "ประจำ",
         pillGen: "ทั่วไป",
@@ -1185,11 +1292,13 @@
         pillTrf: "โอน",
         pillAuto: "ออโต้",
         btnEdit: "แก้ไข",
-        lblMonthlyChart: "แนวโน้มย้อนหลัง 6 เดือน",
+        lblAnalyticsPageTitle: "สรุปและวิเคราะห์",
+        lblMonthlyChart: "แนวโน้ม 6 เดือน",
         lblCatBreakdown: "สัดส่วนตามหมวดหมู่",
+        lblTapCatHint: "แตะหมวดเพื่อดูกราฟ",
         emptyData: "ไม่มีข้อมูล",
         lblSmartRules: "กฎจำปลายทางอัตโนมัติ",
-        emptyRules: "ยังไม่มีชื่อปลายทางที่สั่งจำเพิ่ม (ระบบจับชื่อร้านค้า/ปั๊ม/คาเฟ่/บิลพื้นฐานให้อัตโนมัติอยู่แล้ว)",
+        emptyRules: "ยังไม่มีชื่อปลายทางที่สั่งจำเพิ่ม (ระบบจับร้านค้า/ปั๊ม/คาเฟ่/บิลพื้นฐานให้อัตโนมัติอยู่แล้ว)",
         btnDelete: "ลบ",
         lblDataIO: "สำรองและส่งออกข้อมูล",
         btnExpJson: "ส่งออก JSON",
@@ -1208,7 +1317,8 @@
         extraIncomeDefaultName: "รายรับเสริม",
         emptyIncome: "ยังไม่ได้ตั้งค่ารายรับในเดือนนี้",
         toastSavedIncome: "บันทึกรายรับเรียบร้อย",
-        lblPlanModalTitle: "ตั้งค่ารายจ่ายประจำล่วงหน้า",
+        lblPlanModalTitle: "ตั้งค่ารายจ่ายล่วงหน้า",
+        lblAddBillTitle: "เพิ่มรายการประจำใหม่",
         lblPlanName: "ชื่อรายการ",
         planNamePh: "เช่น ผ่อนรถ, ค่าเน็ต",
         lblPlanDue: "วันครบกำหนด (1-31)",
@@ -1266,26 +1376,31 @@
         brandSub: "Automated Smart Wallet",
         ptrPull: "↓ Pull down to sync",
         ptrRelease: "↻ Release to sync",
-        tabLive: "Overview",
-        tabSum: "Analytics",
+        dockHome: "Home",
+        dockHistory: "History",
+        dockAnalytics: "Summary",
+        dockBills: "Bills",
         lblMonth: "Month",
         lblIncome: "Monthly Income",
-        incomeSetBtn: "Set Income",
-        incomeManageBtn: "+ Add / Edit",
         lblNetRemain: "Available Balance",
         lblPendingProj: "Pending Bills · Projected",
         lblUsed: "Used",
         legRem: "Left",
         legFix: "Fixed",
         legGen: "General",
-        lblDailyChart: "Daily Spending",
-        noSignal: "No transactions this month",
+        lblDailyChart: "Daily Trend",
+        modeGeneral: "General",
+        modeFixed: "Fixed",
+        modeAll: "All",
+        catAllOpt: "All Categories",
+        noSignal: "No matching transactions",
         lblSplitTrf: "Transfer",
         lblSplitCash: "Cash",
         lblSplitFixed: "Fixed (Paid)",
         lblSplitGen: "General",
         splitSubFmt: (f, g) => `Fixed ${f} · Gen ${g}`,
-        lblManualTitle: "Add Expense Manually",
+        lblManualTitle: "Add Expense",
+        btnQuickIncome: "+ Add Income",
         lblFormType: "Type",
         optTypeGen: "General",
         optTypeFix: "Fixed",
@@ -1297,12 +1412,16 @@
         btnClearAmt: "Clear",
         notePlaceholder: "Note (e.g. Lunch, Fuel, Cash out)",
         btnSaveManual: "+ Save Expense",
-        lblTxLog: "Transactions",
+        lblTxLog: "Transaction History",
         fltAll: "All",
         fltTrf: "Transfer",
         fltCash: "Cash",
         fltFix: "Fixed",
         fltGen: "General",
+        pgSzFmt: (n) => `${n} / page`,
+        prevPage: "‹ Prev",
+        nextPage: "Next ›",
+        pageInfoFmt: (p, totalP, count) => `Page ${p}/${totalP} (${count})`,
         emptyTx: "No transactions yet",
         pillFixed: "Fixed",
         pillGen: "General",
@@ -1310,8 +1429,10 @@
         pillTrf: "Transfer",
         pillAuto: "Auto",
         btnEdit: "Edit",
+        lblAnalyticsPageTitle: "Summary & Analytics",
         lblMonthlyChart: "6-Month Trend",
         lblCatBreakdown: "Category Breakdown",
+        lblTapCatHint: "Tap to view trend",
         emptyData: "No data yet",
         lblSmartRules: "Smart Auto-Rules",
         emptyRules: "No custom recipient rules saved yet (built-in merchant detection is active)",
@@ -1328,14 +1449,15 @@
         extraNotePh: "e.g. Bonus, Refund, Freelance",
         extraAmtPh: "Amount (฿)",
         btnAddExtraIncome: "+ Add Extra Income",
-        lblIncomeBreakdownTitle: "This Month's Income Summary",
+        lblIncomeBreakdownTitle: "This Month's Income",
         baseSalaryItemName: "Base Salary",
         extraIncomeDefaultName: "Extra Income",
-        emptyIncome: "No income set for this month",
+        emptyIncome: "No income set this month",
         toastSavedIncome: "Income updated",
         lblPlanModalTitle: "Scheduled Bills",
+        lblAddBillTitle: "Add New Scheduled Bill",
         lblPlanName: "Bill Name",
-        planNamePh: "e.g. Car Loan, Fiber Internet",
+        planNamePh: "e.g. Car Loan, Internet",
         lblPlanDue: "Due Day (1-31)",
         lblPlanMode: "Billing Cycle",
         optModeRange: "Month Range (Fixed until end)",
@@ -1380,7 +1502,7 @@
         errPlanAmt: "Enter a valid monthly amount",
         errPlanRange: "Check start and end months",
         errPlanCustom: "Enter at least 1 month amount",
-        promptEditPlanMonth: (n, m) => `Override "${n}" amount for ${m} only (enter 0 to skip this month):`,
+        promptEditPlanMonth: (n, m) => `Override "${n}" amount for ${m} only (enter 0 to skip):`,
         errInvalidAmt: "Invalid amount",
         confirmDelPlan: "Delete this scheduled bill across all months?",
         errInvalidFile: "Invalid JSON file",
@@ -1395,14 +1517,10 @@
         type: "general",
         keywords: [
           "ปตท", "พีทีที", "ptt", "or station", "ptt station",
-          "บางจาก", "bangchak", "bcp",
-          "เชลล์", "shell",
-          "คาลเท็กซ์", "caltex", "สตาร์ ปิโตรเลียม",
-          "พีทีจี", "ptg", "เอ็นเนอยี",
-          "ซัสโก้", "susco", "เอสโซ่", "esso",
-          "ปั๊ม", "บริการน้ำมัน", "ปิโตรเลียม", "petroleum",
-          "แก๊ส", "lpg", "ngv",
-          "ev station", "pluze", "pea volta", "elexa", "revercharger"
+          "บางจาก", "bangchak", "bcp", "เชลล์", "shell",
+          "คาลเท็กซ์", "caltex", "สตาร์ ปิโตรเลียม", "พีทีจี", "ptg", "เอ็นเนอยี",
+          "ซัสโก้", "susco", "เอสโซ่", "esso", "ปั๊ม", "บริการน้ำมัน", "ปิโตรเลียม", "petroleum",
+          "แก๊ส", "lpg", "ngv", "ev station", "pluze", "pea volta", "elexa", "revercharger"
         ]
       },
       {
@@ -1410,10 +1528,8 @@
         type: "general",
         keywords: [
           "cafe amazon", "คาเฟ่อเมซอน", "คาเฟ่ อเมซอน", "อเมซอน", "amazon",
-          "พันธุ์ไทย", "กาแฟพันธุ์ไทย", "punthai",
-          "อินทนิล", "inthanin",
-          "starbucks", "สตาร์บัค", "คอฟฟี่ คอนเซ็ปต์",
-          "all cafe", "ออลล์คาเฟ่",
+          "พันธุ์ไทย", "กาแฟพันธุ์ไทย", "punthai", "อินทนิล", "inthanin",
+          "starbucks", "สตาร์บัค", "คอฟฟี่ คอนเซ็ปต์", "all cafe", "ออลล์คาเฟ่",
           "เต่าบิน", "taobin", "tao bin", "ฟอร์ท เวนดิ้ง",
           "kamu", "คามุ", "koi the", "ชาตรามือ", "cha tra mue",
           "nose tea", "bearhouse", "แบร์เฮาส์", "มี่เสวี่ย", "mixue",
@@ -1427,8 +1543,7 @@
           "โรงพยาบาล", "รพ.", "hospital", "เวชการ", "การแพทย์",
           "คลินิก", "clinic", "ทันตกรรม", "ทำฟัน", "dental",
           "ร้านยา", "ขายยา", "เภสัช", "pharmacy", "drugstore",
-          "ฟาสซิโน", "fascino", "กรุงเทพดุสิตเวชการ",
-          "วัตสัน", "watsons", "บู๊ทส์", "boots"
+          "ฟาสซิโน", "fascino", "กรุงเทพดุสิตเวชการ", "วัตสัน", "watsons", "บู๊ทส์", "boots"
         ]
       },
       {
@@ -1436,14 +1551,12 @@
         type: "general",
         keywords: [
           "grab", "แกร็บ", "line man", "lineman", "ไลน์แมน", "วงใน", "wongnai",
-          "foodpanda", "ฟู้ดแพนด้า", "robinhood",
-          "ตี๋น้อย", "tee noi", "บีเอ็นเอ็น เรสเตอรองท์",
+          "foodpanda", "ฟู้ดแพนด้า", "robinhood", "ตี๋น้อย", "tee noi", "บีเอ็นเอ็น เรสเตอรองท์",
           "สุกี้", "suki", "ชาบู", "shabu", "เอ็มเค", "mk restaurant",
           "kfc", "เคเอฟซี", "คิวเอสอาร์", "mcdonald", "แมคโดนัลด์", "แมคไทย",
           "pizza", "พิซซ่า", "bonchon", "บอนชอน", "sizzler", "ซิซซ์เล่อร์",
-          "บาร์บีคิวพลาซ่า", "bar b q", "ฟู้ดแพชชั่น",
-          "yayoi", "ยาโยอิ", "fuji", "ฟูจิ", "oishi", "โออิชิ",
-          "chester", "เชสเตอร์", "subway", "burger king", "เบอร์เกอร์คิง",
+          "บาร์บีคิวพลาซ่า", "bar b q", "ฟู้ดแพชชั่น", "yayoi", "ยาโยอิ", "fuji", "ฟูจิ",
+          "oishi", "โออิชิ", "chester", "เชสเตอร์", "subway", "burger king", "เบอร์เกอร์คิง",
           "mister donut", "มิสเตอร์โดนัท", "dunkin", "ดังกิ้น", "auntie anne",
           "after you", "อาฟเตอร์ยู", "s&p", "เอส แอนด์ พี", "swensen", "สเวนเซ่น",
           "ร้านอาหาร", "ภัตตาคาร", "ข้าวมันไก่", "ก๋วยเตี๋ยว", "ตามสั่ง",
@@ -1473,9 +1586,8 @@
           "การไฟฟ้า", "pea", "mea", "การประปา", "pwa", "mwa",
           "ais", "เอไอเอส", "แอดวานซ์ อินโฟร์", "แอดวานซ์ ไวร์เลส", "awn",
           "true", "ทรู มูฟ", "ทรูอินเทอร์เน็ต", "ทรู คอร์ป", "dtac", "ดีแทค",
-          "3bb", "ทริปเปิลที", "โทรคมนาคม",
-          "บัตรเครดิต", "สินเชื่อ", "ลิสซิ่ง", "leasing", "ไฟแนนซ์", "finance",
-          "อิออน", "aeon", "เฟิร์สช้อยส์", "first choice", "กรุงศรี ออโต้",
+          "3bb", "ทริปเปิลที", "โทรคมนาคม", "บัตรเครดิต", "สินเชื่อ", "ลิสซิ่ง", "leasing",
+          "ไฟแนนซ์", "finance", "อิออน", "aeon", "เฟิร์สช้อยส์", "first choice", "กรุงศรี ออโต้",
           "ktc", "บัตรกรุงไทย", "cardx", "คาร์ดเอกซ์",
           "ประกัน", "insurance", "aia", "เอไอเอ", "เมืองไทยประกัน", "ไทยประกัน", "fwd",
           "easy pass", "m-flow", "ทางพิเศษ"
@@ -1484,9 +1596,21 @@
     ];
 
     let currentLang = "th";
+    let currentView = "home";
     let currentYear, currentMonthIdx;
     let selectedCategory = "ค่าอาหาร";
     let editingTxId = null;
+
+    // กราฟเริ่มต้นที่โหมด "general" (รายจ่ายทั่วไป) เสมอทุกครั้งที่เปิดแอป!
+    let dailyChartMode = "general";
+    let dailyChartCat = "all";
+    let monthlyChartMode = "general";
+    let monthlyChartCat = "all";
+
+    // การแบ่งหน้าประวัติ (Pagination)
+    let historyPage = 1;
+    let historyPageSize = 8;
+
     let cloudSaveTimer = null;
     let hasPendingSave = false;
     let isSyncing = false;
@@ -1500,8 +1624,17 @@
 
     function tCat(catKey) {
       const entry = CAT_TRANSLATIONS[catKey];
-      if (!entry) return catKey || t("อื่นๆ");
+      if (!entry) return catKey || "อื่นๆ";
       return currentLang === "en" ? entry.en : entry.th;
+    }
+
+    function populateChartCatSelects() {
+      const opts = `<option value="all">${escapeHtml(t("catAllOpt"))}</option>` +
+        CAT_ORDER.map(ck => `<option value="${ck}">${escapeHtml(tCat(ck))}</option>`).join("");
+      const dSel = document.getElementById("dailyCatFilter");
+      const mSel = document.getElementById("monthlyCatFilter");
+      if (dSel) { dSel.innerHTML = opts; dSel.value = dailyChartCat; }
+      if (mSel) { mSel.innerHTML = opts; mSel.value = monthlyChartCat; }
     }
 
     function applyLanguageUI() {
@@ -1509,8 +1642,12 @@
       document.getElementById("langBtn").textContent = currentLang.toUpperCase();
       document.getElementById("brandSub").textContent = t("brandSub");
       document.getElementById("ptrBar").textContent = t("ptrPull");
-      document.getElementById("tabBtnLive").textContent = t("tabLive");
-      document.getElementById("tabBtnSum").textContent = t("tabSum");
+
+      document.getElementById("dockLblHome").textContent = t("dockHome");
+      document.getElementById("dockLblHistory").textContent = t("dockHistory");
+      document.getElementById("dockLblAnalytics").textContent = t("dockAnalytics");
+      document.getElementById("dockLblBills").textContent = t("dockBills");
+
       document.getElementById("lblMonth").textContent = t("lblMonth");
       document.getElementById("lblIncome").textContent = t("lblIncome");
       document.getElementById("lblNetRemain").textContent = t("lblNetRemain");
@@ -1520,11 +1657,20 @@
       document.getElementById("legFix").textContent = t("legFix");
       document.getElementById("legGen").textContent = t("legGen");
       document.getElementById("lblDailyChart").textContent = t("lblDailyChart");
+
+      document.querySelectorAll("#dailyModePills .mode-pill-btn, #monthlyModePills .mode-pill-btn").forEach(btn => {
+        const m = btn.getAttribute("data-mode");
+        btn.textContent = m === "general" ? t("modeGeneral") : (m === "fixed" ? t("modeFixed") : t("modeAll"));
+      });
+      populateChartCatSelects();
+
       document.getElementById("lblSplitTrf").textContent = t("lblSplitTrf");
       document.getElementById("lblSplitCash").textContent = t("lblSplitCash");
       document.getElementById("lblSplitFixed").textContent = t("lblSplitFixed");
       document.getElementById("lblSplitGen").textContent = t("lblSplitGen");
+
       document.getElementById("lblManualTitle").textContent = t("lblManualTitle");
+      document.getElementById("btnQuickIncome").textContent = t("btnQuickIncome");
       document.getElementById("lblFormType").textContent = t("lblFormType");
       document.getElementById("optTypeGen").textContent = t("optTypeGen");
       document.getElementById("optTypeFix").textContent = t("optTypeFix");
@@ -1536,21 +1682,29 @@
       document.getElementById("btnClearAmt").textContent = t("btnClearAmt");
       document.getElementById("noteInput").placeholder = t("notePlaceholder");
       document.getElementById("btnSaveManual").textContent = t("btnSaveManual");
+
       document.getElementById("lblTxLog").textContent = t("lblTxLog");
       document.getElementById("fltAll").textContent = t("fltAll");
       document.getElementById("fltTrf").textContent = t("fltTrf");
       document.getElementById("fltCash").textContent = t("fltCash");
       document.getElementById("fltFix").textContent = t("fltFix");
       document.getElementById("fltGen").textContent = t("fltGen");
+      document.getElementById("pgSz8").textContent = t("pgSzFmt")(8);
+      document.getElementById("pgSz15").textContent = t("pgSzFmt")(15);
+      document.getElementById("pgSz30").textContent = t("pgSzFmt")(30);
+      document.getElementById("btnPrevPage").textContent = t("prevPage");
+      document.getElementById("btnNextPage").textContent = t("nextPage");
+
+      document.getElementById("lblAnalyticsPageTitle").textContent = t("lblAnalyticsPageTitle");
       document.getElementById("lblMonthlyChart").textContent = t("lblMonthlyChart");
       document.getElementById("lblCatBreakdown").textContent = t("lblCatBreakdown");
+      document.getElementById("lblTapCatHint").textContent = t("lblTapCatHint");
       document.getElementById("lblSmartRules").textContent = t("lblSmartRules");
       document.getElementById("lblDataIO").textContent = t("lblDataIO");
       document.getElementById("btnExpJson").textContent = t("btnExpJson");
       document.getElementById("btnImpJson").textContent = t("btnImpJson");
       document.getElementById("btnExpCsv").textContent = t("btnExpCsv");
 
-      // Income modal
       document.getElementById("lblIncomeModalTitle").textContent = t("lblIncomeModalTitle");
       document.getElementById("btnCloseIncome").textContent = t("close");
       document.getElementById("lblBaseSalaryInput").textContent = t("lblBaseSalaryInput");
@@ -1561,9 +1715,8 @@
       document.getElementById("btnAddExtraIncome").textContent = t("btnAddExtraIncome");
       document.getElementById("lblIncomeBreakdownTitle").textContent = t("lblIncomeBreakdownTitle");
 
-      // Plan modal
       document.getElementById("lblPlanModalTitle").textContent = t("lblPlanModalTitle");
-      document.getElementById("btnClosePlan").textContent = t("close");
+      document.getElementById("lblAddBillTitle").textContent = t("lblAddBillTitle");
       document.getElementById("lblPlanName").textContent = t("lblPlanName");
       document.getElementById("planName").placeholder = t("planNamePh");
       document.getElementById("lblPlanDue").textContent = t("lblPlanDue");
@@ -1578,7 +1731,6 @@
       document.getElementById("btnAddCustomMonth").textContent = t("btnAddCustomMonth");
       document.getElementById("btnSavePlan").textContent = t("btnSavePlan");
 
-      // Classify modal
       document.getElementById("lblClsModalTitle").textContent = t("lblClsModalTitle");
       document.getElementById("btnCloseCls").textContent = t("close");
       document.getElementById("lblClsNote").textContent = t("lblClsNote");
@@ -1590,7 +1742,6 @@
       document.getElementById("lblClsPlanLink").textContent = t("lblClsPlanLink");
       document.getElementById("btnSaveCls").textContent = t("btnSaveCls");
 
-      // Category chips & modal options
       document.querySelectorAll("#catChips .chip").forEach(btn => {
         const ck = btn.getAttribute("data-cat");
         if (CAT_TRANSLATIONS[ck]) {
@@ -1610,8 +1761,109 @@
       localStorage.setItem(LANG_KEY, currentLang);
       applyLanguageUI();
       render();
-      if (document.getElementById("planModal").classList.contains("open")) renderPlanList();
       if (document.getElementById("incomeModal").classList.contains("open")) renderIncomeModal();
+    }
+
+    function switchView(viewName) {
+      currentView = viewName;
+      const views = {
+        home: "viewHome",
+        history: "viewHistory",
+        add: "viewAdd",
+        analytics: "viewAnalytics",
+        bills: "viewBills"
+      };
+      const docks = {
+        home: "dockHome",
+        history: "dockHistory",
+        add: "dockAdd",
+        analytics: "dockAnalytics",
+        bills: "dockBills"
+      };
+      Object.entries(views).forEach(([k, id]) => {
+        document.getElementById(id).classList.toggle("active", k === viewName);
+      });
+      Object.entries(docks).forEach(([k, id]) => {
+        if (k !== "add") document.getElementById(id).classList.toggle("active", k === viewName);
+      });
+      document.getElementById("mainViewport").scrollTop = 0;
+
+      if (viewName === "bills") {
+        initBillsFormDefaults();
+        renderPlanList();
+      }
+      render();
+    }
+
+    function setChartMode(which, mode) {
+      if (which === "daily") {
+        dailyChartMode = mode;
+        document.querySelectorAll("#dailyModePills .mode-pill-btn").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-mode") === mode);
+        });
+      } else {
+        monthlyChartMode = mode;
+        document.querySelectorAll("#monthlyModePills .mode-pill-btn").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-mode") === mode);
+        });
+      }
+      render();
+    }
+
+    function onChartCatChange(which, catVal) {
+      if (which === "daily") {
+        dailyChartCat = catVal;
+        // หากเลือกหมวดบิล/ผ่อน ให้สลับโหมดเป็นรวมทั้งหมดอัตโนมัติจะได้ไม่ว่างเปล่า
+        if (catVal === "บิล/ผ่อน" && dailyChartMode === "general") {
+          setChartMode("daily", "all");
+          return;
+        }
+      } else {
+        monthlyChartCat = catVal;
+        if (catVal === "บิล/ผ่อน" && monthlyChartMode === "general") {
+          setChartMode("monthly", "all");
+          return;
+        }
+      }
+      render();
+    }
+
+    function filterExpenseForChart(e, mode, cat) {
+      if (mode === "general" && e.type !== "general") return false;
+      if (mode === "fixed" && e.type !== "fixed") return false;
+      if (cat && cat !== "all" && (e.category || "อื่นๆ") !== cat) return false;
+      return true;
+    }
+
+    function selectCategoryFromBreakdown(cat) {
+      monthlyChartCat = monthlyChartCat === cat ? "all" : cat;
+      if (monthlyChartCat === "บิล/ผ่อน" && monthlyChartMode === "general") {
+        monthlyChartMode = "all";
+        document.querySelectorAll("#monthlyModePills .mode-pill-btn").forEach(b => {
+          b.classList.toggle("active", b.getAttribute("data-mode") === "all");
+        });
+      }
+      const mSel = document.getElementById("monthlyCatFilter");
+      if (mSel) mSel.value = monthlyChartCat;
+      document.getElementById("mainViewport").scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function resetHistoryPageAndRender() {
+      historyPage = 1;
+      render();
+    }
+
+    function onPageSizeChange(val) {
+      historyPageSize = parseInt(val, 10) || 8;
+      historyPage = 1;
+      render();
+    }
+
+    function changeHistoryPage(delta) {
+      historyPage = Math.max(1, historyPage + delta);
+      render();
+      document.getElementById("mainViewport").scrollTop = 0;
     }
 
     function normalizeRecipientKey(raw) {
@@ -1630,17 +1882,10 @@
 
     function isLikelyPersonName(raw) {
       if (!raw) return false;
-      const text = String(raw)
-        .replace(/โอนออก\s*\(KTB\)/gi, "")
-        .replace(/^[\s\-:]+/, "")
-        .trim();
+      const text = String(raw).replace(/โอนออก\s*\(KTB\)/gi, "").replace(/^[\s\-:]+/, "").trim();
       if (!text) return false;
-
-      if (/(บจก\.?|บมจ\.?|หจก\.?|บริษัท|ห้างหุ้นส่วน|จำกัด|ร้าน|สาขา|co\.,?\s*ltd|public\s+co|corp)/i.test(text)) {
-        return false;
-      }
+      if (/(บจก\.?|บมจ\.?|หจก\.?|บริษัท|ห้างหุ้นส่วน|จำกัด|ร้าน|สาขา|co\.,?\s*ltd|public\s+co|corp)/i.test(text)) return false;
       if (/นายอินทร์/i.test(text)) return false;
-
       return /^(นาย|นางสาว|นาง|น\.ส\.|ด\.ช\.|ด\.ญ\.|ว่าที่\s*ร\.ต\.|ร\.ต\.|พ\.ต\.|จ\.ส\.ต\.|ส\.ต\.|นพ\.|พญ\.|ทพ\.|ทพญ\.|คุณ\s+|mr\.?\s+|mrs\.?\s+|ms\.?\s+|miss\s+)/i.test(text);
     }
 
@@ -1648,12 +1893,9 @@
       const amount = Number(item.amount || 0);
       const isoDate = item.date || todayISO();
       const txDay = parseInt(isoDate.slice(8, 10), 10) || 1;
-      const rawRecipient = String(
-        item.recipient || item.to || item.merchant || item.dest || item.note || ""
-      ).trim();
+      const rawRecipient = String(item.recipient || item.to || item.merchant || item.dest || item.note || "").trim();
       const displayFallback = rawRecipient || "โอนออก (KTB)";
 
-      // 1) Auto-match unpaid scheduled bills with exact amount
       const unpaidPlans = getActivePlansForMonth(store, monthKey).filter(p => !isPlanPaid(rec, p.id));
       const amountMatches = unpaidPlans.filter(p => Math.abs(Number(p.resolvedAmount) - amount) < 0.01);
       if (amountMatches.length > 0) {
@@ -1675,7 +1917,6 @@
         };
       }
 
-      // 2) Check user's remembered merchant rules
       const normKey = normalizeRecipientKey(rawRecipient);
       if (normKey && Array.isArray(store.merchantRules)) {
         const customRule = store.merchantRules.find(r => r.pattern && normKey === r.pattern);
@@ -1691,7 +1932,6 @@
         }
       }
 
-      // 3) Person names -> general / other for manual edit
       if (!normKey || isLikelyPersonName(rawRecipient)) {
         return {
           type: "general",
@@ -1703,7 +1943,6 @@
         };
       }
 
-      // 4) Built-in merchant keywords
       for (const group of BUILTIN_MERCHANT_RULES) {
         if (group.keywords.some(kw => normKey.includes(kw))) {
           return {
@@ -1717,7 +1956,6 @@
         }
       }
 
-      // 5) Unknown destination -> general / other
       return {
         type: "general",
         category: "อื่นๆ",
@@ -1733,15 +1971,6 @@
       if (led) led.classList.toggle("offline", !online);
     }
 
-    function toggleManualCard(forceState) {
-      const card = document.getElementById("manualCard");
-      if (typeof forceState === "boolean") {
-        card.classList.toggle("open", forceState);
-      } else {
-        card.classList.toggle("open");
-      }
-    }
-
     function todayISO() {
       const d = new Date();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -1751,9 +1980,7 @@
       const nowISO = todayISO();
       if (nowISO !== lastTodayISO) {
         const dateEl = document.getElementById("txDateInput");
-        if (dateEl && (!dateEl.value || dateEl.value === lastTodayISO)) {
-          dateEl.value = nowISO;
-        }
+        if (dateEl && (!dateEl.value || dateEl.value === lastTodayISO)) dateEl.value = nowISO;
         lastTodayISO = nowISO;
         render();
       }
@@ -1770,9 +1997,7 @@
     }
 
     function formatShortMonth(y, mIdx) {
-      if (currentLang === "en") {
-        return `${MONTHS_EN[mIdx]} ${y}`;
-      }
+      if (currentLang === "en") return `${MONTHS_EN[mIdx]} ${y}`;
       return `${MONTHS_TH[mIdx]} ${String((y + 543) % 100).padStart(2, "0")}`;
     }
 
@@ -1805,8 +2030,7 @@
       clearTimeout(cloudSaveTimer);
       if (!hasPendingSave) return;
       hasPendingSave = false;
-      const store = loadStore();
-      await pushStateToCloud(store);
+      await pushStateToCloud(loadStore());
     }
 
     async function pushStateToCloud(store) {
@@ -1832,21 +2056,17 @@
       return rec;
     }
 
-    // Normalize Base Salary + Extra Incomes while remaining 100% compatible with existing rec.salary
     function getNormalizedIncome(rec) {
       const extras = Array.isArray(rec.incomes) ? rec.incomes : [];
       const extraSum = extras.reduce((s, x) => s + Number(x.amount || 0), 0);
       const base = rec.baseSalary !== undefined
         ? Number(rec.baseSalary || 0)
         : Math.max(0, Number(rec.salary || 0) - extraSum);
-      const total = base + extraSum;
-      return { base, extras, extraSum, total };
+      return { base, extras, extraSum, total: base + extraSum };
     }
 
     function openIncomeModal() {
-      const key = getMonthKey();
-      const store = loadStore();
-      const rec = getRec(store, key);
+      const rec = getRec(loadStore(), getMonthKey());
       const inc = getNormalizedIncome(rec);
       document.getElementById("baseSalaryModalInput").value = inc.base > 0 ? inc.base : "";
       document.getElementById("extraIncomeNote").value = "";
@@ -1855,22 +2075,18 @@
       document.getElementById("incomeModal").classList.add("open");
     }
 
-    function closeIncomeModal() {
-      document.getElementById("incomeModal").classList.remove("open");
-    }
+    function closeIncomeModal() { document.getElementById("incomeModal").classList.remove("open"); }
 
     function saveBaseSalaryFromModal() {
-      const key = getMonthKey();
       const rawVal = document.getElementById("baseSalaryModalInput").value;
       const parsed = rawVal === "" ? 0 : parseFloat(rawVal);
       if (isNaN(parsed) || parsed < 0) return alert(t("errInvalidAmt"));
 
       const store = loadStore();
-      const rec = getRec(store, key);
+      const rec = getRec(store, getMonthKey());
       if (!Array.isArray(rec.incomes)) rec.incomes = [];
       rec.baseSalary = parsed;
-      const extraSum = rec.incomes.reduce((s, x) => s + Number(x.amount || 0), 0);
-      rec.salary = rec.baseSalary + extraSum;
+      rec.salary = rec.baseSalary + rec.incomes.reduce((s, x) => s + Number(x.amount || 0), 0);
 
       saveStore(store, true);
       renderIncomeModal();
@@ -1879,13 +2095,12 @@
     }
 
     function addExtraIncome() {
-      const key = getMonthKey();
       const amt = parseFloat(document.getElementById("extraIncomeAmt").value);
       const note = document.getElementById("extraIncomeNote").value.trim() || t("extraIncomeDefaultName");
       if (isNaN(amt) || amt <= 0) return alert(t("errAmtZero"));
 
       const store = loadStore();
-      const rec = getRec(store, key);
+      const rec = getRec(store, getMonthKey());
       const inc = getNormalizedIncome(rec);
       rec.baseSalary = inc.base;
       if (!Array.isArray(rec.incomes)) rec.incomes = [];
@@ -1906,9 +2121,8 @@
     }
 
     function deleteExtraIncome(incId) {
-      const key = getMonthKey();
       const store = loadStore();
-      const rec = getRec(store, key);
+      const rec = getRec(store, getMonthKey());
       if (!Array.isArray(rec.incomes)) return;
       const target = rec.incomes.find(x => x.id === incId);
       if (!target) return;
@@ -1926,8 +2140,7 @@
 
     function renderIncomeModal() {
       const key = getMonthKey();
-      const store = loadStore();
-      const rec = getRec(store, key);
+      const rec = getRec(loadStore(), key);
       const inc = getNormalizedIncome(rec);
       const listEl = document.getElementById("incomeHistoryList");
 
@@ -1957,7 +2170,6 @@
           </div>
         `);
       });
-
       listEl.innerHTML = rows.length ? rows.join("") : `<div class="empty">${escapeHtml(t("emptyIncome"))}</div>`;
     }
 
@@ -1966,16 +2178,13 @@
       el.textContent = msg;
       el.className = isErr ? "sync-toast err" : "sync-toast";
       el.style.display = "block";
-      setTimeout(() => { el.style.display = "none"; }, 2800);
+      setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
     function triggerAutoSync() {
       syncDateIfRolledOver();
       if (document.visibilityState !== "visible") return;
-      if (!navigator.onLine) {
-        setOnlineStatus(false);
-        return;
-      }
+      if (!navigator.onLine) { setOnlineStatus(false); return; }
       if (Date.now() - lastSyncTime < 2500) return;
       if (hasPendingSave || Date.now() - lastPushTime < 3500) return;
       syncFromCloud(false);
@@ -2016,7 +2225,6 @@
         }
 
         const autoAlerts = [];
-
         items.forEach(item => {
           if (!item.ref || !item.amount || Number(item.amount) <= 0) return;
           if (store.syncedRefs.includes(item.ref)) return;
@@ -2024,7 +2232,6 @@
           const isoDate = item.date || todayISO();
           const key = isoDate.slice(0, 7);
           const rec = getRec(store, key);
-
           const classified = autoClassifyIncomingItem(item, store, rec, key);
 
           rec.expenses.unshift({
@@ -2041,10 +2248,7 @@
             linkedPlanId: classified.linkedPlanId
           });
 
-          if (classified.autoTag) {
-            autoAlerts.push(`${classified.note} (${classified.autoTag})`);
-          }
-
+          if (classified.autoTag) autoAlerts.push(`${classified.note} (${classified.autoTag})`);
           store.syncedRefs.push(item.ref);
           needPush = true;
         });
@@ -2072,10 +2276,11 @@
     (function setupPullToRefresh() {
       let startY = 0;
       let pulling = false;
+      const vp = document.getElementById("mainViewport");
       const bar = document.getElementById("ptrBar");
 
-      window.addEventListener("touchstart", e => {
-        if (window.scrollY <= 0 && !document.querySelector(".modal-bg.open")) {
+      vp.addEventListener("touchstart", e => {
+        if (vp.scrollTop <= 0 && !document.querySelector(".modal-bg.open")) {
           startY = e.touches[0].clientY;
           pulling = true;
         } else {
@@ -2083,26 +2288,23 @@
         }
       }, { passive: true });
 
-      window.addEventListener("touchmove", e => {
+      vp.addEventListener("touchmove", e => {
         if (!pulling) return;
         const dy = e.touches[0].clientY - startY;
-        if (dy > 12 && window.scrollY <= 0) {
-          const h = Math.min(44, (dy - 12) * 0.45);
-          bar.style.height = `${h}px`;
-          bar.textContent = dy > 85 ? t("ptrRelease") : t("ptrPull");
+        if (dy > 14 && vp.scrollTop <= 0) {
+          bar.style.height = `${Math.min(36, (dy - 14) * 0.4)}px`;
+          bar.textContent = dy > 80 ? t("ptrRelease") : t("ptrPull");
         } else {
           bar.style.height = "0px";
         }
       }, { passive: true });
 
-      window.addEventListener("touchend", e => {
+      vp.addEventListener("touchend", e => {
         if (!pulling) return;
         const dy = (e.changedTouches[0]?.clientY || 0) - startY;
         pulling = false;
         bar.style.height = "0px";
-        if (dy > 85 && window.scrollY <= 0) {
-          syncFromCloud(true);
-        }
+        if (dy > 80 && vp.scrollTop <= 0) syncFromCloud(true);
       }, { passive: true });
     })();
 
@@ -2141,19 +2343,13 @@
       return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
     }
 
-    function switchTab(name) {
-      document.getElementById("tabBtnLive").classList.toggle("active", name === "live");
-      document.getElementById("tabBtnSum").classList.toggle("active", name === "summary");
-      document.getElementById("paneLive").classList.toggle("active", name === "live");
-      document.getElementById("paneSummary").classList.toggle("active", name === "summary");
-      render();
-    }
-
     function changeMonth(delta) {
       const d = new Date(currentYear, currentMonthIdx + delta, 1);
       currentYear = d.getFullYear();
       currentMonthIdx = d.getMonth();
+      historyPage = 1;
       render();
+      if (currentView === "bills") renderPlanList();
     }
 
     function selectCat(btn, catName, typeVal, channelVal) {
@@ -2191,13 +2387,7 @@
 
       rec.expenses.unshift({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        type,
-        channel,
-        category: selectedCategory,
-        amount,
-        note,
-        date: txDate,
-        linkedPlanId
+        type, channel, category: selectedCategory, amount, note, date: txDate, linkedPlanId
       });
       saveStore(store, true);
 
@@ -2207,15 +2397,13 @@
 
       document.getElementById("amountInput").value = "";
       document.getElementById("noteInput").value = "";
-      toggleManualCard(false);
       showSyncToast(t("toastSavedExp")(note, fmt(amount)));
-      render();
+      switchView("home");
     }
 
     function deleteExpense(id) {
-      const key = getMonthKey();
       const store = loadStore();
-      const rec = getRec(store, key);
+      const rec = getRec(store, getMonthKey());
       const tx = rec.expenses.find(x => x.id === id);
       if (!tx) return;
       if (!confirm(t("confirmDelTx")(tx.note, fmt(tx.amount)))) return;
@@ -2255,34 +2443,27 @@
       container.appendChild(div);
     }
 
-    function openPlanModal() {
+    function initBillsFormDefaults() {
       const key = getMonthKey();
-      document.getElementById("planStartMonth").value = key;
-      document.getElementById("planEndMonth").value = addMonthsToKey(key, 11);
+      if (!document.getElementById("planStartMonth").value) document.getElementById("planStartMonth").value = key;
+      if (!document.getElementById("planEndMonth").value) document.getElementById("planEndMonth").value = addMonthsToKey(key, 11);
       const cBox = document.getElementById("customRows");
-      cBox.innerHTML = "";
-      addCustomRow(key, "");
-      addCustomRow(addMonthsToKey(key, 1), "");
+      if (!cBox.children.length) {
+        addCustomRow(key, "");
+        addCustomRow(addMonthsToKey(key, 1), "");
+      }
       updatePlanModeUI();
-      document.getElementById("planModal").classList.add("open");
-      renderPlanList();
     }
-
-    function closePlanModal() { document.getElementById("planModal").classList.remove("open"); }
 
     function addFixedPlan() {
       const name = document.getElementById("planName").value.trim();
       const dueDay = parseInt(document.getElementById("planDueDay").value, 10);
       const mode = document.getElementById("planMode").value;
-
       if (!name || isNaN(dueDay) || dueDay < 1 || dueDay > 31) return alert(t("errPlanFields"));
 
       const plan = {
         id: "fp_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
-        name,
-        dueDay,
-        mode,
-        overrides: {}
+        name, dueDay, mode, overrides: {}
       };
 
       if (mode === "ALL" || mode === "RANGE") {
@@ -2328,7 +2509,6 @@
       }
 
       saveStore(store, true);
-
       document.getElementById("planName").value = "";
       document.getElementById("planAmount").value = "";
       document.getElementById("planDueDay").value = "";
@@ -2341,7 +2521,6 @@
       const store = loadStore();
       const plan = store.fixedPlans.find(p => p.id === planId);
       if (!plan) return;
-
       const curAmt = getPlanAmountForMonth(plan, key) || 0;
       const input = prompt(t("promptEditPlanMonth")(plan.name, formatShortMonth(currentYear, currentMonthIdx)), curAmt);
       if (input === null) return;
@@ -2356,7 +2535,6 @@
         if (!plan.overrides) plan.overrides = {};
         plan.overrides[key] = newVal;
       }
-
       saveStore(store, true);
       renderPlanList();
       render();
@@ -2382,11 +2560,7 @@
 
       rec.expenses.unshift({
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        type: "fixed",
-        channel: "transfer",
-        category: "บิล/ผ่อน",
-        amount: amt,
-        note: plan.name,
+        type: "fixed", channel: "transfer", category: "บิล/ผ่อน", amount: amt, note: plan.name,
         date: todayISO().startsWith(key) ? todayISO() : `${key}-${String(Math.min(plan.dueDay, 28)).padStart(2, "0")}`,
         linkedPlanId: plan.id
       });
@@ -2488,16 +2662,13 @@
 
     function saveClassification() {
       if (!editingTxId) return;
-      const key = getMonthKey();
       const store = loadStore();
-      const rec = getRec(store, key);
+      const rec = getRec(store, getMonthKey());
       const tx = rec.expenses.find(e => e.id === editingTxId);
       if (!tx) return;
 
       const originCandidate = tx.rawRecipient || (!isGenericPlaceholder(tx.note) ? tx.note : "");
-      if (!tx.rawRecipient && originCandidate) {
-        tx.rawRecipient = originCandidate;
-      }
+      if (!tx.rawRecipient && originCandidate) tx.rawRecipient = originCandidate;
 
       const newNote = document.getElementById("clsNote").value.trim();
       const newCat = document.getElementById("clsCategory").value;
@@ -2528,11 +2699,8 @@
         const idx = store.merchantRules.findIndex(r => r.pattern === normOrigin);
         if (remember) {
           const ruleObj = {
-            pattern: normOrigin,
-            rawName: originCandidate,
-            category: tx.category,
-            type: tx.type === "fixed" && !tx.linkedPlanId ? "fixed" : "general",
-            label: tx.note
+            pattern: normOrigin, rawName: originCandidate, category: tx.category,
+            type: tx.type === "fixed" && !tx.linkedPlanId ? "fixed" : "general", label: tx.note
           };
           if (idx >= 0) store.merchantRules[idx] = ruleObj;
           else store.merchantRules.push(ruleObj);
@@ -2559,7 +2727,6 @@
 
       const strip = document.getElementById("alertStrip");
       const txt = document.getElementById("alertText");
-
       if (overdue.length) {
         strip.className = "alert-strip show is-bad";
         txt.textContent = `${t("alertOverdue")}${overdue.map(p => p.name).join(", ")}`;
@@ -2576,9 +2743,9 @@
 
     function drawStockChart(svgId, points, labels, strokeColor) {
       const svg = document.getElementById(svgId);
-      const W = 340, H = 88, padX = 12, padY = 10;
+      const W = 340, H = 84, padX = 12, padY = 10;
       if (!points.length || points.every(v => v === 0)) {
-        svg.innerHTML = `<text x="170" y="52" text-anchor="middle" fill="var(--muted)" font-size="11.5" font-weight="500">${escapeHtml(t("noSignal"))}</text>`;
+        svg.innerHTML = `<text x="170" y="48" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="500">${escapeHtml(t("noSignal"))}</text>`;
         return;
       }
       const maxVal = Math.max(...points, 1);
@@ -2587,7 +2754,8 @@
       const coords = points.map((v, i) => ({
         x: points.length > 1 ? padX + i * stepX : W / 2,
         y: H - padY - (v / maxVal) * (H - padY * 2),
-        lbl: labels[i]
+        lbl: labels[i],
+        val: v
       }));
 
       const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
@@ -2620,23 +2788,25 @@
 
     function render() {
       const key = getMonthKey();
-      document.getElementById("monthLabel").textContent = formatShortMonth(currentYear, currentMonthIdx);
+      const mStr = formatShortMonth(currentYear, currentMonthIdx);
+      ["monthLabel", "monthLabelHistory", "monthLabelAnalytics", "monthLabelBills"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = mStr;
+      });
 
       const store = loadStore();
       updateAlerts(store);
 
       const rec = getRec(store, key);
-      const inc = getNormalizedIncome(rec);
-      const salary = inc.total;
-
+      const salary = getNormalizedIncome(rec).total;
       document.getElementById("salaryDisplayVal").textContent = `${fmt(salary)} ฿`;
-      document.getElementById("incomeActionPill").textContent = salary > 0 ? t("incomeManageBtn") : t("incomeSetBtn");
 
       const exps = rec.expenses || [];
-
       let fixedSum = 0, genSum = 0;
       let trfFixed = 0, trfGen = 0, cashFixed = 0, cashGen = 0;
-      const byDay = {}, byCat = {};
+      const byDayFiltered = {};
+      const byCat = {};
+      let dailyFilteredSum = 0;
 
       exps.forEach(e => {
         const amt = Number(e.amount || 0);
@@ -2646,15 +2816,18 @@
         } else {
           if (e.type === "fixed") trfFixed += amt; else trfGen += amt;
         }
-        const day = (e.date || `${key}-01`).slice(8, 10);
-        byDay[day] = (byDay[day] || 0) + amt;
         const cat = e.category || "อื่นๆ";
         byCat[cat] = (byCat[cat] || 0) + amt;
+
+        if (filterExpenseForChart(e, dailyChartMode, dailyChartCat)) {
+          const day = (e.date || `${key}-01`).slice(8, 10);
+          byDayFiltered[day] = (byDayFiltered[day] || 0) + amt;
+          dailyFilteredSum += amt;
+        }
       });
 
       const totalExp = fixedSum + genSum;
       const netRemain = salary - totalExp;
-
       const activePlans = getActivePlansForMonth(store, key);
       const pendingSum = activePlans.filter(p => !isPlanPaid(rec, p.id)).reduce((s, p) => s + Number(p.resolvedAmount || 0), 0);
       const projectedRemain = netRemain - pendingSum;
@@ -2690,10 +2863,12 @@
       document.getElementById("fixedSumVal").textContent = `${fmt(fixedSum)} ฿`;
       document.getElementById("genSumVal").textContent = `${fmt(genSum)} ฿`;
 
-      const daysSorted = Object.keys(byDay).sort();
-      const dayVals = daysSorted.map(d => byDay[d]);
+      // Daily Chart (Filtered by dailyChartMode + dailyChartCat)
+      document.getElementById("dailyTotalSub").textContent = `${fmt(dailyFilteredSum)} ฿`;
+      const daysSorted = Object.keys(byDayFiltered).sort();
+      const dayVals = daysSorted.map(d => byDayFiltered[d]);
       const dBadge = document.getElementById("dailyTrendBadge");
-      let dailyColor = "#38bdf8";
+      let dailyColor = dailyChartMode === "fixed" ? "#818cf8" : (dailyChartMode === "general" ? "#10b981" : "#38bdf8");
       if (dayVals.length >= 2) {
         const diff = dayVals[dayVals.length - 2] > 0
           ? ((dayVals[dayVals.length - 1] - dayVals[dayVals.length - 2]) / dayVals[dayVals.length - 2]) * 100
@@ -2707,19 +2882,27 @@
       }
       drawStockChart("dailyChart", dayVals, daysSorted.map(d => `${parseInt(d, 10)}`), dailyColor);
 
+      // History View with Pagination
       const filter = document.getElementById("filterSelect").value;
       const filtered = exps.filter(e => {
         if (filter === "all") return true;
         if (filter === "fixed" || filter === "general") return e.type === filter;
         return e.channel === filter;
       });
+      const totalPages = Math.max(1, Math.ceil(filtered.length / historyPageSize));
+      if (historyPage > totalPages) historyPage = totalPages;
+      const startIdx = (historyPage - 1) * historyPageSize;
+      const pagedItems = filtered.slice(startIdx, startIdx + historyPageSize);
+
       const listEl = document.getElementById("txList");
+      const pgBar = document.getElementById("paginationBar");
       if (!filtered.length) {
         listEl.innerHTML = `<div class="empty">${escapeHtml(t("emptyTx"))}</div>`;
+        pgBar.style.display = "none";
       } else {
-        listEl.innerHTML = filtered.map(item => `
+        listEl.innerHTML = pagedItems.map(item => `
           <div class="tx-item">
-            <div>
+            <div style="min-width:0;">
               <div class="tx-name">
                 <span class="pill ${item.type === "fixed" ? "p-fixed" : "p-gen"}">${item.type === "fixed" ? t("pillFixed") : t("pillGen")}</span>
                 <span class="pill ${item.channel === "cash" ? "p-cash" : "p-trf"}">${item.channel === "cash" ? t("pillCash") : t("pillTrf")}</span>
@@ -2728,15 +2911,21 @@
               </div>
               <div class="tx-meta num">${escapeHtml(item.date || key)} · ${escapeHtml(tCat(item.category || "อื่นๆ"))}</div>
             </div>
-            <div style="display:flex;align-items:center;gap:5px;">
+            <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
               <span class="tx-amt num">-${fmt(item.amount)}</span>
               <button class="btn-xs" onclick="openClassifyModal('${item.id}')">${escapeHtml(t("btnEdit"))}</button>
               <button class="btn-xs" onclick="deleteExpense('${item.id}')">×</button>
             </div>
           </div>
         `).join("");
+
+        pgBar.style.display = "flex";
+        document.getElementById("pageInfoText").textContent = t("pageInfoFmt")(historyPage, totalPages, filtered.length);
+        document.getElementById("btnPrevPage").disabled = historyPage <= 1;
+        document.getElementById("btnNextPage").disabled = historyPage >= totalPages;
       }
 
+      // Analytics Category Breakdown (tappable to drill-down 6-month trend!)
       const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
       const catEl = document.getElementById("catSummaryList");
       if (!catEntries.length) {
@@ -2744,8 +2933,9 @@
       } else {
         catEl.innerHTML = catEntries.map(([cat, val]) => {
           const share = totalExp > 0 ? (val / totalExp) * 100 : 0;
+          const isSel = monthlyChartCat === cat;
           return `
-            <div class="cat-row">
+            <div class="cat-row ${isSel ? "selected" : ""}" onclick="selectCategoryFromBreakdown('${escapeHtml(cat)}')">
               <div class="cat-head">
                 <span>${escapeHtml(tCat(cat))}</span>
                 <span class="num">${fmt(val)} ฿ (${share.toFixed(1)}%)</span>
@@ -2756,36 +2946,40 @@
         }).join("");
       }
 
+      // Smart Auto-Rules
       const rulesEl = document.getElementById("savedRulesList");
-      if (rulesEl) {
-        const rules = store.merchantRules || [];
-        if (!rules.length) {
-          rulesEl.innerHTML = `<div class="empty">${escapeHtml(t("emptyRules"))}</div>`;
-        } else {
-          rulesEl.innerHTML = rules.map((r, idx) => `
-            <div class="tx-item">
-              <div>
-                <div class="tx-name">${escapeHtml(r.label || r.rawName)}</div>
-                <div class="tx-meta">${escapeHtml(r.rawName || r.pattern)} → ${escapeHtml(tCat(r.category))}</div>
-              </div>
-              <button class="btn-xs" onclick="deleteMerchantRule(${idx})">${escapeHtml(t("btnDelete"))}</button>
+      const rules = store.merchantRules || [];
+      if (!rules.length) {
+        rulesEl.innerHTML = `<div class="empty">${escapeHtml(t("emptyRules"))}</div>`;
+      } else {
+        rulesEl.innerHTML = rules.map((r, idx) => `
+          <div class="tx-item">
+            <div>
+              <div class="tx-name">${escapeHtml(r.label || r.rawName)}</div>
+              <div class="tx-meta">${escapeHtml(r.rawName || r.pattern)} → ${escapeHtml(tCat(r.category))}</div>
             </div>
-          `).join("");
-        }
+            <button class="btn-xs" onclick="deleteMerchantRule(${idx})">${escapeHtml(t("btnDelete"))}</button>
+          </div>
+        `).join("");
       }
 
+      // 6-Month Trend (Filtered by monthlyChartMode + monthlyChartCat)
       const mVals = [], mLbls = [];
       const mNames = currentLang === "en" ? MONTHS_EN : MONTHS_TH;
       for (let i = 5; i >= 0; i--) {
         const d = new Date(currentYear, currentMonthIdx - i, 1);
         const mk = getMonthKey(d.getFullYear(), d.getMonth());
         const mRec = store.months[mk];
-        const sum = mRec && Array.isArray(mRec.expenses) ? mRec.expenses.reduce((a, b) => a + Number(b.amount || 0), 0) : 0;
+        const sum = mRec && Array.isArray(mRec.expenses)
+          ? mRec.expenses
+              .filter(e => filterExpenseForChart(e, monthlyChartMode, monthlyChartCat))
+              .reduce((a, b) => a + Number(b.amount || 0), 0)
+          : 0;
         mVals.push(sum);
         mLbls.push(mNames[d.getMonth()]);
       }
       const mBadge = document.getElementById("monthlyTrendBadge");
-      let mColor = "#38bdf8";
+      let mColor = monthlyChartMode === "fixed" ? "#818cf8" : (monthlyChartMode === "general" ? "#10b981" : "#38bdf8");
       if (mVals[4] > 0) {
         const mPct = ((mVals[5] - mVals[4]) / mVals[4]) * 100;
         mBadge.textContent = `${mPct >= 0 ? "▲ +" : "▼ "}${mPct.toFixed(1)}%`;
@@ -2859,18 +3053,12 @@
     function toggleTheme() { applyTheme(!document.body.classList.contains("dark")); }
 
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden" && hasPendingSave) {
-        flushCloudSave();
-      } else if (document.visibilityState === "visible") {
-        triggerAutoSync();
-      }
+      if (document.visibilityState === "hidden" && hasPendingSave) flushCloudSave();
+      else if (document.visibilityState === "visible") triggerAutoSync();
     });
     window.addEventListener("focus", triggerAutoSync);
     window.addEventListener("pageshow", triggerAutoSync);
-    window.addEventListener("online", () => {
-      setOnlineStatus(true);
-      triggerAutoSync();
-    });
+    window.addEventListener("online", () => { setOnlineStatus(true); triggerAutoSync(); });
     window.addEventListener("offline", () => setOnlineStatus(false));
     setInterval(triggerAutoSync, 30000);
 
@@ -2887,6 +3075,10 @@
       currentMonthIdx = now.getMonth();
       lastTodayISO = todayISO();
       document.getElementById("txDateInput").value = lastTodayISO;
+
+      // ทุกครั้งที่เปิดแอป กราฟจะเริ่มที่โหมด "general" (รายจ่ายทั่วไป) เสมอ
+      dailyChartMode = "general";
+      monthlyChartMode = "general";
 
       const savedLang = localStorage.getItem(LANG_KEY);
       currentLang = savedLang === "en" ? "en" : "th";
