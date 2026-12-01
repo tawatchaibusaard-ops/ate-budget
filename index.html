@@ -289,11 +289,19 @@
     }
     .income-lock-tile:active { transform: scale(0.98); border-color: var(--accent); }
     .income-lock-val { font-size: 0.82rem; font-weight: 800; white-space: nowrap; }
+    .income-lock-val.masked {
+      font-size: 0.96rem;
+      letter-spacing: 0.18em;
+      font-weight: 700;
+      opacity: 0.82;
+      padding-top: 3px;
+    }
     .income-edit-pill {
       display: inline-flex; align-items: center; justify-content: center;
-      width: 22px; height: 22px; border-radius: 999px;
+      width: 24px; height: 24px; border-radius: 999px;
       background: var(--accent-soft); color: var(--accent); font-size: 0.82rem; font-weight: 800; flex-shrink: 0;
     }
+    .income-edit-pill svg { width: 12px; height: 12px; stroke-width: 2.2; }
     .label-with-lock { display: flex; align-items: center; gap: 4px; }
     .label-with-lock svg { width: 10px; height: 10px; opacity: 0.75; }
 
@@ -396,8 +404,31 @@
     .trend-up { background: var(--bad-soft); color: var(--bad); }
     .trend-down { background: var(--ok-soft); color: var(--ok); }
     .trend-flat { background: var(--warn-soft); color: var(--warn); }
-    .svg-chart { width: 100%; height: 82px; display: block; overflow: visible; }
+    .svg-chart-wrap { position: relative; width: 100%; touch-action: pan-y; }
+    .svg-chart { width: 100%; height: 82px; display: block; overflow: visible; cursor: pointer; }
     .svg-chart-tall { height: 112px; }
+    .chart-tooltip {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate(-50%, -100%);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--glass-strong);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      color: var(--text);
+      font-size: 0.68rem;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.14s ease;
+      z-index: 5;
+    }
+    .chart-tooltip.show { opacity: 1; }
 
     /* 4-Box Split Grid */
     .split-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
@@ -601,6 +632,65 @@
       margin-bottom: 10px; cursor: pointer; font-size: 0.72rem; font-weight: 600; color: var(--text);
     }
     .remember-box input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; flex-shrink: 0; }
+
+    /* iOS 27 Glass 6-Digit PIN Modal */
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 14px 0 8px;
+    }
+    .pin-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1.5px solid var(--muted);
+      background: transparent;
+      transition: all 0.14s ease;
+    }
+    .pin-dot.filled {
+      border-color: var(--accent);
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent-soft);
+      transform: scale(1.1);
+    }
+    .pin-err {
+      text-align: center;
+      min-height: 18px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--bad);
+      margin-bottom: 10px;
+    }
+    .pin-pad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 260px;
+      margin: 0 auto 6px;
+    }
+    .pin-key {
+      height: 52px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: transform 0.1s, background-color 0.12s;
+    }
+    .pin-key:active { transform: scale(0.92); background: var(--accent-soft); color: var(--accent); }
+    .pin-key.pin-fn { font-size: 0.82rem; font-weight: 700; color: var(--muted); background: transparent; border-color: transparent; }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .shake { animation: shakeX 0.32s ease; }
   </style>
 </head>
 <body>
@@ -672,9 +762,11 @@
                 </svg>
                 <span id="lblIncome">รายรับเดือนนี้</span>
               </label>
-              <button type="button" class="income-lock-tile" onclick="openIncomeModal()">
-                <span class="income-lock-val num" id="salaryDisplayVal">0 ฿</span>
-                <span class="income-edit-pill" title="Manage Income">+</span>
+              <button type="button" class="income-lock-tile" onclick="requestIncomeAccess()">
+                <span class="income-lock-val masked num" id="salaryDisplayVal">*******</span>
+                <span class="income-edit-pill" id="incomeLockIcon" title="Unlock / Manage">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
               </button>
             </div>
           </div>
@@ -730,7 +822,10 @@
             <button type="button" class="mode-pill-btn" data-mode="fixed" onclick="setChartMode('daily', 'fixed')">ประจำ</button>
             <button type="button" class="mode-pill-btn" data-mode="all" onclick="setChartMode('daily', 'all')">รวมทั้งหมด</button>
           </div>
-          <svg class="svg-chart" id="dailyChart" viewBox="0 0 340 96" preserveAspectRatio="none"></svg>
+          <div class="svg-chart-wrap" id="dailyChartWrap">
+            <div class="chart-tooltip num" id="dailyChartTip"></div>
+            <svg class="svg-chart" id="dailyChart" viewBox="0 0 340 96" preserveAspectRatio="none"></svg>
+          </div>
         </div>
 
         <!-- 4-BOX SPLIT SUMMARY CARD (Box 4 = ทั่วไป / จำเป็น) -->
@@ -818,7 +913,7 @@
       <div class="page-view" id="viewAdd">
         <div class="subpage-month-bar">
           <span class="subpage-month-title" id="lblManualTitle">บันทึกรายจ่ายเอง</span>
-          <button class="btn" id="btnQuickIncome" style="padding:5px 11px;font-size:0.72rem;color:var(--ok);border-color:rgba(16,185,129,0.35);" onclick="openIncomeModal()">+ เพิ่มรายรับ</button>
+          <button class="btn" id="btnQuickIncome" style="padding:5px 11px;font-size:0.72rem;color:var(--ok);border-color:rgba(16,185,129,0.35);" onclick="requestIncomeAccess()">+ เพิ่มรายรับ</button>
         </div>
 
         <div class="card">
@@ -904,7 +999,10 @@
             <button type="button" class="mode-pill-btn" data-mode="fixed" onclick="setChartMode('monthly', 'fixed')">ประจำ</button>
             <button type="button" class="mode-pill-btn" data-mode="all" onclick="setChartMode('monthly', 'all')">รวมทั้งหมด</button>
           </div>
-          <svg class="svg-chart svg-chart-tall" id="monthlyChart" viewBox="0 0 340 108" preserveAspectRatio="none"></svg>
+          <div class="svg-chart-wrap" id="monthlyChartWrap">
+            <div class="chart-tooltip num" id="monthlyChartTip"></div>
+            <svg class="svg-chart svg-chart-tall" id="monthlyChart" viewBox="0 0 340 108" preserveAspectRatio="none"></svg>
+          </div>
         </div>
 
         <div class="card">
@@ -1055,7 +1153,10 @@
       <div class="sheet-handle"></div>
       <div class="modal-head">
         <span class="sec-title" id="lblIncomeModalTitle">จัดการรายรับประจำเดือน</span>
-        <button class="btn-xs" id="btnCloseIncome" onclick="closeIncomeModal()">ปิด</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn-xs" id="btnLockIncomeNow" style="display:inline-flex;align-items:center;gap:4px;" onclick="lockIncomeNow()">ล็อก</button>
+          <button class="btn-xs" id="btnCloseIncome" onclick="closeIncomeModal()">ปิด</button>
+        </div>
       </div>
 
       <div class="sub-section-box">
@@ -1161,6 +1262,39 @@
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn" id="btnSchedAddMonth" style="display:none;" onclick="addExtraMonthToScheduleModal()">+ เพิ่มเดือน</button>
         <button type="button" class="btn btn-primary" id="btnSaveAllSchedule" style="flex:1;height:40px;" onclick="saveAllScheduleEdits()">บันทึกทุกเดือนที่แก้ไข</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: 6-DIGIT PIN LOCK FOR INCOME PRIVACY -->
+  <div class="modal-bg" id="pinModal" onclick="if(event.target===this) closePinModal()">
+    <div class="modal-box" style="text-align:center;">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <span class="sec-title" id="lblPinTitle">ใส่รหัสผ่าน 6 หลัก</span>
+        <button class="btn-xs" id="btnClosePin" onclick="closePinModal()">ปิด</button>
+      </div>
+      <div class="tx-meta" id="lblPinSub">กรอกรหัสเพื่อดูและจัดการรายรับเดือนนี้</div>
+
+      <div class="pin-dots" id="pinDotsWrap">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-err" id="pinErrMsg"></div>
+
+      <div class="pin-pad">
+        <button type="button" class="pin-key num" onclick="pressPinKey('1')">1</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('2')">2</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('3')">3</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('4')">4</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('5')">5</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('6')">6</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('7')">7</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('8')">8</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('9')">9</button>
+        <button type="button" class="pin-key pin-fn" id="btnPinClear" onclick="clearPinInput()">ล้าง</button>
+        <button type="button" class="pin-key num" onclick="pressPinKey('0')">0</button>
+        <button type="button" class="pin-key pin-fn" onclick="backspacePinKey()">⌫</button>
       </div>
     </div>
   </div>
@@ -1338,7 +1472,13 @@
         confirmDelPlan: "ลบรายการประจำนี้ทั้งหมด?",
         errInvalidFile: "ไฟล์ไม่ถูกต้อง",
         errReadFile: "อ่านไฟล์ไม่สำเร็จ",
-        importSuccess: "นำเข้าและซิงค์ขึ้น Cloud สำเร็จ"
+        importSuccess: "นำเข้าและซิงค์ขึ้น Cloud สำเร็จ",
+        lblPinTitle: "ใส่รหัสผ่าน 6 หลัก",
+        lblPinSub: "กรอกรหัสเพื่อดูและจัดการรายรับเดือนนี้",
+        pinWrong: "รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง",
+        btnLockIncomeNow: "ล็อก",
+        dayPrefix: "วันที่ ",
+        toastAutoLocked: "ล็อกข้อมูลรายรับอัตโนมัติ (ไม่มีการใช้งานเกิน 5 นาที)"
       },
       en: {
         brandSub: "Automated Smart Wallet",
@@ -1489,7 +1629,13 @@
         confirmDelPlan: "Delete this scheduled bill across all months?",
         errInvalidFile: "Invalid JSON file",
         errReadFile: "Could not read file",
-        importSuccess: "Imported and synced to Cloud!"
+        importSuccess: "Imported and synced to Cloud!",
+        lblPinTitle: "Enter 6-Digit Passcode",
+        lblPinSub: "Unlock to view & manage monthly income",
+        pinWrong: "Incorrect passcode, please try again",
+        btnLockIncomeNow: "Lock",
+        dayPrefix: "Day ",
+        toastAutoLocked: "Auto-locked after 5 minutes of inactivity"
       }
     };
 
@@ -1601,6 +1747,107 @@
     let historyPage = 1;
     let historyPageSize = 8;
 
+    // ระบบล็อกยอดรายรับด้วย PIN 6 หลัก + Auto-Lock หลังไม่ได้ใช้งานเกิน 5 นาที
+    const LOCK_SVG = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+    const AUTO_LOCK_MS = 5 * 60 * 1000;
+    const INCOME_PIN_HASH = "3057637597"; // hash("ate::787898::pin")
+    let incomeUnlocked = false;
+    let pinBuffer = "";
+    let lastActivityAt = Date.now();
+    let hiddenSinceAt = 0;
+
+    function hashPinStr(str) {
+      let h = 5381;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+      }
+      return String(h);
+    }
+
+    function markUserActivity() {
+      lastActivityAt = Date.now();
+    }
+
+    function lockIncomeNow(silent = false) {
+      const wasUnlocked = incomeUnlocked;
+      incomeUnlocked = false;
+      closeIncomeModal();
+      closePinModal();
+      render();
+      if (!silent && wasUnlocked) showSyncToast(t("toastAutoLocked"));
+    }
+
+    function requestIncomeAccess() {
+      markUserActivity();
+      if (incomeUnlocked) {
+        openIncomeModal();
+        return;
+      }
+      pinBuffer = "";
+      updatePinDotsUI();
+      document.getElementById("pinErrMsg").textContent = "";
+      document.getElementById("pinModal").classList.add("open");
+    }
+
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+      pinBuffer = "";
+      updatePinDotsUI();
+    }
+
+    function updatePinDotsUI() {
+      document.querySelectorAll("#pinDotsWrap .pin-dot").forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < pinBuffer.length);
+      });
+    }
+
+    function clearPinInput() {
+      pinBuffer = "";
+      document.getElementById("pinErrMsg").textContent = "";
+      updatePinDotsUI();
+    }
+
+    function backspacePinKey() {
+      pinBuffer = pinBuffer.slice(0, -1);
+      document.getElementById("pinErrMsg").textContent = "";
+      updatePinDotsUI();
+    }
+
+    function pressPinKey(digit) {
+      markUserActivity();
+      if (pinBuffer.length >= 6) return;
+      pinBuffer += String(digit);
+      document.getElementById("pinErrMsg").textContent = "";
+      updatePinDotsUI();
+
+      if (pinBuffer.length === 6) {
+        if (hashPinStr(`ate::${pinBuffer}::pin`) === INCOME_PIN_HASH) {
+          incomeUnlocked = true;
+          closePinModal();
+          render();
+          openIncomeModal();
+        } else {
+          const wrap = document.getElementById("pinDotsWrap");
+          wrap.classList.remove("shake");
+          void wrap.offsetWidth;
+          wrap.classList.add("shake");
+          document.getElementById("pinErrMsg").textContent = t("pinWrong");
+          setTimeout(() => {
+            pinBuffer = "";
+            updatePinDotsUI();
+          }, 260);
+        }
+      }
+    }
+
+    function checkAutoLockTimeout() {
+      if (Date.now() - lastActivityAt >= AUTO_LOCK_MS) {
+        if (incomeUnlocked || document.getElementById("incomeModal").classList.contains("open")) {
+          lockIncomeNow(false);
+        }
+      }
+    }
+
     let cloudSaveTimer = null;
     let hasPendingSave = false;
     let isSyncing = false;
@@ -1701,7 +1948,12 @@
       document.getElementById("btnExpCsv").textContent = t("btnExpCsv");
 
       document.getElementById("lblIncomeModalTitle").textContent = t("lblIncomeModalTitle");
+      document.getElementById("btnLockIncomeNow").innerHTML = `${LOCK_SVG}<span>${escapeHtml(t("btnLockIncomeNow"))}</span>`;
       document.getElementById("btnCloseIncome").textContent = t("close");
+      document.getElementById("lblPinTitle").textContent = t("lblPinTitle");
+      document.getElementById("lblPinSub").textContent = t("lblPinSub");
+      document.getElementById("btnClosePin").textContent = t("close");
+      document.getElementById("btnPinClear").textContent = t("btnClearAmt");
       document.getElementById("lblBaseSalaryInput").textContent = t("lblBaseSalaryInput");
       document.getElementById("btnSaveBaseSalary").textContent = t("btnSaveBaseSalary");
       document.getElementById("lblExtraIncomeHead").textContent = t("lblExtraIncomeHead");
@@ -2314,7 +2566,7 @@
                 <div class="tx-name num">${escapeHtml(formatMonthKeyLabel(mk))}</div>
                 <div class="tx-meta"><span class="pill p-gen">${escapeHtml(t("paidPill"))}</span></div>
               </div>
-              <span class="locked-paid-amt num">🔒 ${fmt(amt)} ฿</span>
+              <span class="locked-paid-amt num">${LOCK_SVG} ${fmt(amt)} ฿</span>
             </div>
           `;
         }
@@ -2591,6 +2843,7 @@
         id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
         type: "fixed", channel: "transfer", category: "บิล/ผ่อน", amount: amt, note: plan.name,
         date: todayISO().startsWith(key) ? todayISO() : `${key}-${String(Math.min(plan.dueDay, 28)).padStart(2, "0")}`,
+        time: nowTimeHHMM(),
         linkedPlanId: plan.id
       });
       saveStore(store, true);
@@ -2751,10 +3004,71 @@
       else strip.className = "alert-strip";
     }
 
+    const chartDataMap = {};
+    const chartTipTimers = {};
+
+    function showChartTooltipAt(svgId, clientX) {
+      const meta = chartDataMap[svgId];
+      const svg = document.getElementById(svgId);
+      const tip = document.getElementById(svgId + "Tip");
+      if (!meta || !meta.coords.length || !svg || !tip) return;
+
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const relX = ((clientX - rect.left) / rect.width) * 340;
+
+      let best = meta.coords[0];
+      let bestDist = Math.abs(relX - best.x);
+      for (let i = 1; i < meta.coords.length; i++) {
+        const d = Math.abs(relX - meta.coords[i].x);
+        if (d < bestDist) { bestDist = d; best = meta.coords[i]; }
+      }
+
+      const hiLine = svg.querySelector(".hi-line");
+      const hiHalo = svg.querySelector(".hi-halo");
+      if (hiLine && hiHalo) {
+        hiLine.setAttribute("x1", best.x.toFixed(1));
+        hiLine.setAttribute("x2", best.x.toFixed(1));
+        hiLine.style.opacity = "1";
+        hiHalo.setAttribute("cx", best.x.toFixed(1));
+        hiHalo.setAttribute("cy", best.y.toFixed(1));
+        hiHalo.style.opacity = "1";
+      }
+
+      const pctX = Math.max(18, Math.min(82, (best.x / 340) * 100));
+      const lblText = svgId === "dailyChart" ? `${t("dayPrefix")}${best.lbl}` : best.lbl;
+      tip.textContent = `${lblText} · ${fmt(best.val)} ฿`;
+      tip.style.left = `${pctX}%`;
+      tip.style.top = `${Math.max(4, (best.y / 96) * rect.height - 6)}px`;
+      tip.classList.add("show");
+
+      clearTimeout(chartTipTimers[svgId]);
+      chartTipTimers[svgId] = setTimeout(() => {
+        tip.classList.remove("show");
+        if (hiLine) hiLine.style.opacity = "0";
+        if (hiHalo) hiHalo.style.opacity = "0";
+      }, 2800);
+    }
+
+    function bindChartTouch(svgId) {
+      const svg = document.getElementById(svgId);
+      if (!svg || svg.dataset.boundTouch) return;
+      svg.dataset.boundTouch = "1";
+
+      const handlePoint = (ev) => {
+        const pt = ev.touches && ev.touches[0] ? ev.touches[0] : ev;
+        if (pt && typeof pt.clientX === "number") showChartTooltipAt(svgId, pt.clientX);
+      };
+      svg.addEventListener("pointerdown", handlePoint);
+      svg.addEventListener("touchstart", handlePoint, { passive: true });
+      svg.addEventListener("touchmove", handlePoint, { passive: true });
+    }
+
     function drawStockChart(svgId, points, labels, strokeColor) {
       const svg = document.getElementById(svgId);
       const W = 340, H = 76, padX = 12, padY = 9;
       if (!points.length || points.every(v => v === 0)) {
+        chartDataMap[svgId] = { coords: [] };
         svg.innerHTML = `<text x="170" y="44" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="500">${escapeHtml(t("noSignal"))}</text>`;
         return;
       }
@@ -2763,8 +3077,10 @@
       const coords = points.map((v, i) => ({
         x: points.length > 1 ? padX + i * stepX : W / 2,
         y: H - padY - (v / maxVal) * (H - padY * 2),
-        lbl: labels[i]
+        lbl: labels[i],
+        val: v
       }));
+      chartDataMap[svgId] = { coords };
 
       const linePath = coords.map((c, i) => `${i === 0 ? "M" : "L"}${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(" ");
       const areaPath = `${linePath} L${coords[coords.length - 1].x.toFixed(1)},${H - padY} L${coords[0].x.toFixed(1)},${H - padY} Z`;
@@ -2787,10 +3103,13 @@
         <line x1="${padX}" y1="${padY}" x2="${W - padX}" y2="${padY}" stroke="var(--glass-stroke)" stroke-dasharray="3 3" stroke-width="0.8" />
         <line x1="${padX}" y1="${H / 2}" x2="${W - padX}" y2="${H / 2}" stroke="var(--glass-stroke)" stroke-dasharray="3 3" stroke-width="0.8" />
         <line x1="${padX}" y1="${H - padY}" x2="${W - padX}" y2="${H - padY}" stroke="var(--glass-stroke)" stroke-width="1" />
+        <line class="hi-line" x1="0" y1="${padY}" x2="0" y2="${H - padY}" stroke="${strokeColor}" stroke-dasharray="2 2" stroke-width="1.2" style="opacity:0;transition:opacity 0.12s;" />
         ${points.length > 1 ? `<path d="${areaPath}" fill="url(#${gradId})" />` : ""}
         ${points.length > 1 ? `<path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />` : ""}
         ${dots}
+        <circle class="hi-halo" cx="0" cy="0" r="6.5" fill="${strokeColor}" fill-opacity="0.24" stroke="${strokeColor}" stroke-width="1.8" style="opacity:0;transition:opacity 0.12s;" />
       `;
+      bindChartTouch(svgId);
     }
 
     function render() {
@@ -2806,7 +3125,17 @@
 
       const rec = getRec(store, key);
       const salary = getNormalizedIncome(rec).total;
-      document.getElementById("salaryDisplayVal").textContent = `${fmt(salary)} ฿`;
+      const salEl = document.getElementById("salaryDisplayVal");
+      const lockIconEl = document.getElementById("incomeLockIcon");
+      if (incomeUnlocked) {
+        salEl.textContent = `${fmt(salary)} ฿`;
+        salEl.classList.remove("masked");
+        if (lockIconEl) lockIconEl.innerHTML = "+";
+      } else {
+        salEl.textContent = "*******";
+        salEl.classList.add("masked");
+        if (lockIconEl) lockIconEl.innerHTML = LOCK_SVG;
+      }
 
       const exps = rec.expenses || [];
       let fixedSum = 0, essSum = 0, genSum = 0;
@@ -3109,15 +3438,35 @@
 
     function toggleTheme() { applyTheme(!document.body.classList.contains("dark")); }
 
+    ["touchstart", "click", "keydown"].forEach(evt => {
+      window.addEventListener(evt, markUserActivity, { passive: true });
+    });
+
     document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "hidden" && hasPendingSave) flushCloudSave();
-      else if (document.visibilityState === "visible") triggerAutoSync();
+      if (document.visibilityState === "hidden") {
+        hiddenSinceAt = Date.now();
+        if (hasPendingSave) flushCloudSave();
+      } else if (document.visibilityState === "visible") {
+        const awayMs = hiddenSinceAt > 0 ? (Date.now() - hiddenSinceAt) : 0;
+        const idleMs = Date.now() - lastActivityAt;
+        if (awayMs >= AUTO_LOCK_MS || idleMs >= AUTO_LOCK_MS) {
+          // ออกจากแอปเกิน 5 นาที -> ล็อกรายรับ + กลับหน้าหลัก + ซิงค์โหลดข้อมูลล่าสุดใหม่ทันทีเหมือนแอปธนาคาร
+          lockIncomeNow(true);
+          if (currentView !== "home") switchView("home");
+          lastActivityAt = Date.now();
+          syncFromCloud(true);
+        } else {
+          triggerAutoSync();
+        }
+        hiddenSinceAt = 0;
+      }
     });
     window.addEventListener("focus", triggerAutoSync);
     window.addEventListener("pageshow", triggerAutoSync);
     window.addEventListener("online", () => { setOnlineStatus(true); triggerAutoSync(); });
     window.addEventListener("offline", () => setOnlineStatus(false));
     setInterval(triggerAutoSync, 30000);
+    setInterval(checkAutoLockTimeout, 15000);
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
