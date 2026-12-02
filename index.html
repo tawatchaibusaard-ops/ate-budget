@@ -1411,8 +1411,16 @@
       </div>
 
       <div id="planLinkBox" style="display:none;margin-bottom:9px;">
-        <label for="clsPlanSelect" id="lblClsPlanLink">ตัดรายการประจำที่ตั้งไว้</label>
-        <select id="clsPlanSelect"></select>
+        <div class="form-2" style="margin-bottom:6px;">
+          <div>
+            <label for="clsPlanMonth" id="lblClsPlanMonth">ตัดบิลของเดือน</label>
+            <input type="month" id="clsPlanMonth" class="num" onchange="refreshClsPlanOptions()" />
+          </div>
+          <div>
+            <label for="clsPlanSelect" id="lblClsPlanLink">เลือกรายการประจำ</label>
+            <select id="clsPlanSelect"></select>
+          </div>
+        </div>
       </div>
 
       <label class="remember-box" id="rememberRuleWrap" style="display:none;">
@@ -1675,7 +1683,10 @@
         clsNotePh: "เช่น ค่าน้ำมัน, ค่ายา, ค่าอาหาร",
         lblClsCat: "หมวดหมู่",
         lblClsType: "ประเภท",
-        lblClsPlanLink: "ตัดรายการประจำที่ตั้งไว้",
+        lblClsPlanMonth: "ตัดบิลของเดือน",
+        lblClsPlanLink: "เลือกรายการประจำ",
+        prepaidPillFmt: (m) => `ตัดบิล ${m}`,
+        paidInOtherMonthFmt: (m) => `จ่ายแล้วเมื่อ ${m}`,
         noPlanLinkOpt: "-- ไม่ผูกบิล (ประจำทั่วไป) --",
         paidSuffix: " [จ่ายแล้ว]",
         btnSaveCls: "บันทึกการแก้ไข",
@@ -1848,7 +1859,10 @@
         clsNotePh: "e.g. Fuel, Pharmacy, Dinner",
         lblClsCat: "Category",
         lblClsType: "Type",
-        lblClsPlanLink: "Match Scheduled Bill",
+        lblClsPlanMonth: "Bill Month",
+        lblClsPlanLink: "Scheduled Bill",
+        prepaidPillFmt: (m) => `For ${m}`,
+        paidInOtherMonthFmt: (m) => `Paid in ${m}`,
         noPlanLinkOpt: "-- None (General Fixed) --",
         paidSuffix: " [Paid]",
         btnSaveCls: "Save Changes",
@@ -2308,6 +2322,7 @@
       document.getElementById("optClsGen").textContent = t("optTypeGen");
       document.getElementById("optClsEss").textContent = t("optTypeEss");
       document.getElementById("optClsFix").textContent = t("optTypeFix");
+      document.getElementById("lblClsPlanMonth").textContent = t("lblClsPlanMonth");
       document.getElementById("lblClsPlanLink").textContent = t("lblClsPlanLink");
       document.getElementById("btnSaveCls").textContent = t("btnSaveCls");
 
@@ -2436,7 +2451,7 @@
       const rawRecipient = String(item.recipient || item.to || item.merchant || item.dest || item.note || "").trim();
       const displayFallback = rawRecipient || "โอนออก (KTB)";
 
-      const unpaidPlans = getActivePlansForMonth(store, monthKey).filter(p => !isPlanPaid(rec, p.id));
+      const unpaidPlans = getActivePlansForMonth(store, monthKey).filter(p => !isPlanPaid(store, p.id, monthKey));
       const amountMatches = unpaidPlans.filter(p => Math.abs(Number(p.resolvedAmount) - amount) < 0.01);
       if (amountMatches.length > 0) {
         const normRaw = rawRecipient.toLowerCase();
@@ -2830,8 +2845,23 @@
       return res;
     }
 
-    function isPlanPaid(rec, planId) {
-      return rec && Array.isArray(rec.expenses) && rec.expenses.some(e => e.linkedPlanId === planId);
+    // ตรวจสอบว่าบิลประจำ (planId) ของเดือน targetMonthKey ถูกจ่ายไปแล้วหรือยัง (รองรับการจ่ายล่วงหน้าข้ามเดือน!)
+    function findPaidInfoForPlan(store, targetMonthKey, planId) {
+      const months = (store && store.months) || {};
+      for (const [mk, rec] of Object.entries(months)) {
+        const exps = (rec && Array.isArray(rec.expenses)) ? rec.expenses : [];
+        const hit = exps.find(e => e.linkedPlanId === planId && (e.linkedPlanMonth || mk) === targetMonthKey);
+        if (hit) return { paid: true, paidInMonth: mk, txId: hit.id };
+      }
+      return { paid: false, paidInMonth: null, txId: null };
+    }
+
+    function isPlanPaid(storeOrRec, planId, targetMonthKey) {
+      // รองรับทั้งรูปแบบใหม่ isPlanPaid(store, planId, monthKey) และ fallback เดิม
+      if (storeOrRec && storeOrRec.months && targetMonthKey) {
+        return findPaidInfoForPlan(storeOrRec, targetMonthKey, planId).paid;
+      }
+      return storeOrRec && Array.isArray(storeOrRec.expenses) && storeOrRec.expenses.some(e => e.linkedPlanId === planId);
     }
 
     // สร้างรายการเดือนทั้งหมดที่ตั้งค่าไว้ของบิลประจำ 1 ตัว (สำหรับหน้าต่างแก้ไขทุกเดือนในรอบเดียว)
@@ -2870,15 +2900,18 @@
 
       const container = document.getElementById("schedMonthsContainer");
       container.innerHTML = monthKeys.map(mk => {
-        const mRec = store.months[mk];
-        const paid = isPlanPaid(mRec, plan.id);
+        const paidInfo = findPaidInfoForPlan(store, mk, plan.id);
+        const paid = paidInfo.paid;
         const amt = getPlanAmountForMonth(plan, mk) || 0;
         if (paid) {
+          const otherNote = paidInfo.paidInMonth && paidInfo.paidInMonth !== mk
+            ? ` · ${escapeHtml(t("paidInOtherMonthFmt")(formatMonthKeyLabel(paidInfo.paidInMonth)))}`
+            : "";
           return `
             <div class="schedule-edit-row">
               <div>
                 <div class="tx-name num">${escapeHtml(formatMonthKeyLabel(mk))}</div>
-                <div class="tx-meta"><span class="pill p-gen">${escapeHtml(t("paidPill"))}</span></div>
+                <div class="tx-meta"><span class="pill p-gen">${escapeHtml(t("paidPill"))}</span>${otherNote}</div>
               </div>
               <span class="locked-paid-amt num">${LOCK_SVG} ${fmt(amt)} ฿</span>
             </div>
@@ -2942,9 +2975,8 @@
       const inputs = document.querySelectorAll("#schedMonthsContainer .sched-unpaid-input");
       inputs.forEach(inp => {
         const mk = inp.getAttribute("data-mk");
-        const mRec = store.months[mk];
-        // ป้องกันซ้ำสองชั้น: ถ้าเดือนนี้จ่ายแล้วห้ามแก้ไขเด็ดขาด
-        if (isPlanPaid(mRec, plan.id)) return;
+        // ป้องกันซ้ำสองชั้น: ถ้าเดือนนี้จ่ายแล้ว (รวมถึงจ่ายล่วงหน้าจากเดือนอื่น) ห้ามแก้ไขเด็ดขาด
+        if (isPlanPaid(store, plan.id, mk)) return;
 
         const val = parseFloat(inp.value);
         if (isNaN(val) || val < 0) return;
@@ -3010,7 +3042,7 @@
 
       let linkedPlanId = null;
       if (type === "fixed") {
-        const unpaid = getActivePlansForMonth(store, key).filter(p => !isPlanPaid(rec, p.id));
+        const unpaid = getActivePlansForMonth(store, key).filter(p => !isPlanPaid(store, p.id, key));
         const exact = unpaid.find(p => Math.abs(Number(p.resolvedAmount) - amount) < 0.01);
         if (exact) linkedPlanId = exact.id;
       }
@@ -3150,7 +3182,7 @@
       const store = loadStore();
       const rec = getRec(store, key);
       const plan = store.fixedPlans.find(p => p.id === planId);
-      if (!plan || isPlanPaid(rec, planId)) return;
+      if (!plan || isPlanPaid(store, planId, key)) return;
       const amt = getPlanAmountForMonth(plan, key);
       if (!amt) return;
 
@@ -3180,8 +3212,12 @@
       }
 
       el.innerHTML = plans.map(p => {
-        const paid = isPlanPaid(rec, p.id);
+        const paidInfo = findPaidInfoForPlan(store, key, p.id);
+        const paid = paidInfo.paid;
         const modeTxt = p.mode === "ALL" ? t("modeAllTxt") : (p.mode === "RANGE" ? `${p.startMonth}–${p.endMonth}` : t("modeCustomTxt"));
+        const otherMonthBadge = (paid && paidInfo.paidInMonth && paidInfo.paidInMonth !== key)
+          ? ` · ${escapeHtml(t("paidInOtherMonthFmt")(formatMonthKeyLabel(paidInfo.paidInMonth)))}`
+          : "";
         return `
           <div class="tx-item">
             <div class="bill-click-area" onclick="openPlanScheduleModal('${p.id}')">
@@ -3189,7 +3225,7 @@
                 <span class="pill ${paid ? "p-gen" : "p-fixed"}">${paid ? t("paidPill") : t("unpaidPill")}</span>
                 ${escapeHtml(p.name)}
               </div>
-              <div class="tx-meta num">${escapeHtml(t("dueDayFmt")(p.dueDay, modeTxt))}</div>
+              <div class="tx-meta num">${escapeHtml(t("dueDayFmt")(p.dueDay, modeTxt))}${otherMonthBadge}</div>
             </div>
             <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
               <span class="tx-amt num" style="cursor:pointer;" onclick="openPlanScheduleModal('${p.id}')">${fmt(p.resolvedAmount)} ฿</span>
@@ -3199,6 +3235,20 @@
             </div>
           </div>
         `;
+      }).join("");
+    }
+
+    function refreshClsPlanOptions(selectedPlanId = null) {
+      const store = loadStore();
+      const targetMk = document.getElementById("clsPlanMonth").value || getMonthKey();
+      const plans = getActivePlansForMonth(store, targetMk);
+      const sel = document.getElementById("clsPlanSelect");
+      const curSelected = selectedPlanId !== null ? selectedPlanId : sel.value;
+
+      sel.innerHTML = `<option value="">${escapeHtml(t("noPlanLinkOpt"))}</option>` + plans.map(p => {
+        const paidInfo = findPaidInfoForPlan(store, targetMk, p.id);
+        const paidByOther = paidInfo.paid && paidInfo.txId !== editingTxId;
+        return `<option value="${p.id}" ${curSelected === p.id ? "selected" : ""}>${escapeHtml(p.name)} (${fmt(p.resolvedAmount)} ฿)${paidByOther ? escapeHtml(t("paidSuffix")) : ""}</option>`;
       }).join("");
     }
 
@@ -3234,12 +3284,8 @@
         rememberChk.checked = false;
       }
 
-      const plans = getActivePlansForMonth(store, key);
-      const sel = document.getElementById("clsPlanSelect");
-      sel.innerHTML = `<option value="">${escapeHtml(t("noPlanLinkOpt"))}</option>` + plans.map(p => {
-        const paid = isPlanPaid(rec, p.id) && tx.linkedPlanId !== p.id;
-        return `<option value="${p.id}" ${tx.linkedPlanId === p.id ? "selected" : ""}>${escapeHtml(p.name)} (${fmt(p.resolvedAmount)} ฿)${paid ? escapeHtml(t("paidSuffix")) : ""}</option>`;
-      }).join("");
+      document.getElementById("clsPlanMonth").value = tx.linkedPlanMonth || key;
+      refreshClsPlanOptions(tx.linkedPlanId || "");
 
       togglePlanLinkBox();
       document.getElementById("classifyModal").classList.add("open");
@@ -3252,8 +3298,9 @@
 
     function saveClassification() {
       if (!editingTxId) return;
+      const key = getMonthKey();
       const store = loadStore();
-      const rec = getRec(store, getMonthKey());
+      const rec = getRec(store, key);
       const tx = rec.expenses.find(e => e.id === editingTxId);
       if (!tx) return;
 
@@ -3270,7 +3317,9 @@
 
       if (newType === "fixed") {
         const planId = document.getElementById("clsPlanSelect").value || null;
+        const planMonth = document.getElementById("clsPlanMonth").value || key;
         tx.linkedPlanId = planId;
+        tx.linkedPlanMonth = planId ? planMonth : null;
         if (planId) {
           const p = store.fixedPlans.find(x => x.id === planId);
           if (p) {
@@ -3278,7 +3327,10 @@
             tx.category = "บิล/ผ่อน";
           }
         }
-      } else tx.linkedPlanId = null;
+      } else {
+        tx.linkedPlanId = null;
+        tx.linkedPlanMonth = null;
+      }
 
       const normOrigin = normalizeRecipientKey(originCandidate);
       if (normOrigin && !isGenericPlaceholder(originCandidate)) {
@@ -3305,7 +3357,7 @@
       const realKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
       const todayDay = now.getDate();
       const rec = getRec(store, realKey);
-      const plans = getActivePlansForMonth(store, realKey).filter(p => !isPlanPaid(rec, p.id));
+      const plans = getActivePlansForMonth(store, realKey).filter(p => !isPlanPaid(store, p.id, realKey));
 
       const overdue = plans.filter(p => p.dueDay < todayDay);
       const dueToday = plans.filter(p => p.dueDay === todayDay);
@@ -3489,7 +3541,7 @@
       const totalExp = fixedSum + essSum + genSum;
       const netRemain = salary - totalExp;
       const activePlans = getActivePlansForMonth(store, key);
-      const pendingSum = activePlans.filter(p => !isPlanPaid(rec, p.id)).reduce((s, p) => s + Number(p.resolvedAmount || 0), 0);
+      const pendingSum = activePlans.filter(p => !isPlanPaid(store, p.id, key)).reduce((s, p) => s + Number(p.resolvedAmount || 0), 0);
       const projectedRemain = netRemain - pendingSum;
 
       const nrEl = document.getElementById("netRemainVal");
@@ -3712,6 +3764,7 @@
                   <span class="pill ${typeClass}" style="flex-shrink:0;">${typeTxt}</span>
                   <span class="pill ${item.channel === "cash" ? "p-cash" : "p-trf"}" style="flex-shrink:0;">${item.channel === "cash" ? t("pillCash") : t("pillTrf")}</span>
                   ${item.autoClassified ? `<span class="pill p-auto" style="flex-shrink:0;">${t("pillAuto")}</span>` : ""}
+                  ${item.linkedPlanMonth && item.linkedPlanMonth !== key ? `<span class="pill p-fixed" style="flex-shrink:0;">${escapeHtml(t("prepaidPillFmt")(formatMonthKeyLabel(item.linkedPlanMonth)))}</span>` : ""}
                   <span class="tx-title-text">${escapeHtml(formatShortTxName(item.note))}</span>
                 </div>
                 <div class="tx-meta num">${escapeHtml(item.date || key)}${item.time ? ` · ${escapeHtml(item.time)}` : ""} · ${escapeHtml(tCat(item.category || "อื่นๆ"))}</div>
