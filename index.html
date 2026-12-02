@@ -2102,13 +2102,15 @@
       if (rec && rec.generalBudget !== undefined && rec.generalBudget !== null) {
         return Number(rec.generalBudget || 0);
       }
-      return Number(store.defaultGeneralBudget || 0);
+      return 0;
     }
 
     function openBudgetModal() {
       const store = loadStore();
-      const rec = getRec(store, getMonthKey());
+      const mk = getMonthKey();
+      const rec = getRec(store, mk);
       const cur = getGeneralBudgetForMonth(store, rec);
+      document.getElementById("lblBudgetModalTitle").textContent = `${t("lblBudgetModalTitle")} (${formatMonthKeyLabel(mk)})`;
       document.getElementById("generalBudgetInput").value = cur > 0 ? cur : "";
       document.getElementById("budgetModal").classList.add("open");
     }
@@ -2125,7 +2127,6 @@
       const store = loadStore();
       const rec = getRec(store, getMonthKey());
       rec.generalBudget = val;
-      store.defaultGeneralBudget = val;
       saveStore(store, true);
       closeBudgetModal();
       render();
@@ -2587,6 +2588,14 @@
             rawRecipient, linkedPlanId: null, autoTag: tCat(group.category)
           };
         }
+      }
+
+      if (item.aiCategory && CAT_TRANSLATIONS[item.aiCategory]) {
+        const aiType = ["general", "essential", "fixed"].includes(item.aiType) ? item.aiType : "general";
+        return {
+          type: aiType, category: item.aiCategory, note: displayFallback,
+          rawRecipient, linkedPlanId: null, autoTag: "AI"
+        };
       }
 
       return { type: "general", category: "อื่นๆ", note: displayFallback, rawRecipient, linkedPlanId: null, autoTag: null };
