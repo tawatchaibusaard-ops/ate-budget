@@ -2971,6 +2971,7 @@
     }
 
     function fmt(n) { return Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 }); }
+    function fmtInt(n) { return Math.round(Number(n || 0)).toLocaleString("th-TH"); }
     function escapeHtml(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
     function changeMonth(delta) {
@@ -3522,12 +3523,12 @@
       document.getElementById("arcGen").setAttribute("stroke-dasharray", `${gLen} ${CIRC}`);
       document.getElementById("arcGen").setAttribute("stroke-dashoffset", `${-(fLen + eLen)}`);
 
-      document.getElementById("trfSumVal").textContent = `${fmt(trfFixed + trfEss + trfGen)} ฿`;
-      document.getElementById("trfSubVal").textContent = t("splitSubFmt")(fmt(trfFixed), fmt(trfGen), trfEss > 0 ? fmt(trfEss) : "");
-      document.getElementById("cashSumVal").textContent = `${fmt(cashFixed + cashEss + cashGen)} ฿`;
-      document.getElementById("cashSubVal").textContent = t("splitSubFmt")(fmt(cashFixed), fmt(cashGen), cashEss > 0 ? fmt(cashEss) : "");
-      document.getElementById("fixedSumVal").textContent = `${fmt(fixedSum)} ฿`;
-      document.getElementById("genEssSumVal").textContent = `${fmt(genSum)} / ${fmt(essSum)} ฿`;
+      document.getElementById("trfSumVal").textContent = `${fmtInt(trfFixed + trfEss + trfGen)} ฿`;
+      document.getElementById("trfSubVal").textContent = t("splitSubFmt")(fmtInt(trfFixed), fmtInt(trfGen), trfEss > 0 ? fmtInt(trfEss) : "");
+      document.getElementById("cashSumVal").textContent = `${fmtInt(cashFixed + cashEss + cashGen)} ฿`;
+      document.getElementById("cashSubVal").textContent = t("splitSubFmt")(fmtInt(cashFixed), fmtInt(cashGen), cashEss > 0 ? fmtInt(cashEss) : "");
+      document.getElementById("fixedSumVal").textContent = `${fmtInt(fixedSum)} ฿`;
+      document.getElementById("genEssSumVal").textContent = `${fmtInt(genSum)} / ${fmtInt(essSum)} ฿`;
 
       // Smart Daily General Budget Rollover Engine (คำนวณจากยอด "ทั่วไป" และเพดานต่อเดือนเท่านั้น!)
       const genBudget = getGeneralBudgetForMonth(store, rec);
@@ -3571,36 +3572,36 @@
             const todayLeft = todayQuota - genToday;
 
             if (todayLeft < 0) {
-              safeEl.textContent = t("dailyOverFmt")(fmt(todayQuota), fmt(Math.abs(todayLeft)));
+              safeEl.textContent = t("dailyOverFmt")(fmtInt(todayQuota), fmtInt(Math.abs(todayLeft)));
               safeEl.style.color = "var(--bad)";
               safeEl.style.background = "var(--bad-soft)";
             } else {
-              safeEl.textContent = t("dailySafeFmt")(fmt(todayQuota), fmt(todayLeft));
+              safeEl.textContent = t("dailySafeFmt")(fmtInt(todayQuota), fmtInt(todayLeft));
               safeEl.style.color = usedPct >= 80 ? "var(--warn)" : "var(--ok)";
               safeEl.style.background = usedPct >= 80 ? "var(--warn-soft)" : "var(--ok-soft)";
             }
             if (subLineEl) {
               subLineEl.style.display = "block";
-              subLineEl.textContent = t("dailySubFmt")(fmt(genToday), fmt(genSum), fmt(genBudget));
+              subLineEl.textContent = t("dailySubFmt")(fmtInt(genToday), fmtInt(genSum), fmtInt(genBudget));
             }
           } else {
             // เดือนที่ผ่านไปแล้ว (หรือเดือนอนาคต) -> สรุปยอดปิดเดือนว่าเหลือหรือเกินงบเท่าไหร่
             if (monthNet < 0) {
-              safeEl.textContent = t("monthClosedOverFmt")(fmt(Math.abs(monthNet)));
+              safeEl.textContent = t("monthClosedOverFmt")(fmtInt(Math.abs(monthNet)));
               safeEl.style.color = "var(--bad)";
               safeEl.style.background = "var(--bad-soft)";
             } else {
               safeEl.textContent = isPastMonth
-                ? t("monthClosedLeftFmt")(fmt(monthNet))
-                : t("dailySafeFmt")(fmt(Math.floor(genBudget / daysInMonth)), fmt(Math.floor(genBudget / daysInMonth)));
+                ? t("monthClosedLeftFmt")(fmtInt(monthNet))
+                : t("dailySafeFmt")(fmtInt(Math.floor(genBudget / daysInMonth)), fmtInt(Math.floor(genBudget / daysInMonth)));
               safeEl.style.color = "var(--ok)";
               safeEl.style.background = "var(--ok-soft)";
             }
             if (subLineEl) {
               subLineEl.style.display = "block";
               subLineEl.textContent = monthNet >= 0
-                ? t("monthBudgetSummaryLeft")(fmt(genSum), fmt(genBudget), fmt(monthNet))
-                : t("monthBudgetSummaryOver")(fmt(genSum), fmt(genBudget), fmt(Math.abs(monthNet)));
+                ? t("monthBudgetSummaryLeft")(fmtInt(genSum), fmtInt(genBudget), fmtInt(monthNet))
+                : t("monthBudgetSummaryOver")(fmtInt(genSum), fmtInt(genBudget), fmtInt(Math.abs(monthNet)));
             }
           }
 
@@ -3638,7 +3639,7 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                   ${item.time ? `<span class="num" style="font-size:0.65rem;color:var(--muted);">${escapeHtml(item.time)}</span>` : ""}
-                  <span class="num" style="font-size:0.79rem;font-weight:700;">-${fmt(item.amount)} ฿</span>
+                  <span class="num" style="font-size:0.79rem;font-weight:700;">-${fmtInt(item.amount)} ฿</span>
                 </div>
               </div>
             `;
