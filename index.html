@@ -1045,6 +1045,7 @@
             </div>
             <button type="button" class="link-more-btn" id="btnViewAllRecent" onclick="switchView('history')">ดูทั้งหมด ›</button>
           </div>
+          <div class="tx-meta num" id="dailyBudgetSubLine" style="display:none;margin:2px 0 3px;font-size:0.62rem;"></div>
           <div class="budget-mini-track" id="budgetMiniTrack" style="display:none;"><div class="budget-mini-fill" id="budgetMiniFill" style="width:0%;"></div></div>
           <div id="homeRecentList"></div>
         </div>
@@ -1196,6 +1197,7 @@
             <span class="sec-title" id="lblCatBreakdown">สัดส่วนตามหมวดหมู่</span>
             <span class="chart-total-sub" id="lblTapCatHint">แตะเพื่อดูแนวโน้ม</span>
           </div>
+          <div id="analyticsBudgetSummary" style="display:none;margin-bottom:10px;padding:8px 10px;border-radius:14px;background:var(--glass-sub);border:1px solid var(--glass-stroke);font-size:0.74rem;font-weight:700;"></div>
           <div id="catSummaryList"></div>
         </div>
 
@@ -1566,9 +1568,14 @@
         splitSubFmt: (f, g, e) => e ? `ประจำ ${f} · ทั่วไป ${g} · จำเป็น ${e}` : `ประจำ ${f} · ทั่วไป ${g}`,
         lblRecentTitle: "รายการล่าสุด",
         btnViewAllRecent: "ดูทั้งหมด ›",
-        dailySafeFmt: (v) => `ใช้ได้วันละ ${v} ฿`,
+        dailySafeFmt: (q, left) => `วันนี้ ${q} · เหลือ ${left} ฿`,
+        dailyOverFmt: (q, over) => `วันนี้ ${q} · เกิน -${over} ฿`,
+        dailySubFmt: (spentToday, monthGen, monthCap) => `วันนี้ใช้ไป ${spentToday} ฿ · ทั่วไปเดือนนี้ ${monthGen} / ${monthCap} ฿`,
+        monthClosedLeftFmt: (left) => `ปิดเดือน เหลือ +${left} ฿`,
+        monthClosedOverFmt: (over) => `ปิดเดือน เกิน -${over} ฿`,
+        monthBudgetSummaryLeft: (gen, cap, left) => `สรุปงบทั่วไปเดือนนี้: ใช้ไป ${gen} / ${cap} ฿ (เหลือ +${left} ฿)`,
+        monthBudgetSummaryOver: (gen, cap, over) => `สรุปงบทั่วไปเดือนนี้: ใช้ไป ${gen} / ${cap} ฿ (เกินงบ -${over} ฿)`,
         setBudgetBtn: "ตั้งงบ/เดือน ✎",
-        overBudgetFmt: (v) => `เกินงบ -${v} ฿`,
         searchPh: "ค้นหาร้าน, รายละเอียด, หมวดหมู่...",
         searchFoundFmt: (c, sum) => `พบ ${c} รายการ · รวม ${sum} ฿`,
         lblBudgetModalTitle: "ตั้งเพดานงบรายจ่ายทั่วไปต่อเดือน",
@@ -1734,9 +1741,14 @@
         splitSubFmt: (f, g, e) => e ? `Fix ${f} · Gen ${g} · Ess ${e}` : `Fix ${f} · Gen ${g}`,
         lblRecentTitle: "Recent",
         btnViewAllRecent: "See All ›",
-        dailySafeFmt: (v) => `${v} ฿/day`,
+        dailySafeFmt: (q, left) => `Today ${q} · Left ${left} ฿`,
+        dailyOverFmt: (q, over) => `Today ${q} · Over -${over} ฿`,
+        dailySubFmt: (spentToday, monthGen, monthCap) => `Spent today ${spentToday} ฿ · Month ${monthGen} / ${monthCap} ฿`,
+        monthClosedLeftFmt: (left) => `Month Left +${left} ฿`,
+        monthClosedOverFmt: (over) => `Month Over -${over} ฿`,
+        monthBudgetSummaryLeft: (gen, cap, left) => `General Budget: ${gen} / ${cap} ฿ (Saved +${left} ฿)`,
+        monthBudgetSummaryOver: (gen, cap, over) => `General Budget: ${gen} / ${cap} ฿ (Over -${over} ฿)`,
         setBudgetBtn: "Set Budget ✎",
-        overBudgetFmt: (v) => `Over -${v} ฿`,
         searchPh: "Search merchant, note, category...",
         searchFoundFmt: (c, sum) => `${c} found · Total ${sum} ฿`,
         lblBudgetModalTitle: "Monthly General Budget Cap",
@@ -2044,7 +2056,8 @@
 
     // ระบบล็อกยอดรายรับด้วย PIN 6 หลัก + Auto-Lock หลังไม่ได้ใช้งานเกิน 5 นาที
     const LOCK_SVG = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-    const AUTO_LOCK_MS = 5 * 60 * 1000;
+    const AUTO_LOCK_MS = 5 * 60 * 1000;        // ล็อก PIN รายรับหลังไม่ใช้งานเกิน 5 นาที
+    const SPLASH_RELOAD_AWAY_MS = 30 * 1000;   // ปัดหน้าแอปออกเกิน 30 วินาที -> กลับมาขึ้นหน้าโหลด + ซิงค์ใหม่ทุกครั้ง!
     const INCOME_PIN_HASH = "3057637597"; // hash("ate::787898::pin")
     let incomeUnlocked = false;
     let pinBuffer = "";
@@ -3516,39 +3529,92 @@
       document.getElementById("fixedSumVal").textContent = `${fmt(fixedSum)} ฿`;
       document.getElementById("genEssSumVal").textContent = `${fmt(genSum)} / ${fmt(essSum)} ฿`;
 
-      // Daily Safe Spend Pill — คำนวณจาก "เพดานงบรายจ่ายทั่วไปต่อเดือน" เท่านั้น!
+      // Smart Daily General Budget Rollover Engine (คำนวณจากยอด "ทั่วไป" และเพดานต่อเดือนเท่านั้น!)
       const genBudget = getGeneralBudgetForMonth(store, rec);
       const daysInMonth = new Date(currentYear, currentMonthIdx + 1, 0).getDate();
       const nowObj = new Date();
-      const isCurMonth = (nowObj.getFullYear() === currentYear && nowObj.getMonth() === currentMonthIdx);
-      const remDays = isCurMonth ? Math.max(1, daysInMonth - nowObj.getDate() + 1) : daysInMonth;
+      const todayKey = `${nowObj.getFullYear()}-${String(nowObj.getMonth() + 1).padStart(2, "0")}`;
+      const curTodayISO = todayISO();
+      const isCurMonth = (key === todayKey);
+      const isPastMonth = (key < todayKey);
 
       const safeEl = document.getElementById("dailySafePill");
+      const subLineEl = document.getElementById("dailyBudgetSubLine");
       const bTrack = document.getElementById("budgetMiniTrack");
       const bFill = document.getElementById("budgetMiniFill");
+      const anaSumEl = document.getElementById("analyticsBudgetSummary");
+
       if (safeEl) {
         if (genBudget > 0) {
-          const budgetRemain = genBudget - genSum;
+          const monthNet = genBudget - genSum;
           const usedPct = Math.min(100, (genSum / genBudget) * 100);
           if (bTrack && bFill) {
             bTrack.style.display = "block";
             bFill.style.width = `${usedPct.toFixed(1)}%`;
-            bFill.style.background = budgetRemain < 0
+            bFill.style.background = monthNet < 0
               ? "var(--bad)"
               : (usedPct >= 80 ? "var(--warn)" : "linear-gradient(90deg, var(--ok), var(--accent))");
           }
-          if (budgetRemain < 0) {
-            safeEl.textContent = t("overBudgetFmt")(fmt(Math.abs(budgetRemain)));
-            safeEl.style.color = "var(--bad)";
-            safeEl.style.background = "var(--bad-soft)";
+
+          if (isCurMonth) {
+            // คำนวณโควตาของวันนี้จากยอดที่เหลือก่อนเริ่มวันนี้ (จบวันแล้วพรุ่งนี้ค่อยคำนวณทบยอดใหม่!)
+            let genBeforeToday = 0;
+            let genToday = 0;
+            exps.forEach(e => {
+              if (e.type !== "general") return;
+              const d = e.date || `${key}-01`;
+              if (d < curTodayISO) genBeforeToday += Number(e.amount || 0);
+              else if (d === curTodayISO) genToday += Number(e.amount || 0);
+            });
+            const remDaysFromToday = Math.max(1, daysInMonth - nowObj.getDate() + 1);
+            const todayQuota = Math.max(0, Math.floor((genBudget - genBeforeToday) / remDaysFromToday));
+            const todayLeft = todayQuota - genToday;
+
+            if (todayLeft < 0) {
+              safeEl.textContent = t("dailyOverFmt")(fmt(todayQuota), fmt(Math.abs(todayLeft)));
+              safeEl.style.color = "var(--bad)";
+              safeEl.style.background = "var(--bad-soft)";
+            } else {
+              safeEl.textContent = t("dailySafeFmt")(fmt(todayQuota), fmt(todayLeft));
+              safeEl.style.color = usedPct >= 80 ? "var(--warn)" : "var(--ok)";
+              safeEl.style.background = usedPct >= 80 ? "var(--warn-soft)" : "var(--ok-soft)";
+            }
+            if (subLineEl) {
+              subLineEl.style.display = "block";
+              subLineEl.textContent = t("dailySubFmt")(fmt(genToday), fmt(genSum), fmt(genBudget));
+            }
           } else {
-            const dailySafeVal = Math.floor(budgetRemain / remDays);
-            safeEl.textContent = t("dailySafeFmt")(fmt(dailySafeVal));
-            safeEl.style.color = usedPct >= 80 ? "var(--warn)" : "var(--ok)";
-            safeEl.style.background = usedPct >= 80 ? "var(--warn-soft)" : "var(--ok-soft)";
+            // เดือนที่ผ่านไปแล้ว (หรือเดือนอนาคต) -> สรุปยอดปิดเดือนว่าเหลือหรือเกินงบเท่าไหร่
+            if (monthNet < 0) {
+              safeEl.textContent = t("monthClosedOverFmt")(fmt(Math.abs(monthNet)));
+              safeEl.style.color = "var(--bad)";
+              safeEl.style.background = "var(--bad-soft)";
+            } else {
+              safeEl.textContent = isPastMonth
+                ? t("monthClosedLeftFmt")(fmt(monthNet))
+                : t("dailySafeFmt")(fmt(Math.floor(genBudget / daysInMonth)), fmt(Math.floor(genBudget / daysInMonth)));
+              safeEl.style.color = "var(--ok)";
+              safeEl.style.background = "var(--ok-soft)";
+            }
+            if (subLineEl) {
+              subLineEl.style.display = "block";
+              subLineEl.textContent = monthNet >= 0
+                ? t("monthBudgetSummaryLeft")(fmt(genSum), fmt(genBudget), fmt(monthNet))
+                : t("monthBudgetSummaryOver")(fmt(genSum), fmt(genBudget), fmt(Math.abs(monthNet)));
+            }
+          }
+
+          if (anaSumEl) {
+            anaSumEl.style.display = "block";
+            anaSumEl.style.color = monthNet >= 0 ? "var(--ok)" : "var(--bad)";
+            anaSumEl.textContent = monthNet >= 0
+              ? t("monthBudgetSummaryLeft")(fmt(genSum), fmt(genBudget), fmt(monthNet))
+              : t("monthBudgetSummaryOver")(fmt(genSum), fmt(genBudget), fmt(Math.abs(monthNet)));
           }
         } else {
           if (bTrack) bTrack.style.display = "none";
+          if (subLineEl) subLineEl.style.display = "none";
+          if (anaSumEl) anaSumEl.style.display = "none";
           safeEl.textContent = t("setBudgetBtn");
           safeEl.style.color = "var(--accent)";
           safeEl.style.background = "var(--accent-soft)";
@@ -3817,9 +3883,13 @@
         const awayMs = hiddenSinceAt > 0 ? (Date.now() - hiddenSinceAt) : 0;
         const idleMs = Date.now() - lastActivityAt;
         if (awayMs >= AUTO_LOCK_MS || idleMs >= AUTO_LOCK_MS) {
-          // ออกจากแอปเกิน 5 นาที -> แสดงหน้าโหลดแบบแอปธนาคาร + ล็อกรายรับ + กลับหน้าหลัก + ดึงข้อมูลล่าสุดใหม่
+          // ออกจากแอปเกิน 5 นาที -> ล็อกรายรับ + กลับหน้าหลัก + แสดงหน้าโหลด Splash + ดึงข้อมูลล่าสุดใหม่
           lockIncomeNow(true);
           if (currentView !== "home") switchView("home");
+          lastActivityAt = Date.now();
+          runSplashWithSync(true);
+        } else if (awayMs >= SPLASH_RELOAD_AWAY_MS) {
+          // ปัดหน้าแอปออกเกิน 30 วินาที -> กลับมาขึ้นหน้าโหลด Splash + ซิงค์ข้อมูลล่าสุดใหม่ทันทีเหมือนแอปมือถือจริง!
           lastActivityAt = Date.now();
           runSplashWithSync(true);
         } else {
