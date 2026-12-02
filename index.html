@@ -359,6 +359,71 @@
       background: var(--ok-soft);
       color: var(--ok);
       white-space: nowrap;
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .daily-safe-pill:active { transform: scale(0.95); }
+    .budget-mini-track {
+      width: 100%;
+      height: 3.5px;
+      border-radius: 999px;
+      background: var(--glass-stroke);
+      overflow: hidden;
+      margin: 4px 0 5px;
+    }
+    .budget-mini-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--ok), var(--accent));
+      transition: width 0.25s ease;
+    }
+    .search-bar-wrap {
+      position: relative;
+      margin-bottom: 8px;
+    }
+    .search-input {
+      height: 34px !important;
+      padding: 0 30px 0 30px !important;
+      border-radius: 999px !important;
+      font-size: 0.76rem !important;
+    }
+    .search-icon-svg {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 14px;
+      height: 14px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-clear-btn {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: none;
+      background: var(--glass-stroke);
+      color: var(--text);
+      font-size: 0.72rem;
+      cursor: pointer;
+      display: none;
+      place-items: center;
+    }
+    .search-summary-pill {
+      display: none;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 7px;
+      width: fit-content;
     }
     .link-more-btn {
       border: none;
@@ -499,7 +564,22 @@
     .p-cash { background: rgba(251, 191, 36, 0.16); color: var(--cash); }
     .p-auto { background: var(--accent-soft); color: var(--accent); }
 
-    .tx-name { font-size: 0.81rem; font-weight: 600; line-height: 1.3; }
+    .tx-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      line-height: 1.3;
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      min-width: 0;
+    }
+    .tx-title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+    }
     .tx-meta { font-size: 0.64rem; color: var(--muted); margin-top: 2px; }
     .tx-amt { font-size: 0.83rem; font-weight: 700; white-space: nowrap; }
 
@@ -691,9 +771,107 @@
       40%, 80% { transform: translateX(7px); }
     }
     .shake { animation: shakeX 0.32s ease; }
+
+    /* iOS 27 Native Banking Splash Screen */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg);
+      transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      padding: 24px;
+    }
+    .splash-overlay.hide {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+    .splash-glow {
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.28) 0%, rgba(16, 185, 129, 0.14) 45%, transparent 72%);
+      filter: blur(36px);
+      animation: splashPulse 2.2s ease-in-out infinite;
+    }
+    @keyframes splashPulse {
+      0%, 100% { transform: scale(0.92); opacity: 0.75; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .splash-icon-box {
+      position: relative;
+      width: 84px;
+      height: 84px;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.45), var(--glass-highlight);
+      background: #08101f;
+      margin-bottom: 16px;
+      animation: splashIconIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes splashIconIn {
+      from { opacity: 0; transform: scale(0.86) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .splash-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .splash-title {
+      position: relative;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .splash-status {
+      position: relative;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 18px;
+      min-height: 18px;
+    }
+    .splash-track {
+      position: relative;
+      width: 148px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--glass-stroke);
+      overflow: hidden;
+    }
+    .splash-bar {
+      position: absolute;
+      top: 0;
+      left: -45%;
+      width: 48%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      animation: splashSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+    @keyframes splashSlide {
+      0% { left: -48%; }
+      100% { left: 104%; }
+    }
   </style>
 </head>
 <body>
+  <!-- IOS 27 NATIVE BANKING SPLASH SCREEN -->
+  <div class="splash-overlay" id="appSplash">
+    <div class="splash-glow"></div>
+    <div class="splash-icon-box">
+      <img src="icon-180.png" alt="ATE Budget" onerror="this.style.display='none'" />
+    </div>
+    <div class="splash-title">ATE Budget</div>
+    <div class="splash-status" id="splashStatus">กำลังซิงค์ข้อมูลล่าสุด...</div>
+    <div class="splash-track"><div class="splash-bar"></div></div>
+  </div>
+
   <div class="ambient-bg">
     <div class="orb orb-a"></div>
     <div class="orb orb-b"></div>
@@ -858,15 +1036,16 @@
           </div>
         </div>
 
-        <!-- RECENT ACTIVITY + DAILY SAFE BUDGET MINI CARD -->
+        <!-- RECENT ACTIVITY + MONTHLY GENERAL BUDGET CAP MINI CARD -->
         <div class="card" style="padding:10px 12px;">
-          <div class="chart-head" style="margin-bottom:4px;">
+          <div class="chart-head" style="margin-bottom:2px;">
             <div class="chart-title-group" style="align-items:center;">
               <span class="sec-title" id="lblRecentTitle">รายการล่าสุด</span>
-              <span class="daily-safe-pill num" id="dailySafePill">วันละ 0 ฿</span>
+              <button type="button" class="daily-safe-pill num" id="dailySafePill" onclick="openBudgetModal()">ตั้งงบ/เดือน ✎</button>
             </div>
             <button type="button" class="link-more-btn" id="btnViewAllRecent" onclick="switchView('history')">ดูทั้งหมด ›</button>
           </div>
+          <div class="budget-mini-track" id="budgetMiniTrack" style="display:none;"><div class="budget-mini-fill" id="budgetMiniFill" style="width:0%;"></div></div>
           <div id="homeRecentList"></div>
         </div>
       </div>
@@ -883,6 +1062,13 @@
         </div>
 
         <div class="card">
+          <div class="search-bar-wrap">
+            <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="text" id="historySearchInput" class="search-input" placeholder="ค้นหาร้าน, รายละเอียด, หมวดหมู่..." oninput="onHistorySearchInput(this.value)" />
+            <button type="button" class="search-clear-btn" id="historySearchClear" onclick="clearHistorySearch()">×</button>
+          </div>
+          <div class="search-summary-pill num" id="searchSummaryPill"></div>
+
           <div class="chart-head" style="margin-bottom:6px;">
             <select id="filterSelect" class="mini-select" style="height:29px !important;font-size:0.72rem !important;" onchange="resetHistoryPageAndRender()">
               <option value="all" id="fltAll">ทั้งหมด</option>
@@ -1299,8 +1485,34 @@
     </div>
   </div>
 
+  <!-- MODAL 5: MONTHLY GENERAL BUDGET CAP -->
+  <div class="modal-bg" id="budgetModal" onclick="if(event.target===this) closeBudgetModal()">
+    <div class="modal-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <span class="sec-title" id="lblBudgetModalTitle">ตั้งเพดานงบรายจ่ายทั่วไปต่อเดือน</span>
+        <button class="btn-xs" id="btnCloseBudget" onclick="closeBudgetModal()">ปิด</button>
+      </div>
+      <div class="tx-meta" id="lblBudgetModalSub" style="margin-bottom:10px;">ระบบจะนำยอดเพดานนี้มาคำนวณ "งบที่ใช้ได้เฉลี่ยต่อวัน" และเตือนเมื่อใกล้เกินงบ</div>
+
+      <div class="sub-section-box">
+        <label for="generalBudgetInput" id="lblBudgetInput">เพดานรายจ่ายทั่วไปต่อเดือน (฿)</label>
+        <input type="number" id="generalBudgetInput" class="num" inputmode="decimal" placeholder="เช่น 8000" min="0" step="any" />
+      </div>
+
+      <div class="chips">
+        <button type="button" class="chip num" onclick="document.getElementById('generalBudgetInput').value='5000'">5,000</button>
+        <button type="button" class="chip num" onclick="document.getElementById('generalBudgetInput').value='8000'">8,000</button>
+        <button type="button" class="chip num" onclick="document.getElementById('generalBudgetInput').value='10000'">10,000</button>
+        <button type="button" class="chip num" onclick="document.getElementById('generalBudgetInput').value='15000'">15,000</button>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btnSaveBudget" style="width:100%;height:40px;" onclick="saveGeneralBudget()">บันทึกเพดานงบ</button>
+    </div>
+  </div>
+
   <script>
-    const SYNC_URL = "https://script.google.com/macros/s/AKfycbzdBWX0mdVEw2xXNXP4F7kUowVoeFXKgQC0H6JZdkwvKlTBb_NpiSXMuefAvGc5VMgf/exec";
+    const SYNC_URL = "https://tlfigtbvhviehbhslcdc.supabase.co/functions/v1/ingest-slip";
     const STORAGE_KEY = "ate_budget_telemetry_v6";
     const THEME_KEY = "ate_budget_theme_v6";
     const LANG_KEY = "ate_budget_lang_v1";
@@ -1355,6 +1567,15 @@
         lblRecentTitle: "รายการล่าสุด",
         btnViewAllRecent: "ดูทั้งหมด ›",
         dailySafeFmt: (v) => `ใช้ได้วันละ ${v} ฿`,
+        setBudgetBtn: "ตั้งงบ/เดือน ✎",
+        overBudgetFmt: (v) => `เกินงบ -${v} ฿`,
+        searchPh: "ค้นหาร้าน, รายละเอียด, หมวดหมู่...",
+        searchFoundFmt: (c, sum) => `พบ ${c} รายการ · รวม ${sum} ฿`,
+        lblBudgetModalTitle: "ตั้งเพดานงบรายจ่ายทั่วไปต่อเดือน",
+        lblBudgetModalSub: "คำนวณ \"งบที่ใช้ได้เฉลี่ยต่อวัน\" จากเพดานนี้ (ไม่รวมยอดเงินเดือนทั้งหมด)",
+        lblBudgetInput: "เพดานรายจ่ายทั่วไปต่อเดือน (฿)",
+        btnSaveBudget: "บันทึกเพดานงบ",
+        toastSavedBudget: "บันทึกเพดานงบต่อเดือนแล้ว",
         emptyRecent: "ยังไม่มีรายการเคลื่อนไหวในเดือนนี้",
         lblManualTitle: "บันทึกรายจ่ายเอง",
         btnQuickIncome: "+ เพิ่มรายรับ",
@@ -1478,6 +1699,8 @@
         pinWrong: "รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง",
         btnLockIncomeNow: "ล็อก",
         dayPrefix: "วันที่ ",
+        splashSyncing: "กำลังซิงค์ข้อมูลล่าสุด...",
+        splashReady: "พร้อมใช้งาน",
         toastAutoLocked: "ล็อกข้อมูลรายรับอัตโนมัติ (ไม่มีการใช้งานเกิน 5 นาที)"
       },
       en: {
@@ -1511,7 +1734,16 @@
         splitSubFmt: (f, g, e) => e ? `Fix ${f} · Gen ${g} · Ess ${e}` : `Fix ${f} · Gen ${g}`,
         lblRecentTitle: "Recent",
         btnViewAllRecent: "See All ›",
-        dailySafeFmt: (v) => `${v} ฿/day left`,
+        dailySafeFmt: (v) => `${v} ฿/day`,
+        setBudgetBtn: "Set Budget ✎",
+        overBudgetFmt: (v) => `Over -${v} ฿`,
+        searchPh: "Search merchant, note, category...",
+        searchFoundFmt: (c, sum) => `${c} found · Total ${sum} ฿`,
+        lblBudgetModalTitle: "Monthly General Budget Cap",
+        lblBudgetModalSub: "Daily allowance is calculated from this monthly cap (not total balance)",
+        lblBudgetInput: "Monthly General Budget (฿)",
+        btnSaveBudget: "Save Budget Cap",
+        toastSavedBudget: "Monthly budget cap saved",
         emptyRecent: "No activity this month yet",
         lblManualTitle: "Add Expense",
         btnQuickIncome: "+ Add Income",
@@ -1635,6 +1867,8 @@
         pinWrong: "Incorrect passcode, please try again",
         btnLockIncomeNow: "Lock",
         dayPrefix: "Day ",
+        splashSyncing: "Syncing latest data...",
+        splashReady: "Ready",
         toastAutoLocked: "Auto-locked after 5 minutes of inactivity"
       }
     };
@@ -1746,6 +1980,67 @@
 
     let historyPage = 1;
     let historyPageSize = 8;
+    let historySearchQuery = "";
+
+    function onHistorySearchInput(val) {
+      historySearchQuery = String(val || "").trim();
+      const clr = document.getElementById("historySearchClear");
+      if (clr) clr.style.display = historySearchQuery ? "grid" : "none";
+      historyPage = 1;
+      render();
+    }
+
+    function clearHistorySearch() {
+      historySearchQuery = "";
+      const inp = document.getElementById("historySearchInput");
+      if (inp) inp.value = "";
+      const clr = document.getElementById("historySearchClear");
+      if (clr) clr.style.display = "none";
+      historyPage = 1;
+      render();
+    }
+
+    // ย่อชื่อรายการที่ยาวเกิน (ตัดเลขผู้เสียภาษี/รหัส Biller ยาวๆ ท้ายชื่อออก)
+    function formatShortTxName(raw) {
+      let s = String(raw || "").trim();
+      s = s.replace(/\s*\(?\d{10,}\)?/g, "").replace(/\s*(PCL\.?|CO\.,?\s*LTD\.?|LIMITED|PUBLIC\s+COMPANY)/gi, "").trim();
+      s = s.replace(/[\(\[\-\s]+$/, "").trim();
+      return s || String(raw || "");
+    }
+
+    function getGeneralBudgetForMonth(store, rec) {
+      if (rec && rec.generalBudget !== undefined && rec.generalBudget !== null) {
+        return Number(rec.generalBudget || 0);
+      }
+      return Number(store.defaultGeneralBudget || 0);
+    }
+
+    function openBudgetModal() {
+      const store = loadStore();
+      const rec = getRec(store, getMonthKey());
+      const cur = getGeneralBudgetForMonth(store, rec);
+      document.getElementById("generalBudgetInput").value = cur > 0 ? cur : "";
+      document.getElementById("budgetModal").classList.add("open");
+    }
+
+    function closeBudgetModal() {
+      document.getElementById("budgetModal").classList.remove("open");
+    }
+
+    function saveGeneralBudget() {
+      const raw = document.getElementById("generalBudgetInput").value;
+      const val = raw === "" ? 0 : parseFloat(raw);
+      if (isNaN(val) || val < 0) return alert(t("errInvalidAmt"));
+
+      const store = loadStore();
+      const rec = getRec(store, getMonthKey());
+      rec.generalBudget = val;
+      store.defaultGeneralBudget = val;
+      saveStore(store, true);
+      closeBudgetModal();
+      render();
+      showSyncToast(t("toastSavedBudget"));
+    }
 
     // ระบบล็อกยอดรายรับด้วย PIN 6 หลัก + Auto-Lock หลังไม่ได้ใช้งานเกิน 5 นาที
     const LOCK_SVG = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
@@ -1896,6 +2191,12 @@
       document.getElementById("lblDailyChart").textContent = t("lblDailyChart");
       document.getElementById("lblRecentTitle").textContent = t("lblRecentTitle");
       document.getElementById("btnViewAllRecent").textContent = t("btnViewAllRecent");
+      document.getElementById("historySearchInput").placeholder = t("searchPh");
+      document.getElementById("lblBudgetModalTitle").textContent = t("lblBudgetModalTitle");
+      document.getElementById("lblBudgetModalSub").textContent = t("lblBudgetModalSub");
+      document.getElementById("lblBudgetInput").textContent = t("lblBudgetInput");
+      document.getElementById("btnCloseBudget").textContent = t("close");
+      document.getElementById("btnSaveBudget").textContent = t("btnSaveBudget");
 
       document.querySelectorAll("#dailyModePills .mode-pill-btn, #monthlyModePills .mode-pill-btn").forEach(btn => {
         const m = btn.getAttribute("data-mode");
@@ -2250,12 +2551,12 @@
     async function pushStateToCloud(store) {
       lastPushTime = Date.now();
       try {
-        await fetch(SYNC_URL, {
-          method: "POST", mode: "no-cors", keepalive: true,
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
+        const res = await fetch(SYNC_URL, {
+          method: "POST", keepalive: true,
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "save_state", state: store })
         });
-        setOnlineStatus(true);
+        setOnlineStatus(res.ok);
       } catch (e) { setOnlineStatus(false); }
     }
 
@@ -3215,17 +3516,43 @@
       document.getElementById("fixedSumVal").textContent = `${fmt(fixedSum)} ฿`;
       document.getElementById("genEssSumVal").textContent = `${fmt(genSum)} / ${fmt(essSum)} ฿`;
 
-      // Daily Safe Spend Pill + Latest 2 Transactions Mini Widget on Home
+      // Daily Safe Spend Pill — คำนวณจาก "เพดานงบรายจ่ายทั่วไปต่อเดือน" เท่านั้น!
+      const genBudget = getGeneralBudgetForMonth(store, rec);
       const daysInMonth = new Date(currentYear, currentMonthIdx + 1, 0).getDate();
       const nowObj = new Date();
       const isCurMonth = (nowObj.getFullYear() === currentYear && nowObj.getMonth() === currentMonthIdx);
       const remDays = isCurMonth ? Math.max(1, daysInMonth - nowObj.getDate() + 1) : daysInMonth;
-      const dailySafeVal = Math.max(0, Math.floor(projectedRemain / remDays));
+
       const safeEl = document.getElementById("dailySafePill");
+      const bTrack = document.getElementById("budgetMiniTrack");
+      const bFill = document.getElementById("budgetMiniFill");
       if (safeEl) {
-        safeEl.textContent = t("dailySafeFmt")(fmt(dailySafeVal));
-        safeEl.style.color = projectedRemain >= 0 ? "var(--ok)" : "var(--bad)";
-        safeEl.style.background = projectedRemain >= 0 ? "var(--ok-soft)" : "var(--bad-soft)";
+        if (genBudget > 0) {
+          const budgetRemain = genBudget - genSum;
+          const usedPct = Math.min(100, (genSum / genBudget) * 100);
+          if (bTrack && bFill) {
+            bTrack.style.display = "block";
+            bFill.style.width = `${usedPct.toFixed(1)}%`;
+            bFill.style.background = budgetRemain < 0
+              ? "var(--bad)"
+              : (usedPct >= 80 ? "var(--warn)" : "linear-gradient(90deg, var(--ok), var(--accent))");
+          }
+          if (budgetRemain < 0) {
+            safeEl.textContent = t("overBudgetFmt")(fmt(Math.abs(budgetRemain)));
+            safeEl.style.color = "var(--bad)";
+            safeEl.style.background = "var(--bad-soft)";
+          } else {
+            const dailySafeVal = Math.floor(budgetRemain / remDays);
+            safeEl.textContent = t("dailySafeFmt")(fmt(dailySafeVal));
+            safeEl.style.color = usedPct >= 80 ? "var(--warn)" : "var(--ok)";
+            safeEl.style.background = usedPct >= 80 ? "var(--warn-soft)" : "var(--ok-soft)";
+          }
+        } else {
+          if (bTrack) bTrack.style.display = "none";
+          safeEl.textContent = t("setBudgetBtn");
+          safeEl.style.color = "var(--accent)";
+          safeEl.style.background = "var(--accent-soft)";
+        }
       }
 
       const recentEl = document.getElementById("homeRecentList");
@@ -3241,7 +3568,7 @@
               <div class="recent-mini-row" onclick="openClassifyModal('${item.id}')" style="cursor:pointer;">
                 <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">
                   <span class="pill ${typeClass}">${typeTxt}</span>
-                  <span style="font-size:0.77rem;font-weight:600;">${escapeHtml(item.note)}</span>
+                  <span style="font-size:0.77rem;font-weight:600;">${escapeHtml(formatShortTxName(item.note))}</span>
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                   ${item.time ? `<span class="num" style="font-size:0.65rem;color:var(--muted);">${escapeHtml(item.time)}</span>` : ""}
@@ -3270,13 +3597,33 @@
       }
       drawStockChart("dailyChart", dayVals, daysSorted.map(d => `${parseInt(d, 10)}`), dailyColor);
 
-      // History View with Pagination
+      // History View with Search + Shortened Single-Line Titles + Pagination
       const filter = document.getElementById("filterSelect").value;
+      const qLower = historySearchQuery.toLowerCase();
       const filtered = exps.filter(e => {
-        if (filter === "all") return true;
-        if (filter === "fixed" || filter === "essential" || filter === "general") return e.type === filter;
-        return e.channel === filter;
+        if (filter === "fixed" || filter === "essential" || filter === "general") {
+          if (e.type !== filter) return false;
+        } else if (filter === "transfer" || filter === "cash") {
+          if (e.channel !== filter) return false;
+        }
+        if (qLower) {
+          const hay = `${e.note || ""} ${e.rawRecipient || ""} ${e.category || ""} ${tCat(e.category || "อื่นๆ")} ${e.amount || ""}`.toLowerCase();
+          if (!hay.includes(qLower)) return false;
+        }
+        return true;
       });
+
+      const searchSumEl = document.getElementById("searchSummaryPill");
+      if (searchSumEl) {
+        if (qLower) {
+          const qSum = filtered.reduce((s, x) => s + Number(x.amount || 0), 0);
+          searchSumEl.textContent = t("searchFoundFmt")(filtered.length, fmt(qSum));
+          searchSumEl.style.display = "inline-block";
+        } else {
+          searchSumEl.style.display = "none";
+        }
+      }
+
       const totalPages = Math.max(1, Math.ceil(filtered.length / historyPageSize));
       if (historyPage > totalPages) historyPage = totalPages;
       const startIdx = (historyPage - 1) * historyPageSize;
@@ -3293,12 +3640,12 @@
           const typeTxt = item.type === "fixed" ? t("pillFixed") : (item.type === "essential" ? t("pillEss") : t("pillGen"));
           return `
             <div class="tx-item">
-              <div style="min-width:0;">
+              <div style="min-width:0;flex:1;">
                 <div class="tx-name">
-                  <span class="pill ${typeClass}">${typeTxt}</span>
-                  <span class="pill ${item.channel === "cash" ? "p-cash" : "p-trf"}">${item.channel === "cash" ? t("pillCash") : t("pillTrf")}</span>
-                  ${item.autoClassified ? `<span class="pill p-auto">${t("pillAuto")}</span>` : ""}
-                  ${escapeHtml(item.note)}
+                  <span class="pill ${typeClass}" style="flex-shrink:0;">${typeTxt}</span>
+                  <span class="pill ${item.channel === "cash" ? "p-cash" : "p-trf"}" style="flex-shrink:0;">${item.channel === "cash" ? t("pillCash") : t("pillTrf")}</span>
+                  ${item.autoClassified ? `<span class="pill p-auto" style="flex-shrink:0;">${t("pillAuto")}</span>` : ""}
+                  <span class="tx-title-text">${escapeHtml(formatShortTxName(item.note))}</span>
                 </div>
                 <div class="tx-meta num">${escapeHtml(item.date || key)}${item.time ? ` · ${escapeHtml(item.time)}` : ""} · ${escapeHtml(tCat(item.category || "อื่นๆ"))}</div>
               </div>
@@ -3438,6 +3785,26 @@
 
     function toggleTheme() { applyTheme(!document.body.classList.contains("dark")); }
 
+    async function runSplashWithSync(forceSync = false) {
+      const splash = document.getElementById("appSplash");
+      const statusEl = document.getElementById("splashStatus");
+      if (!splash) { await syncFromCloud(forceSync); return; }
+
+      if (statusEl) statusEl.textContent = t("splashSyncing");
+      splash.classList.remove("hide");
+
+      const minDelay = new Promise(r => setTimeout(r, 600));
+      const maxWait = new Promise(r => setTimeout(r, 2600));
+      const syncPromise = syncFromCloud(forceSync).catch(() => {});
+
+      await Promise.all([minDelay, Promise.race([syncPromise, maxWait])]);
+
+      if (statusEl) statusEl.textContent = t("splashReady");
+      setTimeout(() => {
+        splash.classList.add("hide");
+      }, 120);
+    }
+
     ["touchstart", "click", "keydown"].forEach(evt => {
       window.addEventListener(evt, markUserActivity, { passive: true });
     });
@@ -3450,11 +3817,11 @@
         const awayMs = hiddenSinceAt > 0 ? (Date.now() - hiddenSinceAt) : 0;
         const idleMs = Date.now() - lastActivityAt;
         if (awayMs >= AUTO_LOCK_MS || idleMs >= AUTO_LOCK_MS) {
-          // ออกจากแอปเกิน 5 นาที -> ล็อกรายรับ + กลับหน้าหลัก + ซิงค์โหลดข้อมูลล่าสุดใหม่ทันทีเหมือนแอปธนาคาร
+          // ออกจากแอปเกิน 5 นาที -> แสดงหน้าโหลดแบบแอปธนาคาร + ล็อกรายรับ + กลับหน้าหลัก + ดึงข้อมูลล่าสุดใหม่
           lockIncomeNow(true);
           if (currentView !== "home") switchView("home");
           lastActivityAt = Date.now();
-          syncFromCloud(true);
+          runSplashWithSync(true);
         } else {
           triggerAutoSync();
         }
@@ -3491,7 +3858,7 @@
       applyTheme(savedTheme === null ? true : savedTheme === "1");
 
       render();
-      syncFromCloud(false);
+      runSplashWithSync(false);
     })();
   </script>
 </body>

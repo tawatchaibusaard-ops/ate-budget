@@ -1,4 +1,4 @@
-const CACHE_NAME = "ate-budget-shell-v15";
+const CACHE_NAME = "ate-budget-shell-v18";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
@@ -27,8 +27,13 @@ self.addEventListener("activate", event => {
 self.addEventListener("fetch", event => {
   const url = new URL(event.request.url);
 
-  // Never cache Google Apps Script sync requests
-  if (url.hostname.includes("google.com") || url.hostname.includes("googleusercontent.com") || event.request.method !== "GET") {
+  // Never cache Google Apps Script or Supabase API sync requests
+  if (
+    url.hostname.includes("google.com") ||
+    url.hostname.includes("googleusercontent.com") ||
+    url.hostname.includes("supabase.co") ||
+    event.request.method !== "GET"
+  ) {
     return;
   }
 
