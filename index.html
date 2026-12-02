@@ -503,7 +503,33 @@
     }
     .split-head { display: flex; align-items: center; gap: 5px; font-size: 0.66rem; color: var(--muted); font-weight: 600; }
     .split-val { font-size: 0.9rem; font-weight: 800; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .split-meta { font-size: 0.59rem; color: var(--muted); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .split-meta {
+      font-size: 0.6rem;
+      color: var(--muted);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+    }
+    .mini-dot-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .mini-dot-stat .dot { width: 5px; height: 5px; }
+    .budget-dual-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 3px 0 3px;
+      font-size: 0.64rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
 
     /* Inputs & Buttons */
     input:not([type="checkbox"]), select {
@@ -1045,7 +1071,10 @@
             </div>
             <button type="button" class="link-more-btn" id="btnViewAllRecent" onclick="switchView('history')">ดูทั้งหมด ›</button>
           </div>
-          <div class="tx-meta num" id="dailyBudgetSubLine" style="display:none;margin:2px 0 3px;font-size:0.62rem;"></div>
+          <div class="budget-dual-row num" id="dailyBudgetSubLine" style="display:none;">
+            <span id="budgetLeftText"></span>
+            <span id="freeAfterBudgetText" style="color:var(--accent);"></span>
+          </div>
           <div class="budget-mini-track" id="budgetMiniTrack" style="display:none;"><div class="budget-mini-fill" id="budgetMiniFill" style="width:0%;"></div></div>
           <div id="homeRecentList"></div>
         </div>
@@ -1578,7 +1607,9 @@
         btnViewAllRecent: "ดูทั้งหมด ›",
         dailySafeFmt: (q, left) => `วันนี้ ${q} · เหลือ ${left} ฿`,
         dailyOverFmt: (q, over) => `วันนี้ ${q} · เกิน -${over} ฿`,
-        dailySubFmt: (spentToday, monthGen, monthCap) => `วันนี้ใช้ไป ${spentToday} ฿ · ทั่วไปเดือนนี้ ${monthGen} / ${monthCap} ฿`,
+        budgetLeftFmt: (left, cap) => `งบเหลือ ${left}/${cap} ฿`,
+        budgetOverFmt: (over, cap) => `เกินงบ -${over} ฿ (เพดาน ${cap})`,
+        freeAfterBudgetFmt: (free) => `เหลือเก็บ ${free} ฿`,
         monthClosedLeftFmt: (left) => `ปิดเดือน เหลือ +${left} ฿`,
         monthClosedOverFmt: (over) => `ปิดเดือน เกิน -${over} ฿`,
         monthBudgetSummaryLeft: (gen, cap, left) => `สรุปงบทั่วไปเดือนนี้: ใช้ไป ${gen} / ${cap} ฿ (เหลือ +${left} ฿)`,
@@ -1757,7 +1788,9 @@
         btnViewAllRecent: "See All ›",
         dailySafeFmt: (q, left) => `Today ${q} · Left ${left} ฿`,
         dailyOverFmt: (q, over) => `Today ${q} · Over -${over} ฿`,
-        dailySubFmt: (spentToday, monthGen, monthCap) => `Spent today ${spentToday} ฿ · Month ${monthGen} / ${monthCap} ฿`,
+        budgetLeftFmt: (left, cap) => `Budget ${left}/${cap} ฿`,
+        budgetOverFmt: (over, cap) => `Over -${over} ฿ (Cap ${cap})`,
+        freeAfterBudgetFmt: (free) => `Free ${free} ฿`,
         monthClosedLeftFmt: (left) => `Month Left +${left} ฿`,
         monthClosedOverFmt: (over) => `Month Over -${over} ฿`,
         monthBudgetSummaryLeft: (gen, cap, left) => `General Budget: ${gen} / ${cap} ฿ (Saved +${left} ฿)`,
@@ -3105,6 +3138,23 @@
 
     function fmt(n) { return Number(n || 0).toLocaleString("th-TH", { maximumFractionDigits: 2 }); }
     function fmtInt(n) { return Math.round(Number(n || 0)).toLocaleString("th-TH"); }
+    function fmtCompact(n) {
+      const v = Math.round(Number(n || 0));
+      const abs = Math.abs(v);
+      if (abs >= 1000000) return `${(v / 1000000).toFixed(1).replace(/\.0$/, "")}M`;
+      if (abs >= 1000) return `${(v / 1000).toFixed(1).replace(/\.0$/, "")}k`;
+      return String(v);
+    }
+    function buildCompactSplitHTML(fixAmt, genAmt, essAmt) {
+      const parts = [
+        `<span class="mini-dot-stat"><span class="dot" style="background:var(--fixed)"></span>${fmtCompact(fixAmt)}</span>`,
+        `<span class="mini-dot-stat"><span class="dot" style="background:var(--gen)"></span>${fmtCompact(genAmt)}</span>`
+      ];
+      if (essAmt > 0) {
+        parts.push(`<span class="mini-dot-stat"><span class="dot" style="background:var(--essential)"></span>${fmtCompact(essAmt)}</span>`);
+      }
+      return parts.join("");
+    }
     function escapeHtml(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
     function changeMonth(delta) {
@@ -3694,9 +3744,9 @@
       document.getElementById("arcGen").setAttribute("stroke-dashoffset", `${-(fLen + eLen)}`);
 
       document.getElementById("trfSumVal").textContent = `${fmtInt(trfFixed + trfEss + trfGen)} ฿`;
-      document.getElementById("trfSubVal").textContent = t("splitSubFmt")(fmtInt(trfFixed), fmtInt(trfGen), trfEss > 0 ? fmtInt(trfEss) : "");
+      document.getElementById("trfSubVal").innerHTML = buildCompactSplitHTML(trfFixed, trfGen, trfEss);
       document.getElementById("cashSumVal").textContent = `${fmtInt(cashFixed + cashEss + cashGen)} ฿`;
-      document.getElementById("cashSubVal").textContent = t("splitSubFmt")(fmtInt(cashFixed), fmtInt(cashGen), cashEss > 0 ? fmtInt(cashEss) : "");
+      document.getElementById("cashSubVal").innerHTML = buildCompactSplitHTML(cashFixed, cashGen, cashEss);
       document.getElementById("fixedSumVal").textContent = `${fmtInt(fixedSum)} ฿`;
       document.getElementById("genEssSumVal").textContent = `${fmtInt(genSum)} / ${fmtInt(essSum)} ฿`;
 
@@ -3751,8 +3801,20 @@
               safeEl.style.background = usedPct >= 80 ? "var(--warn-soft)" : "var(--ok-soft)";
             }
             if (subLineEl) {
-              subLineEl.style.display = "block";
-              subLineEl.textContent = t("dailySubFmt")(fmtInt(genToday), fmtInt(genSum), fmtInt(genBudget));
+              subLineEl.style.display = "flex";
+              const bLeftEl = document.getElementById("budgetLeftText");
+              const freeEl = document.getElementById("freeAfterBudgetText");
+              const freeAfterBudget = projectedRemain - Math.max(0, monthNet);
+              if (bLeftEl) {
+                bLeftEl.textContent = monthNet >= 0
+                  ? t("budgetLeftFmt")(fmtInt(monthNet), fmtCompact(genBudget))
+                  : t("budgetOverFmt")(fmtInt(Math.abs(monthNet)), fmtCompact(genBudget));
+                bLeftEl.style.color = monthNet < 0 ? "var(--bad)" : "var(--muted)";
+              }
+              if (freeEl) {
+                freeEl.textContent = t("freeAfterBudgetFmt")(fmtInt(freeAfterBudget));
+                freeEl.style.color = freeAfterBudget >= 0 ? "var(--accent)" : "var(--bad)";
+              }
             }
           } else {
             // เดือนที่ผ่านไปแล้ว (หรือเดือนอนาคต) -> สรุปยอดปิดเดือนว่าเหลือหรือเกินงบเท่าไหร่
@@ -3768,10 +3830,18 @@
               safeEl.style.background = "var(--ok-soft)";
             }
             if (subLineEl) {
-              subLineEl.style.display = "block";
-              subLineEl.textContent = monthNet >= 0
-                ? t("monthBudgetSummaryLeft")(fmtInt(genSum), fmtInt(genBudget), fmtInt(monthNet))
-                : t("monthBudgetSummaryOver")(fmtInt(genSum), fmtInt(genBudget), fmtInt(Math.abs(monthNet)));
+              subLineEl.style.display = "flex";
+              const bLeftEl = document.getElementById("budgetLeftText");
+              const freeEl = document.getElementById("freeAfterBudgetText");
+              const freeAfterBudget = projectedRemain - (isPastMonth ? 0 : Math.max(0, monthNet));
+              if (bLeftEl) {
+                bLeftEl.textContent = monthNet >= 0
+                  ? t("budgetLeftFmt")(fmtInt(monthNet), fmtCompact(genBudget))
+                  : t("budgetOverFmt")(fmtInt(Math.abs(monthNet)), fmtCompact(genBudget));
+              }
+              if (freeEl) {
+                freeEl.textContent = t("freeAfterBudgetFmt")(fmtInt(freeAfterBudget));
+              }
             }
           }
 
