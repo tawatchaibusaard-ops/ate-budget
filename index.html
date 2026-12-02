@@ -1707,6 +1707,9 @@
         errPlanAmt: "กรอกยอดต่อเดือนให้ถูกต้อง",
         errPlanRange: "ตรวจสอบช่วงเดือนให้ถูกต้อง",
         errPlanCustom: "กรอกยอดอย่างน้อย 1 เดือน",
+        errBillAmtMismatch: (txAmt, planName, planAmt) => `ยอดโอนจริง (${txAmt} ฿) ไม่ตรงกับยอดบิล "${planName}" (${planAmt} ฿) — ต้องยอดตรงกันเท่านั้นจึงจะตัดบิลได้`,
+        rolloverNoteFmt: (m) => `ยอดยกมาจาก ${m}`,
+        toastRolloverFmt: (m, amt) => `ยกยอดคงเหลือจาก ${m} (+${amt} ฿) เข้าเดือนนี้แล้ว`,
         errInvalidAmt: "ยอดเงินไม่ถูกต้อง",
         confirmDelPlan: "ลบรายการประจำนี้ทั้งหมด?",
         errInvalidFile: "ไฟล์ไม่ถูกต้อง",
@@ -1883,6 +1886,9 @@
         errPlanAmt: "Enter a valid monthly amount",
         errPlanRange: "Check start and end months",
         errPlanCustom: "Enter at least 1 month amount",
+        errBillAmtMismatch: (txAmt, planName, planAmt) => `Transfer (${txAmt} ฿) does not match bill "${planName}" (${planAmt} ฿). Exact match required.`,
+        rolloverNoteFmt: (m) => `Carried over from ${m}`,
+        toastRolloverFmt: (m, amt) => `Rolled over +${amt} ฿ from ${m}`,
         errInvalidAmt: "Invalid amount",
         confirmDelPlan: "Delete this scheduled bill across all months?",
         errInvalidFile: "Invalid JSON file",
@@ -2427,6 +2433,12 @@
       document.getElementById("mainViewport").scrollTop = 0;
     }
 
+    function normalizeRef(rawRef) {
+      const s = String(rawRef || "").trim();
+      if (!s) return "";
+      return (s[0] + s.slice(1).replace(/[lI]/g, "1").replace(/[Oo]/g, "0")).toUpperCase();
+    }
+
     function normalizeRecipientKey(raw) {
       if (!raw) return "";
       return String(raw).replace(/โอนออก\s*\(KTB\)/gi, "").replace(/^(โอนเงินไป|โอนไป|ไปยัง|ผู้รับ)\s*[:\-]?\s*/i, "").trim().toLowerCase();
@@ -2534,14 +2546,28 @@
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
     }
 
+    // รูปแบบวัน/เดือน/ปี มาตรฐานเดียวกันทั้งแอป: ค.ศ. ตัวย่อ (เช่น "ธ.ค. 26", "2 ธ.ค. 26" / "Dec 26", "2 Dec 26")
     function formatShortMonth(y, mIdx) {
-      if (currentLang === "en") return `${MONTHS_EN[mIdx]} ${y}`;
-      return `${MONTHS_TH[mIdx]} ${String((y + 543) % 100).padStart(2, "0")}`;
+      const yy = String(y).slice(-2);
+      if (currentLang === "en") return `${MONTHS_EN[mIdx]} ${yy}`;
+      return `${MONTHS_TH[mIdx]} ${yy}`;
     }
 
     function formatMonthKeyLabel(mk) {
+      if (!mk || !mk.includes("-")) return mk || "";
       const [y, m] = mk.split("-").map(Number);
       return formatShortMonth(y, m - 1);
+    }
+
+    function formatShortDate(isoDate) {
+      if (!isoDate) return "";
+      const parts = String(isoDate).split("-");
+      if (parts.length < 3) return formatMonthKeyLabel(isoDate);
+      const y = parseInt(parts[0], 10);
+      const mIdx = parseInt(parts[1], 10) - 1;
+      const d = parseInt(parts[2], 10);
+      if (isNaN(y) || isNaN(mIdx) || isNaN(d)) return isoDate;
+      return `${d} ${formatShortMonth(y, mIdx)}`;
     }
 
     function loadStore() {
@@ -2687,7 +2713,7 @@
       inc.extras.forEach(item => {
         rows.push(`
           <div class="tx-item">
-            <div><div class="tx-name">${escapeHtml(item.note)}</div><div class="tx-meta num">${escapeHtml(item.date || key)}</div></div>
+            <div><div class="tx-name">${escapeHtml(item.note)}</div><div class="tx-meta num">${escapeHtml(formatShortDate(item.date || key))}</div></div>
             <div style="display:flex;align-items:center;gap:6px;">
               <span class="tx-amt num" style="color:var(--ok);">+${fmt(item.amount)} ฿</span>
               <button class="btn-xs" onclick="deleteExtraIncome('${item.id}')">×</button>
@@ -2713,6 +2739,43 @@
       if (Date.now() - lastSyncTime < 2500) return;
       if (hasPendingSave || Date.now() - lastPushTime < 3500) return;
       syncFromCloud(false);
+    }
+
+    // ยกยอดคงเหลือจากเดือนก่อนหน้ามาทบในเดือนปัจจุบันอัตโนมัติ (ทำเฉพาะเมื่อขึ้นเดือนใหม่จริงแล้ว และยังไม่เคยยกยอด)
+    function applyAutoMonthRollover(store) {
+      const now = new Date();
+      const curKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+      const prevKey = addMonthsToKey(curKey, -1);
+      const prevRec = store.months && store.months[prevKey];
+      if (!prevRec) return false;
+
+      const curRec = getRec(store, curKey);
+      if (curRec.rolloverFromPrevDone) return false;
+
+      const prevIncome = getNormalizedIncome(prevRec).total;
+      const prevExp = (prevRec.expenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
+      const prevRemain = Math.round((prevIncome - prevExp) * 100) / 100;
+
+      if (prevRemain > 0) {
+        const inc = getNormalizedIncome(curRec);
+        curRec.baseSalary = inc.base;
+        if (!Array.isArray(curRec.incomes)) curRec.incomes = [];
+        const rollId = "rollover_" + prevKey;
+        if (!curRec.incomes.some(x => x.id === rollId)) {
+          curRec.incomes.unshift({
+            id: rollId,
+            note: t("rolloverNoteFmt")(formatMonthKeyLabel(prevKey)),
+            amount: prevRemain,
+            date: `${curKey}-01`,
+            isRollover: true
+          });
+          curRec.salary = curRec.baseSalary + curRec.incomes.reduce((s, x) => s + Number(x.amount || 0), 0);
+          curRec.rolloverFromPrevDone = true;
+          showSyncToast(t("toastRolloverFmt")(formatMonthKeyLabel(prevKey), fmt(prevRemain)));
+          return true;
+        }
+      }
+      return false;
     }
 
     async function syncFromCloud(manual = false) {
@@ -2745,21 +2808,55 @@
         }
 
         const autoAlerts = [];
+        const normSyncedSet = new Set((store.syncedRefs || []).map(normalizeRef));
+
         items.forEach(item => {
           if (!item.ref || !item.amount || Number(item.amount) <= 0) return;
 
+          const normRef = normalizeRef(item.ref);
           const isoDate = item.date || todayISO();
           const key = isoDate.slice(0, 7);
           const rec = getRec(store, key);
+          const isGmailVerified = item.source === "gmail" || item.source === "gmail_verified";
 
-          // อัปเดตเวลาย้อนหลังให้รายการเก่าที่ซิงค์ไปแล้วแต่ยังไม่มีเวลา (Backfill)
-          if (store.syncedRefs.includes(item.ref)) {
-            if (item.time) {
-              const existing = (rec.expenses || []).find(e => e.ref === item.ref);
-              if (existing && !existing.time) {
+          // ค้นหารายการเดิม (เช็กทั้ง Ref หลังแปลง l->1/O->0 และกรณีวัน+เวลา+ยอดเท่ากันเป๊ะ)
+          const existing = (rec.expenses || []).find(e =>
+            (e.ref && normalizeRef(e.ref) === normRef) ||
+            (item.time && e.date === isoDate && e.time === item.time && Math.abs(Number(e.amount) - Number(item.amount)) < 0.01)
+          );
+
+          if (normSyncedSet.has(normRef) || existing) {
+            if (existing) {
+              // 1) เติมเวลาถ้ารายการเก่ายังไม่มีเวลา
+              if (item.time && !existing.time) {
                 existing.time = item.time;
                 needPush = true;
               }
+              // 2) หากข้อมูลจาก Gmail ยืนยันยอด/ชื่อปลายทางที่แม่นยำกว่า Shortcut -> อัปเดตแก้ทับให้อัตโนมัติ!
+              if (isGmailVerified && !existing.gmailVerified) {
+                if (Math.abs(Number(existing.amount) - Number(item.amount)) >= 0.01) {
+                  existing.amount = Number(item.amount);
+                  needPush = true;
+                }
+                if (!existing.userEdited && item.note && !isGenericPlaceholder(item.note)) {
+                  const reClass = autoClassifyIncomingItem(item, store, rec, key);
+                  existing.note = reClass.note;
+                  existing.rawRecipient = reClass.rawRecipient || item.note;
+                  existing.category = reClass.category;
+                  existing.type = reClass.type;
+                  existing.linkedPlanId = reClass.linkedPlanId;
+                  existing.autoClassified = Boolean(reClass.autoTag);
+                  needPush = true;
+                }
+                existing.ref = normRef;
+                existing.gmailVerified = true;
+                needPush = true;
+              }
+            }
+            if (!normSyncedSet.has(normRef)) {
+              store.syncedRefs.push(normRef);
+              normSyncedSet.add(normRef);
+              needPush = true;
             }
             return;
           }
@@ -2768,15 +2865,19 @@
 
           rec.expenses.unshift({
             id: "ktb_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-            ref: item.ref, type: classified.type, channel: "transfer", category: classified.category,
+            ref: normRef, type: classified.type, channel: "transfer", category: classified.category,
             amount: Number(item.amount), note: classified.note, rawRecipient: classified.rawRecipient || "",
-            autoClassified: Boolean(classified.autoTag), date: isoDate, time: item.time || "", linkedPlanId: classified.linkedPlanId
+            autoClassified: Boolean(classified.autoTag), gmailVerified: isGmailVerified,
+            date: isoDate, time: item.time || "", linkedPlanId: classified.linkedPlanId
           });
 
           if (classified.autoTag) autoAlerts.push(`${classified.note} (${classified.autoTag})`);
-          store.syncedRefs.push(item.ref);
+          store.syncedRefs.push(normRef);
+          normSyncedSet.add(normRef);
           needPush = true;
         });
+
+        if (applyAutoMonthRollover(store)) needPush = true;
 
         saveStore(store, false);
         render();
@@ -3214,7 +3315,9 @@
       el.innerHTML = plans.map(p => {
         const paidInfo = findPaidInfoForPlan(store, key, p.id);
         const paid = paidInfo.paid;
-        const modeTxt = p.mode === "ALL" ? t("modeAllTxt") : (p.mode === "RANGE" ? `${p.startMonth}–${p.endMonth}` : t("modeCustomTxt"));
+        const modeTxt = p.mode === "ALL"
+          ? t("modeAllTxt")
+          : (p.mode === "RANGE" ? `${formatMonthKeyLabel(p.startMonth)} – ${formatMonthKeyLabel(p.endMonth)}` : t("modeCustomTxt"));
         const otherMonthBadge = (paid && paidInfo.paidInMonth && paidInfo.paidInMonth !== key)
           ? ` · ${escapeHtml(t("paidInOtherMonthFmt")(formatMonthKeyLabel(paidInfo.paidInMonth)))}`
           : "";
@@ -3241,14 +3344,23 @@
     function refreshClsPlanOptions(selectedPlanId = null) {
       const store = loadStore();
       const targetMk = document.getElementById("clsPlanMonth").value || getMonthKey();
+      const rec = getRec(store, getMonthKey());
+      const curTx = editingTxId ? (rec.expenses || []).find(e => e.id === editingTxId) : null;
+      const txAmt = curTx ? Number(curTx.amount || 0) : 0;
+
       const plans = getActivePlansForMonth(store, targetMk);
       const sel = document.getElementById("clsPlanSelect");
       const curSelected = selectedPlanId !== null ? selectedPlanId : sel.value;
 
-      sel.innerHTML = `<option value="">${escapeHtml(t("noPlanLinkOpt"))}</option>` + plans.map(p => {
+      // แสดงเฉพาะรายการที่ "ยังไม่ได้จ่าย" เท่านั้น (ยกเว้นรายการที่ tx นี้เองผูกไว้อยู่แล้ว)
+      const availablePlans = plans.filter(p => {
         const paidInfo = findPaidInfoForPlan(store, targetMk, p.id);
-        const paidByOther = paidInfo.paid && paidInfo.txId !== editingTxId;
-        return `<option value="${p.id}" ${curSelected === p.id ? "selected" : ""}>${escapeHtml(p.name)} (${fmt(p.resolvedAmount)} ฿)${paidByOther ? escapeHtml(t("paidSuffix")) : ""}</option>`;
+        return !paidInfo.paid || paidInfo.txId === editingTxId;
+      });
+
+      sel.innerHTML = `<option value="">${escapeHtml(t("noPlanLinkOpt"))}</option>` + availablePlans.map(p => {
+        const isExact = txAmt > 0 && Math.abs(Number(p.resolvedAmount) - txAmt) < 0.01;
+        return `<option value="${p.id}" ${curSelected === p.id ? "selected" : ""}>${isExact ? "✓ " : ""}${escapeHtml(p.name)} (${fmt(p.resolvedAmount)} ฿)</option>`;
       }).join("");
     }
 
@@ -3314,19 +3426,25 @@
       if (newNote) tx.note = newNote;
       tx.category = newCat;
       tx.type = newType;
+      tx.userEdited = true;
 
       if (newType === "fixed") {
         const planId = document.getElementById("clsPlanSelect").value || null;
         const planMonth = document.getElementById("clsPlanMonth").value || key;
-        tx.linkedPlanId = planId;
-        tx.linkedPlanMonth = planId ? planMonth : null;
         if (planId) {
           const p = store.fixedPlans.find(x => x.id === planId);
           if (p) {
+            const planAmt = Number(getPlanAmountForMonth(p, planMonth) || 0);
+            // ล็อกเงื่อนไข: ยอดโอนจริงต้องตรงกับยอดบิลที่ตั้งล่วงหน้าไว้เท่านั้น!
+            if (Math.abs(planAmt - Number(tx.amount || 0)) >= 0.01) {
+              return alert(t("errBillAmtMismatch")(fmt(tx.amount), p.name, fmt(planAmt)));
+            }
             if (!newNote || newNote.includes("(KTB)")) tx.note = p.name;
             tx.category = "บิล/ผ่อน";
           }
         }
+        tx.linkedPlanId = planId;
+        tx.linkedPlanMonth = planId ? planMonth : null;
       } else {
         tx.linkedPlanId = null;
         tx.linkedPlanMonth = null;
@@ -3767,7 +3885,7 @@
                   ${item.linkedPlanMonth && item.linkedPlanMonth !== key ? `<span class="pill p-fixed" style="flex-shrink:0;">${escapeHtml(t("prepaidPillFmt")(formatMonthKeyLabel(item.linkedPlanMonth)))}</span>` : ""}
                   <span class="tx-title-text">${escapeHtml(formatShortTxName(item.note))}</span>
                 </div>
-                <div class="tx-meta num">${escapeHtml(item.date || key)}${item.time ? ` · ${escapeHtml(item.time)}` : ""} · ${escapeHtml(tCat(item.category || "อื่นๆ"))}</div>
+                <div class="tx-meta num">${escapeHtml(formatShortDate(item.date || key))}${item.time ? ` · ${escapeHtml(item.time)}` : ""} · ${escapeHtml(tCat(item.category || "อื่นๆ"))}</div>
               </div>
               <div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">
                 <span class="tx-amt num">-${fmt(item.amount)}</span>
