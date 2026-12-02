@@ -2089,9 +2089,10 @@
       render();
     }
 
-    // ย่อชื่อรายการที่ยาวเกิน (ตัดเลขผู้เสียภาษี/รหัส Biller ยาวๆ ท้ายชื่อออก)
+    // ย่อชื่อรายการที่ยาวเกิน (ตัดคำนำหน้าพร้อมเพย์และเลขผู้เสียภาษี/รหัส Biller ยาวๆ ท้ายชื่อออก)
     function formatShortTxName(raw) {
       let s = String(raw || "").trim();
+      s = s.replace(/^(?:(?:ไปยังบัญชี|ไปยังผู้ให้บริการ|ไปยังพร้อมเพย์|ไปยังผู้รับ|ไปยัง|ไปที่|ถึง|พร้อมเพย์|promptpay)\s*[:\-]\s*)+/i, "").trim();
       s = s.replace(/\s*\(?\d{10,}\)?/g, "").replace(/\s*(PCL\.?|CO\.,?\s*LTD\.?|LIMITED|PUBLIC\s+COMPANY)/gi, "").trim();
       s = s.replace(/[\(\[\-\s]+$/, "").trim();
       return s || String(raw || "");
@@ -2516,7 +2517,12 @@
 
     function normalizeRecipientKey(raw) {
       if (!raw) return "";
-      return String(raw).replace(/โอนออก\s*\(KTB\)/gi, "").replace(/^(โอนเงินไป|โอนไป|ไปยัง|ผู้รับ)\s*[:\-]?\s*/i, "").trim().toLowerCase();
+      return String(raw)
+        .replace(/โอนออก\s*\(KTB\)/gi, "")
+        .replace(/^(?:(?:โอนเงินไป|โอนไป|ไปยังบัญชี|ไปยังผู้ให้บริการ|ไปยังพร้อมเพย์|ไปยังผู้รับ|ไปยัง|ผู้รับ|พร้อมเพย์|promptpay)\s*[:\-]?\s*)+/i, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toLowerCase();
     }
     function isGenericPlaceholder(raw) {
       const n = normalizeRecipientKey(raw);
@@ -2998,9 +3004,15 @@
       }, { passive: true });
     })();
 
+    const APP_START_MONTH = "2026-12";
+
     function getPlanAmountForMonth(plan, monthKey) {
       if (plan.overrides && plan.overrides[monthKey] !== undefined) return Number(plan.overrides[monthKey]);
-      if (plan.mode === "ALL") return Number(plan.defaultAmount || 0);
+      if (plan.mode === "ALL") {
+        const minMk = plan.startMonth || APP_START_MONTH;
+        if (monthKey < minMk) return null;
+        return Number(plan.defaultAmount || 0);
+      }
       if (plan.mode === "RANGE") {
         if (monthKey >= plan.startMonth && monthKey <= plan.endMonth) return Number(plan.defaultAmount || 0);
         return null;
@@ -3319,7 +3331,9 @@
         const amt = parseFloat(document.getElementById("planAmount").value);
         if (isNaN(amt) || amt <= 0) return alert(t("errPlanAmt"));
         plan.defaultAmount = amt;
-        if (mode === "RANGE") {
+        if (mode === "ALL") {
+          plan.startMonth = getMonthKey();
+        } else if (mode === "RANGE") {
           const s = document.getElementById("planStartMonth").value;
           const e = document.getElementById("planEndMonth").value;
           if (!s || !e || s > e) return alert(t("errPlanRange"));
