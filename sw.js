@@ -1,4 +1,4 @@
-const CACHE_NAME = "ate-budget-shell-v24";
+const CACHE_NAME = "ate-budget-shell-v26";
 const SHELL_ASSETS = [
   "./",
   "./index.html",

@@ -452,7 +452,7 @@
     }
 
     .mode-pills {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; padding: 2px;
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; padding: 2px;
       border-radius: 999px; background: var(--glass-sub); border: 1px solid var(--glass-stroke); margin-bottom: 5px;
     }
     .mode-pill-btn {
@@ -631,7 +631,14 @@
     }
     .cat-row:active { background: var(--glass-sub); }
     .cat-row.selected { background: var(--accent-soft); }
-    .cat-head { display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px; }
+    .cat-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.75rem; font-weight: 600; margin-bottom: 4px; }
+    .cat-head-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .cat-jump-btn {
+      padding: 2px 7px; border-radius: 999px; border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub); color: var(--muted); font-family: inherit;
+      font-size: 0.63rem; font-weight: 700; cursor: pointer; line-height: 1.3;
+    }
+    .cat-jump-btn:active { background: var(--accent-soft); color: var(--accent); }
     .bar-track { height: 7px; background: var(--glass-sub); border-radius: 999px; overflow: hidden; border: 1px solid var(--glass-stroke); }
     .bar-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: 999px; }
     .empty { text-align: center; color: var(--muted); font-size: 0.75rem; padding: 13px 8px; }
@@ -1023,8 +1030,9 @@
           </div>
           <div class="mode-pills" id="dailyModePills">
             <button type="button" class="mode-pill-btn active" data-mode="general" onclick="setChartMode('daily', 'general')">ทั่วไป</button>
+            <button type="button" class="mode-pill-btn" data-mode="essential" onclick="setChartMode('daily', 'essential')">จำเป็น</button>
             <button type="button" class="mode-pill-btn" data-mode="fixed" onclick="setChartMode('daily', 'fixed')">ประจำ</button>
-            <button type="button" class="mode-pill-btn" data-mode="all" onclick="setChartMode('daily', 'all')">รวมทั้งหมด</button>
+            <button type="button" class="mode-pill-btn" data-mode="all" onclick="setChartMode('daily', 'all')">รวม</button>
           </div>
           <div class="svg-chart-wrap" id="dailyChartWrap">
             <div class="chart-tooltip num" id="dailyChartTip"></div>
@@ -1142,6 +1150,8 @@
             <button type="button" class="chip" data-cat="ช้อปปิ้ง" onclick="selectCat(this, 'ช้อปปิ้ง', 'general')">🛍️ ช้อปปิ้ง</button>
             <button type="button" class="chip" data-cat="บิล/ผ่อน" onclick="selectCat(this, 'บิล/ผ่อน', 'fixed')">📄 บิล/ผ่อน</button>
             <button type="button" class="chip" data-cat="กดเงินสด" onclick="selectCat(this, 'กดเงินสด', 'general', 'cash')">💵 เงินสด</button>
+            <button type="button" class="chip" data-cat="ครอบครัว" onclick="selectCat(this, 'ครอบครัว', 'essential')">❤️ ครอบครัว</button>
+            <button type="button" class="chip" data-cat="อื่นๆ" onclick="selectCat(this, 'อื่นๆ', 'general')">✨ อื่นๆ</button>
           </div>
 
           <div class="form-2">
@@ -1212,8 +1222,9 @@
           </div>
           <div class="mode-pills" id="monthlyModePills">
             <button type="button" class="mode-pill-btn active" data-mode="general" onclick="setChartMode('monthly', 'general')">ทั่วไป</button>
+            <button type="button" class="mode-pill-btn" data-mode="essential" onclick="setChartMode('monthly', 'essential')">จำเป็น</button>
             <button type="button" class="mode-pill-btn" data-mode="fixed" onclick="setChartMode('monthly', 'fixed')">ประจำ</button>
-            <button type="button" class="mode-pill-btn" data-mode="all" onclick="setChartMode('monthly', 'all')">รวมทั้งหมด</button>
+            <button type="button" class="mode-pill-btn" data-mode="all" onclick="setChartMode('monthly', 'all')">รวม</button>
           </div>
           <div class="svg-chart-wrap" id="monthlyChartWrap">
             <div class="chart-tooltip num" id="monthlyChartTip"></div>
@@ -1225,6 +1236,12 @@
           <div class="chart-head">
             <span class="sec-title" id="lblCatBreakdown">สัดส่วนตามหมวดหมู่</span>
             <span class="chart-total-sub" id="lblTapCatHint">แตะเพื่อดูแนวโน้ม</span>
+          </div>
+          <div class="mode-pills" id="catBreakdownModePills" style="margin-bottom:8px;">
+            <button type="button" class="mode-pill-btn active" data-mode="general" onclick="setCatBreakdownMode('general')">ทั่วไป</button>
+            <button type="button" class="mode-pill-btn" data-mode="essential" onclick="setCatBreakdownMode('essential')">จำเป็น</button>
+            <button type="button" class="mode-pill-btn" data-mode="fixed" onclick="setCatBreakdownMode('fixed')">ประจำ</button>
+            <button type="button" class="mode-pill-btn" data-mode="all" onclick="setCatBreakdownMode('all')">รวม</button>
           </div>
           <div id="analyticsBudgetSummary" style="display:none;margin-bottom:10px;padding:8px 10px;border-radius:14px;background:var(--glass-sub);border:1px solid var(--glass-stroke);font-size:0.74rem;font-weight:700;"></div>
           <div id="catSummaryList"></div>
@@ -1426,6 +1443,7 @@
             <option value="ช้อปปิ้ง" data-cat-opt="ช้อปปิ้ง">ช้อปปิ้ง</option>
             <option value="บิล/ผ่อน" data-cat-opt="บิล/ผ่อน">บิล/ผ่อน</option>
             <option value="กดเงินสด" data-cat-opt="กดเงินสด">กดเงินสด</option>
+            <option value="ครอบครัว" data-cat-opt="ครอบครัว">ครอบครัว</option>
             <option value="อื่นๆ" data-cat-opt="อื่นๆ">อื่นๆ</option>
           </select>
         </div>
@@ -1560,7 +1578,7 @@
     const MONTHS_TH = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
     const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-    const CAT_ORDER = ["ค่าอาหาร", "กาแฟ/น้ำ", "ช้อปปิ้ง", "ค่าน้ำมัน", "ของใช้", "สุขภาพ/ยา", "บิล/ผ่อน", "กดเงินสด", "อื่นๆ"];
+    const CAT_ORDER = ["ค่าอาหาร", "กาแฟ/น้ำ", "ช้อปปิ้ง", "ค่าน้ำมัน", "ของใช้", "สุขภาพ/ยา", "ครอบครัว", "บิล/ผ่อน", "กดเงินสด", "อื่นๆ"];
     const CAT_TRANSLATIONS = {
       "ค่าอาหาร": { th: "ค่าอาหาร", en: "Food", chipTh: "🍔 อาหาร", chipEn: "🍔 Food" },
       "ค่าน้ำมัน": { th: "ค่าน้ำมัน", en: "Fuel & EV", chipTh: "⛽ น้ำมัน", chipEn: "⛽ Fuel" },
@@ -1570,6 +1588,7 @@
       "ช้อปปิ้ง": { th: "ช้อปปิ้ง", en: "Shopping", chipTh: "🛍️ ช้อปปิ้ง", chipEn: "🛍️ Shopping" },
       "บิล/ผ่อน": { th: "บิล/ผ่อน", en: "Bills & Loans", chipTh: "📄 บิล/ผ่อน", chipEn: "📄 Bills" },
       "กดเงินสด": { th: "กดเงินสด", en: "Cash Out", chipTh: "💵 เงินสด", chipEn: "💵 Cash Out" },
+      "ครอบครัว": { th: "ครอบครัว", en: "Family", chipTh: "❤️ ครอบครัว", chipEn: "❤️ Family" },
       "อื่นๆ": { th: "อื่นๆ", en: "Other", chipTh: "✨ อื่นๆ", chipEn: "✨ Other" }
     };
 
@@ -1593,8 +1612,9 @@
         legGen: "ทั่วไป",
         lblDailyChart: "แนวโน้มรายวัน",
         modeGeneral: "ทั่วไป",
+        modeEssential: "จำเป็น",
         modeFixed: "ประจำ",
-        modeAll: "รวมทั้งหมด",
+        modeAll: "รวม",
         catAllOpt: "ทุกหมวด",
         noSignal: "ยังไม่มีรายการตามเงื่อนไขนี้",
         lblSplitTrf: "โอนจ่าย",
@@ -1660,6 +1680,7 @@
         lblMonthlyChart: "แนวโน้ม 6 เดือน",
         lblCatBreakdown: "สัดส่วนตามหมวดหมู่",
         lblTapCatHint: "แตะหมวดเพื่อดูกราฟ",
+        btnViewCatList: "รายการ ›",
         emptyData: "ไม่มีข้อมูล",
         lblSmartRules: "กฎจำปลายทางอัตโนมัติ",
         emptyRules: "ยังไม่มีชื่อปลายทางที่สั่งจำเพิ่ม (ระบบจับร้านค้า/ปั๊ม/คาเฟ่/บิลพื้นฐานให้อัตโนมัติอยู่แล้ว)",
@@ -1774,6 +1795,7 @@
         legGen: "General",
         lblDailyChart: "Daily Trend",
         modeGeneral: "General",
+        modeEssential: "Essential",
         modeFixed: "Fixed",
         modeAll: "All",
         catAllOpt: "All Categories",
@@ -1841,6 +1863,7 @@
         lblMonthlyChart: "6-Month Trend",
         lblCatBreakdown: "Category Breakdown",
         lblTapCatHint: "Tap to view trend",
+        btnViewCatList: "List ›",
         emptyData: "No data yet",
         lblSmartRules: "Smart Auto-Rules",
         emptyRules: "No custom recipient rules saved yet (built-in merchant detection is active)",
@@ -2042,6 +2065,7 @@
     let dailyChartCat = "all";
     let monthlyChartMode = "general";
     let monthlyChartCat = "all";
+    let catBreakdownMode = "general";
 
     let historyPage = 1;
     let historyPageSize = 8;
@@ -2264,9 +2288,11 @@
       document.getElementById("btnCloseBudget").textContent = t("close");
       document.getElementById("btnSaveBudget").textContent = t("btnSaveBudget");
 
-      document.querySelectorAll("#dailyModePills .mode-pill-btn, #monthlyModePills .mode-pill-btn").forEach(btn => {
+      document.querySelectorAll("#dailyModePills .mode-pill-btn, #monthlyModePills .mode-pill-btn, #catBreakdownModePills .mode-pill-btn").forEach(btn => {
         const m = btn.getAttribute("data-mode");
-        btn.textContent = m === "general" ? t("modeGeneral") : (m === "fixed" ? t("modeFixed") : t("modeAll"));
+        btn.textContent = m === "general" ? t("modeGeneral")
+          : (m === "essential" ? t("modeEssential")
+          : (m === "fixed" ? t("modeFixed") : t("modeAll")));
       });
       populateChartCatSelects();
 
@@ -2417,16 +2443,22 @@
       render();
     }
 
+    function setCatBreakdownMode(mode) {
+      catBreakdownMode = mode;
+      document.querySelectorAll("#catBreakdownModePills .mode-pill-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-mode") === mode));
+      render();
+    }
+
     function onChartCatChange(which, catVal) {
       if (which === "daily") {
         dailyChartCat = catVal;
-        if ((catVal === "บิล/ผ่อน" || catVal === "ค่าน้ำมัน" || catVal === "สุขภาพ/ยา") && dailyChartMode === "general") {
+        if ((catVal === "บิล/ผ่อน" || catVal === "ค่าน้ำมัน" || catVal === "สุขภาพ/ยา" || catVal === "ครอบครัว") && dailyChartMode === "general") {
           setChartMode("daily", "all");
           return;
         }
       } else {
         monthlyChartCat = catVal;
-        if ((catVal === "บิล/ผ่อน" || catVal === "ค่าน้ำมัน" || catVal === "สุขภาพ/ยา") && monthlyChartMode === "general") {
+        if ((catVal === "บิล/ผ่อน" || catVal === "ค่าน้ำมัน" || catVal === "สุขภาพ/ยา" || catVal === "ครอบครัว") && monthlyChartMode === "general") {
           setChartMode("monthly", "all");
           return;
         }
@@ -2434,23 +2466,33 @@
       render();
     }
 
-    // กราฟ 3 โหมด: general = เฉพาะทั่วไป (ไม่รวมจำเป็น), fixed = เฉพาะประจำ, all = รวมทั้งหมด (ทั่วไป + จำเป็น + ประจำ)
+    // กราฟ 4 โหมด: general = ทั่วไป, essential = จำเป็น, fixed = ประจำ, all = รวมทั้งหมด
     function filterExpenseForChart(e, mode, cat) {
       if (mode === "general" && e.type !== "general") return false;
+      if (mode === "essential" && e.type !== "essential") return false;
       if (mode === "fixed" && e.type !== "fixed") return false;
       if (cat && cat !== "all" && (e.category || "อื่นๆ") !== cat) return false;
       return true;
     }
 
+    function jumpToCategoryHistory(ev, cat) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      const fSel = document.getElementById("filterSelect");
+      if (fSel) fSel.value = catBreakdownMode || "all";
+      historySearchQuery = tCat(cat);
+      const inp = document.getElementById("historySearchInput");
+      if (inp) inp.value = historySearchQuery;
+      const clr = document.getElementById("historySearchClear");
+      if (clr) clr.style.display = historySearchQuery ? "flex" : "none";
+      historyPage = 1;
+      switchView("history");
+    }
+
     function selectCategoryFromBreakdown(cat) {
       monthlyChartCat = monthlyChartCat === cat ? "all" : cat;
-      if (monthlyChartCat !== "all" && monthlyChartMode === "general") {
-        const rec = getRec(loadStore(), getMonthKey());
-        const hasGenInCat = (rec.expenses || []).some(e => (e.category || "อื่นๆ") === monthlyChartCat && e.type === "general");
-        if (!hasGenInCat) {
-          monthlyChartMode = "all";
-          document.querySelectorAll("#monthlyModePills .mode-pill-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-mode") === "all"));
-        }
+      if (monthlyChartCat !== "all") {
+        monthlyChartMode = catBreakdownMode;
+        document.querySelectorAll("#monthlyModePills .mode-pill-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-mode") === monthlyChartMode));
       }
       const mSel = document.getElementById("monthlyCatFilter");
       if (mSel) mSel.value = monthlyChartCat;
@@ -3813,7 +3855,7 @@
               }
               if (freeEl) {
                 freeEl.textContent = t("freeAfterBudgetFmt")(fmtInt(freeAfterBudget));
-                freeEl.style.color = freeAfterBudget >= 0 ? "var(--accent)" : "var(--bad)";
+                freeEl.style.color = "var(--muted)";
               }
             }
           } else {
@@ -3841,6 +3883,7 @@
               }
               if (freeEl) {
                 freeEl.textContent = t("freeAfterBudgetFmt")(fmtInt(freeAfterBudget));
+                freeEl.style.color = "var(--muted)";
               }
             }
           }
@@ -3892,7 +3935,9 @@
       const daysSorted = Object.keys(byDayFiltered).sort();
       const dayVals = daysSorted.map(d => byDayFiltered[d]);
       const dBadge = document.getElementById("dailyTrendBadge");
-      let dailyColor = dailyChartMode === "fixed" ? "#818cf8" : (dailyChartMode === "general" ? "#10b981" : "#38bdf8");
+      let dailyColor = dailyChartMode === "fixed" ? "#818cf8"
+        : (dailyChartMode === "essential" ? "#fb923c"
+        : (dailyChartMode === "general" ? "#10b981" : "#38bdf8"));
       if (dayVals.length >= 2) {
         const diff = dayVals[dayVals.length - 2] > 0 ? ((dayVals[dayVals.length - 1] - dayVals[dayVals.length - 2]) / dayVals[dayVals.length - 2]) * 100 : 0;
         dBadge.textContent = `${diff >= 0 ? "▲ +" : "▼ "}${diff.toFixed(1)}%`;
@@ -3972,22 +4017,42 @@
         document.getElementById("btnNextPage").disabled = historyPage >= totalPages;
       }
 
-      // Analytics Category Breakdown
-      const catEntries = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      // Analytics Category Breakdown (กรองตามประเภท: ทั่วไป / จำเป็น / ประจำ / รวม)
+      const byCatMode = {};
+      let catModeTotal = 0;
+      exps.forEach(e => {
+        if (catBreakdownMode !== "all" && e.type !== catBreakdownMode) return;
+        const c = e.category || "อื่นๆ";
+        const a = Number(e.amount || 0);
+        byCatMode[c] = (byCatMode[c] || 0) + a;
+        catModeTotal += a;
+      });
+      const catEntries = Object.entries(byCatMode).sort((a, b) => b[1] - a[1]);
       const catEl = document.getElementById("catSummaryList");
       if (!catEntries.length) {
         catEl.innerHTML = `<div class="empty">${escapeHtml(t("emptyData"))}</div>`;
       } else {
+        const barGrad = catBreakdownMode === "general"
+          ? "linear-gradient(90deg, #10b981, #34d399)"
+          : (catBreakdownMode === "essential"
+            ? "linear-gradient(90deg, #f97316, #fb923c)"
+            : (catBreakdownMode === "fixed"
+              ? "linear-gradient(90deg, #6366f1, #818cf8)"
+              : "linear-gradient(90deg, var(--accent), var(--accent-2))"));
         catEl.innerHTML = catEntries.map(([cat, val]) => {
-          const share = totalExp > 0 ? (val / totalExp) * 100 : 0;
-          const isSel = monthlyChartCat === cat;
+          const share = catModeTotal > 0 ? (val / catModeTotal) * 100 : 0;
+          const isSel = monthlyChartCat === cat && monthlyChartMode === catBreakdownMode;
+          const safeCat = escapeHtml(cat).replace(/'/g, "\\'");
           return `
-            <div class="cat-row ${isSel ? "selected" : ""}" onclick="selectCategoryFromBreakdown('${escapeHtml(cat)}')">
+            <div class="cat-row ${isSel ? "selected" : ""}" onclick="selectCategoryFromBreakdown('${safeCat}')">
               <div class="cat-head">
                 <span>${escapeHtml(tCat(cat))}</span>
-                <span class="num">${fmt(val)} ฿ (${share.toFixed(1)}%)</span>
+                <div class="cat-head-right">
+                  <span class="num">${fmt(val)} ฿ (${share.toFixed(1)}%)</span>
+                  <button type="button" class="cat-jump-btn" onclick="jumpToCategoryHistory(event, '${safeCat}')">${escapeHtml(t("btnViewCatList"))}</button>
+                </div>
               </div>
-              <div class="bar-track"><div class="bar-fill" style="width:${share.toFixed(1)}%"></div></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${share.toFixed(1)}%;background:${barGrad};"></div></div>
             </div>
           `;
         }).join("");
@@ -4024,7 +4089,9 @@
         mLbls.push(mNames[d.getMonth()]);
       }
       const mBadge = document.getElementById("monthlyTrendBadge");
-      let mColor = monthlyChartMode === "fixed" ? "#818cf8" : (monthlyChartMode === "general" ? "#10b981" : "#38bdf8");
+      let mColor = monthlyChartMode === "fixed" ? "#818cf8"
+        : (monthlyChartMode === "essential" ? "#fb923c"
+        : (monthlyChartMode === "general" ? "#10b981" : "#38bdf8"));
       if (mVals[4] > 0) {
         const mPct = ((mVals[5] - mVals[4]) / mVals[4]) * 100;
         mBadge.textContent = `${mPct >= 0 ? "▲ +" : "▼ "}${mPct.toFixed(1)}%`;
@@ -4161,6 +4228,7 @@
 
       dailyChartMode = "general";
       monthlyChartMode = "general";
+      catBreakdownMode = "general";
 
       const savedLang = localStorage.getItem(LANG_KEY);
       currentLang = savedLang === "en" ? "en" : "th";
