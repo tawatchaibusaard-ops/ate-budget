@@ -5357,7 +5357,68 @@
         dBadge.textContent = "0.0%";
         dBadge.className = "trend-badge trend-flat num";
       }
-      // End-of-Month Trajectory Forecast (เส้นประคาดการณ์สิ้นเดือนบนกราฟรายวัน)
+      // Smart Weekday (จ–ศ) vs Weekend (ส–อา) Weighted End-of-Month Trajectory Forecast
+      function calcWeightedProjection(filterFn, spentSoFar) {
+        let curWdSum = 0, curWdDays = 0, curWeSum = 0, curWeDays = 0;
+        const curByDay = {};
+        exps.forEach(e => {
+          if (!filterFn(e)) return;
+          const d = parseInt(String(e.date || `${key}-01`).slice(8, 10), 10);
+          if (d >= 1 && d <= elapsedDays) curByDay[d] = (curByDay[d] || 0) + Number(e.amount || 0);
+        });
+        for (let d = 1; d <= elapsedDays; d++) {
+          const dow = new Date(currentYear, currentMonthIdx, d).getDay();
+          const isWe = (dow === 0 || dow === 6);
+          const v = curByDay[d] || 0;
+          if (isWe) { curWeSum += v; curWeDays++; }
+          else { curWdSum += v; curWdDays++; }
+        }
+
+        // ใช้ข้อมูล 2 เดือนก่อนหน้าเป็นค่าอ้างอิงเสริมเฉพาะช่วงต้นเดือนที่ยังไม่มีวันหยุด/วันทำงานครบ
+        let histWdSum = 0, histWdDays = 0, histWeSum = 0, histWeDays = 0;
+        for (let back = 1; back <= 2; back++) {
+          const pm = addMonthsToKey(key, -back);
+          const pRec = store.months && store.months[pm];
+          if (!pRec || !Array.isArray(pRec.expenses) || !pRec.expenses.length) continue;
+          const [py, pmNum] = pm.split("-").map(Number);
+          const pDays = new Date(py, pmNum, 0).getDate();
+          const pByDay = {};
+          pRec.expenses.forEach(e => {
+            if (!filterFn(e)) return;
+            const dd = parseInt(String(e.date || `${pm}-01`).slice(8, 10), 10);
+            pByDay[dd] = (pByDay[dd] || 0) + Number(e.amount || 0);
+          });
+          for (let d = 1; d <= pDays; d++) {
+            const dow = new Date(py, pmNum - 1, d).getDay();
+            const isWe = (dow === 0 || dow === 6);
+            const v = pByDay[d] || 0;
+            if (isWe) { histWeSum += v; histWeDays++; }
+            else { histWdSum += v; histWdDays++; }
+          }
+        }
+
+        const simpleAvg = spentSoFar / elapsedDays;
+        const wdAvg = curWdDays >= 3
+          ? curWdSum / curWdDays
+          : ((curWdDays + histWdDays > 0) ? (curWdSum + histWdSum) / (curWdDays + histWdDays) : simpleAvg);
+        const weAvg = curWeDays >= 2
+          ? curWeSum / curWeDays
+          : ((curWeDays + histWeDays > 0) ? (curWeSum + histWeSum) / (curWeDays + histWeDays) : wdAvg);
+
+        let cum = spentSoFar;
+        let runoutDay = null;
+        for (let d = elapsedDays + 1; d <= daysInMonth; d++) {
+          const dow = new Date(currentYear, currentMonthIdx, d).getDay();
+          cum += (dow === 0 || dow === 6) ? weAvg : wdAvg;
+          if (runoutDay === null && genBudget > 0 && cum > genBudget) {
+            runoutDay = d;
+          }
+        }
+        const remDays = Math.max(1, daysInMonth - elapsedDays);
+        const avgRemPerDay = (cum - spentSoFar) / remDays;
+        return { projectedTotal: Math.round(cum), avgRemPerDay: Math.round(avgRemPerDay), runoutDay };
+      }
+
       let dailyForecastObj = null;
       const fStrip = document.getElementById("dailyForecastStrip");
       const fLeft = document.getElementById("dailyForecastLeft");
@@ -5365,18 +5426,18 @@
       const elapsedDays = Math.max(1, nowObj.getDate());
       if (isCurMonth && dayVals.length > 0 && dailyChartCat === "all" && (dailyChartMode === "general" || dailyChartMode === "all") && elapsedDays < daysInMonth) {
         if (dailyChartMode === "general" && genSum > 0) {
-          const avgPerDay = genSum / elapsedDays;
-          const projGenMonth = Math.round(avgPerDay * daysInMonth);
+          const fc = calcWeightedProjection(e => e.type === "general", genSum);
+          const projGenMonth = fc.projectedTotal;
           const overBudget = genBudget > 0 && projGenMonth > genBudget;
           const fClr = overBudget ? "#fb7185" : "#10b981";
-          dailyForecastObj = { endVal: Math.round(avgPerDay), endLabel: `คาด ${daysInMonth}`, color: fClr };
+          dailyForecastObj = { endVal: fc.avgRemPerDay, endLabel: `คาด ${daysInMonth}`, color: fClr };
           if (fStrip && fLeft && fRight) {
             fStrip.style.display = "flex";
             fLeft.textContent = `คาดสิ้นเดือน ~${fmtInt(projGenMonth)} ฿`;
             fLeft.style.color = overBudget ? "var(--bad)" : "var(--muted)";
             if (overBudget) {
-              const runoutDay = Math.min(daysInMonth, Math.max(elapsedDays, Math.ceil(genBudget / avgPerDay)));
-              fRight.textContent = `งบอาจหมดวันที่ ${runoutDay}`;
+              const rDay = fc.runoutDay || daysInMonth;
+              fRight.textContent = `งบอาจหมดวันที่ ${rDay}`;
               fRight.style.color = "var(--bad)";
             } else {
               const projSave = Math.round(projectedRemain - Math.max(0, projGenMonth - genSum));
@@ -5385,11 +5446,11 @@
             }
           }
         } else if (dailyChartMode === "all" && totalExp > 0) {
-          const avgVar = (genSum + essSum) / elapsedDays;
-          const projTotal = Math.round(fixedSum + pendingSum + avgVar * daysInMonth);
+          const fcVar = calcWeightedProjection(e => e.type === "general" || e.type === "essential", genSum + essSum);
+          const projTotal = Math.round(fixedSum + pendingSum + fcVar.projectedTotal);
           const projNet = Math.round(salary - projTotal);
           const fClr = projNet < 0 ? "#fb7185" : "#38bdf8";
-          dailyForecastObj = { endVal: Math.round(avgVar), endLabel: `คาด ${daysInMonth}`, color: fClr };
+          dailyForecastObj = { endVal: fcVar.avgRemPerDay, endLabel: `คาด ${daysInMonth}`, color: fClr };
           if (fStrip && fLeft && fRight) {
             fStrip.style.display = "flex";
             fLeft.textContent = `คาดจ่ายรวม ~${fmtInt(projTotal)} ฿`;
