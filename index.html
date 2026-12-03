@@ -4496,7 +4496,17 @@
       setTimeout(() => { el.style.display = "none"; }, 2600);
     }
 
+    function isAuthFlowActive() {
+      if (activeAuthReqId) return true;
+      if (approvedLoginReqId || approvedResetReqId) return true;
+      if (document.getElementById("lineAuthOverlay")?.classList.contains("open")) return true;
+      const pinOpen = document.getElementById("pinModal")?.classList.contains("open");
+      if (pinOpen && ["server_auth", "reset_pin_new1", "reset_pin_new2"].includes(pinFlowMode)) return true;
+      return false;
+    }
+
     function triggerAutoSync() {
+      if (isAuthFlowActive()) return;
       syncDateIfRolledOver();
       if (document.visibilityState !== "visible") return;
       if (!navigator.onLine) { setOnlineStatus(false); return; }
@@ -4557,7 +4567,7 @@
         if (res.status === 401) {
           setOnlineStatus(true);
           localStorage.removeItem(ATE_TOKEN_KEY);
-          openLineAuthGate("");
+          if (!isAuthFlowActive()) openLineAuthGate("");
           return;
         }
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -6541,10 +6551,14 @@
         hiddenSinceAt = Date.now();
         if (hasPendingSave) flushCloudSave();
       } else if (document.visibilityState === "visible") {
-        // หากกำลังรอยืนยันตัวตนจาก LINE (เพิ่งสลับกลับมาจากแอพ LINE) -> ตรวจผลทันที ไม่รีโหลด Splash ทับ!
+        // หากกำลังรอยืนยันตัวตนจาก LINE หรือกำลังกรอก PIN หลังอนุมัติ -> ตรวจผลทันที ไม่รีโหลด Splash หรือซิงก์ทับ!
         if (activeAuthReqId) {
           hiddenSinceAt = 0;
           checkPendingAuthOnce();
+          return;
+        }
+        if (isAuthFlowActive()) {
+          hiddenSinceAt = 0;
           return;
         }
         const awayMs = hiddenSinceAt > 0 ? (Date.now() - hiddenSinceAt) : 0;
@@ -6564,9 +6578,14 @@
     });
     window.addEventListener("focus", () => {
       if (activeAuthReqId) { checkPendingAuthOnce(); return; }
+      if (isAuthFlowActive()) return;
       triggerAutoSync();
     });
-    window.addEventListener("pageshow", triggerAutoSync);
+    window.addEventListener("pageshow", () => {
+      if (activeAuthReqId) { checkPendingAuthOnce(); return; }
+      if (isAuthFlowActive()) return;
+      triggerAutoSync();
+    });
     window.addEventListener("online", () => { setOnlineStatus(true); triggerAutoSync(); });
     window.addEventListener("offline", () => setOnlineStatus(false));
     setInterval(triggerAutoSync, 30000);
