@@ -1114,20 +1114,19 @@
     .ai-user-imgs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 5px; }
     .ai-user-imgs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--glass-stroke); }
 
-    /* Privacy Blur Mode — เบลอเฉพาะ 9 ยอดสำคัญในหน้าแรกเท่านั้น */
-    body.privacy-blur #netRemainVal,
-    body.privacy-blur #pendingProjectedVal,
-    body.privacy-blur #trfSumVal,
-    body.privacy-blur #trfSubVal,
-    body.privacy-blur #cashSumVal,
-    body.privacy-blur #cashSubVal,
-    body.privacy-blur #fixedSumVal,
-    body.privacy-blur #genEssSumVal,
-    body.privacy-blur #budgetLeftText,
-    body.privacy-blur #freeAfterBudgetText,
-    body.privacy-blur #dailySafePill {
-      filter: blur(8px) !important;
-      user-select: none !important;
+    /* Hide Balances Mode (Asterisk Masking replaces CSS blur for crisp iOS banking look) */
+    .profile-saved-badge {
+      display: none; align-items: center; gap: 3px; font-size: 0.68rem; font-weight: 700;
+      color: var(--ok); background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.28);
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .profile-saved-badge.show { display: inline-flex; }
+    input.input-locked {
+      opacity: 0.72; background: var(--pill-bg) !important; cursor: default; pointer-events: none;
+    }
+    .settings-subpage.swiping {
+      box-shadow: -12px 0 36px rgba(0,0,0,0.18);
+      will-change: transform;
     }
 
     /* Security Settings Modal */
@@ -1845,7 +1844,7 @@
                 <div class="settings-ic" style="background:rgba(99,102,241,0.15);color:#6366f1;">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
                 </div>
-                <div class="settings-title" id="lblSetBlurTitle">เบลอยอดหน้าแรก</div>
+                <div class="settings-title" id="lblSetBlurTitle">แสดงยอดเงิน</div>
               </div>
               <div class="settings-right" onclick="event.stopPropagation()">
                 <button type="button" class="ios-switch" id="swSettingsBlur" onclick="togglePrivacyBlur()"></button>
@@ -1995,10 +1994,13 @@
       </div>
 
       <div style="margin-top:10px;">
-        <label for="profileNameInput">ชื่อที่แสดงต้อนรับ</label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:5px;">
+          <label for="profileNameInput" style="margin:0;">ชื่อที่แสดงต้อนรับ</label>
+          <span class="profile-saved-badge" id="profileSavedBadge">✓ บันทึกแล้ว</span>
+        </div>
         <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
           <input type="text" id="profileNameInput" placeholder="เช่น ธวัชชัย" maxlength="32" />
-          <button type="button" class="btn btn-primary" style="height:38px;padding:0 16px;" onclick="saveProfileName()">บันทึก</button>
+          <button type="button" class="btn btn-primary" id="btnProfileNameAction" style="height:38px;padding:0 16px;" onclick="onProfileNameActionClick()">บันทึก</button>
         </div>
       </div>
     </div>
@@ -2012,7 +2014,7 @@
         </div>
       </div>
       <div class="settings-row" onclick="togglePrivacyBlur()">
-        <div class="settings-left"><div class="settings-title">เบลอยอดหน้าแรก</div></div>
+        <div class="settings-left"><div class="settings-title">แสดงยอดเงิน</div></div>
         <div class="settings-right" onclick="event.stopPropagation()">
           <button type="button" class="ios-switch" id="swSubPrivacyBlur" onclick="togglePrivacyBlur()"></button>
         </div>
@@ -2434,7 +2436,7 @@
       </div>
 
       <div class="sec-setting-row">
-        <div class="sec-setting-title">เบลอยอดเงินทั้งหมด</div>
+        <div class="sec-setting-title">แสดงยอดเงิน</div>
         <button type="button" class="ios-switch" id="swPrivacyBlur" onclick="togglePrivacyBlur()"></button>
       </div>
 
@@ -3213,9 +3215,54 @@
       const rmBtn = document.getElementById("btnRemoveAvatar");
       if (rmBtn) rmBtn.style.display = prof.avatar ? "inline-flex" : "none";
       const nameInp = document.getElementById("profileNameInput");
-      if (nameInp && document.activeElement !== nameInp) {
+      if (nameInp && !profileNameEditing) {
         nameInp.value = prof.name;
+        setProfileNameLockUI(Boolean(prof.name), false);
       }
+    }
+
+    let profileNameEditing = false;
+
+    function setProfileNameLockUI(locked, justSaved = false, customMsg = "") {
+      profileNameEditing = !locked;
+      const inp = document.getElementById("profileNameInput");
+      const btn = document.getElementById("btnProfileNameAction");
+      const badge = document.getElementById("profileSavedBadge");
+      if (inp) {
+        inp.readOnly = locked;
+        inp.disabled = locked;
+        inp.classList.toggle("input-locked", locked);
+      }
+      if (btn) {
+        if (locked) {
+          btn.textContent = "แก้ไข";
+          btn.className = "btn";
+        } else {
+          btn.textContent = "บันทึก";
+          btn.className = "btn btn-primary";
+        }
+      }
+      if (badge) {
+        if (customMsg) {
+          badge.textContent = customMsg;
+          badge.classList.add("show");
+        } else if (justSaved || locked) {
+          badge.textContent = "✓ บันทึกแล้ว";
+          badge.classList.add("show");
+        } else {
+          badge.classList.remove("show");
+        }
+      }
+    }
+
+    function onProfileNameActionClick() {
+      const inp = document.getElementById("profileNameInput");
+      if (!profileNameEditing) {
+        setProfileNameLockUI(false, false);
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+        return;
+      }
+      saveProfileName();
     }
 
     function saveProfileName() {
@@ -3225,6 +3272,7 @@
       if (!store.profile || typeof store.profile !== "object") store.profile = { name: "", avatar: "" };
       store.profile.name = newName;
       saveStore(store, true);
+      setProfileNameLockUI(Boolean(newName), true, newName ? "✓ บันทึกแล้ว" : "✓ ล้างชื่อแล้ว");
       renderProfileUI(store);
       showSyncToast(newName ? `บันทึกชื่อ "${newName}" เรียบร้อย` : "ล้างชื่อโปรไฟล์แล้ว");
     }
@@ -3251,6 +3299,8 @@
           store.profile.avatar = dataUrl;
           saveStore(store, true);
           renderProfileUI(store);
+          const badge = document.getElementById("profileSavedBadge");
+          if (badge) { badge.textContent = "✓ อัปเดตรูปแล้ว"; badge.classList.add("show"); }
           showSyncToast("อัปเดตรูปโปรไฟล์เรียบร้อย");
         };
         img.src = String(reader.result || "");
@@ -3265,15 +3315,19 @@
       store.profile.avatar = "";
       saveStore(store, true);
       renderProfileUI(store);
+      const badge = document.getElementById("profileSavedBadge");
+      if (badge) { badge.textContent = "✓ ลบรูปแล้ว"; badge.classList.add("show"); }
       showSyncToast("ลบรูปโปรไฟล์แล้ว");
     }
 
     function applyPrivacyBlurUI() {
       const sec = getSecurityConfig();
+      const showBalances = !sec.privacyBlur;
       document.body.classList.toggle("privacy-blur", Boolean(sec.privacyBlur));
+      // สวิตช์ "แสดงยอดเงิน": เปิด (สีเขียว) = แสดงยอดจริง, ปิด (สีเทา) = ซ่อนเป็นดอกจัน ******
       ["swPrivacyBlur", "swSettingsBlur", "swSubPrivacyBlur"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) el.classList.toggle("on", Boolean(sec.privacyBlur));
+        if (el) el.classList.toggle("on", showBalances);
       });
       ["swAppLock", "swSubAppLock"].forEach(id => {
         const el = document.getElementById(id);
@@ -3292,12 +3346,12 @@
 
     function togglePrivacyBlur() {
       const store = loadStore();
-      renderProfileUI(store);
       const sec = getSecurityConfig(store);
       sec.privacyBlur = !sec.privacyBlur;
       saveStore(store, true);
       applyPrivacyBlurUI();
-      showSyncToast(sec.privacyBlur ? "เบลอยอดเงินทั้งหมดแล้ว" : "แสดงยอดเงินตามปกติแล้ว");
+      render();
+      showSyncToast(sec.privacyBlur ? "ซ่อนยอดเงินหน้าแรกเป็น ****** แล้ว" : "แสดงยอดเงินตามปกติแล้ว");
     }
 
     function toggleAppLockSwitch() {
@@ -4053,6 +4107,7 @@
       const swTh = document.getElementById("swSettingsTheme");
       if (swTh) swTh.classList.toggle("on", document.body.classList.contains("dark"));
       const st = loadStore();
+      if (sub === "security") profileNameEditing = false;
       renderProfileUI(st);
       const bcEl = document.getElementById("settingsBillsCount");
       if (bcEl) bcEl.textContent = String((st.fixedPlans || []).length);
@@ -6299,7 +6354,7 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:6px;flex-shrink:0;">
                   ${item.time ? `<span class="num" style="font-size:0.65rem;color:var(--muted);">${escapeHtml(item.time)}</span>` : ""}
-                  <span class="num" style="font-size:0.79rem;font-weight:700;">-${fmtInt(item.amount)} ฿</span>
+                  <span class="num recent-amt" style="font-size:0.79rem;font-weight:700;">-${fmtInt(item.amount)} ฿</span>
                 </div>
               </div>
             `;
@@ -6451,6 +6506,33 @@
       }
 
       drawStockChart("dailyChart", dayVals, daysSorted.map(d => `${parseInt(d, 10)}`), dailyColor, dailyForecastObj);
+
+      // หากปิดสวิตช์ "แสดงยอดเงิน" -> เปลี่ยนทุกยอดเงินในหน้าแรกเป็นดอกจัน (******) แทนการเบลอ
+      if (getSecurityConfig(store).privacyBlur) {
+        const maskNums = s => String(s || "").replace(/[+\-~]?\d[\d,\.]*(?:[kKmM])?/g, "****");
+        const setMask = (id, maskedVal) => {
+          const el = document.getElementById(id);
+          if (el && el.textContent.trim()) el.textContent = maskedVal;
+        };
+        setMask("netRemainVal", "****** ฿");
+        setMask("pendingProjectedVal", "**** ฿");
+        setMask("dailyTotalSub", "**** ฿");
+        setMask("trfSumVal", "****** ฿");
+        setMask("cashSumVal", "**** ฿");
+        setMask("fixedSumVal", "****** ฿");
+        setMask("genEssSumVal", "*** / *** ฿");
+        ["trfSubVal", "cashSubVal"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = el.innerHTML.replace(/>([^<]*\d[^<]*)</g, (m, txt) => `>${txt.replace(/\d[\d,\.]*(?:[kKmM])?/g, "***")}<`);
+        });
+        ["budgetLeftText", "freeAfterBudgetText", "dailySafePill", "dailyForecastLeft", "dailyForecastRight"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el && el.textContent.trim()) el.textContent = maskNums(el.textContent);
+        });
+        document.querySelectorAll("#homeRecentList .recent-amt").forEach(el => {
+          el.textContent = "-*** ฿";
+        });
+      }
 
       // Update Minimalist History Month/Range Pill + Heatmap Calendar
       const histLabelEl = document.getElementById("monthLabelHistory");
@@ -6803,6 +6885,81 @@
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });
     }
+
+    // Native iOS Left-Edge Swipe-Right-to-Go-Back Gesture on Settings Sub-Pages
+    (function setupIosEdgeSwipeBack() {
+      const subIds = ["settingsSubSecurity", "settingsSubBills", "settingsSubRules", "settingsSubBackup"];
+      subIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        let tracking = false, dragging = false, startX = 0, startY = 0, startTime = 0, lastDx = 0;
+
+        el.addEventListener("touchstart", e => {
+          if (!el.classList.contains("open") || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          if (t.clientX <= 42) {
+            tracking = true;
+            dragging = false;
+            startX = t.clientX;
+            startY = t.clientY;
+            startTime = Date.now();
+            lastDx = 0;
+          }
+        }, { passive: true });
+
+        el.addEventListener("touchmove", e => {
+          if (!tracking || e.touches.length !== 1) return;
+          const t = e.touches[0];
+          const dx = t.clientX - startX;
+          const dy = t.clientY - startY;
+          if (!dragging) {
+            if (Math.abs(dy) > Math.abs(dx) * 1.15 && Math.abs(dy) > 10) {
+              tracking = false;
+              return;
+            }
+            if (dx > 10) {
+              dragging = true;
+              el.classList.add("swiping");
+              el.style.transition = "none";
+            }
+          }
+          if (dragging && dx >= 0) {
+            lastDx = dx;
+            el.style.transform = `translateX(${dx}px)`;
+          }
+        }, { passive: true });
+
+        const finishSwipe = () => {
+          if (!tracking) return;
+          tracking = false;
+          if (!dragging) return;
+          dragging = false;
+          const dt = Math.max(1, Date.now() - startTime);
+          const velocity = lastDx / dt;
+          const shouldClose = lastDx > 85 || (velocity > 0.35 && lastDx > 36);
+          el.style.transition = "transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)";
+          if (shouldClose) {
+            el.style.transform = "translateX(100%)";
+            setTimeout(() => {
+              el.classList.remove("swiping", "open");
+              el.style.transition = "";
+              el.style.transform = "";
+              currentSettingsSub = "menu";
+            }, 195);
+          } else {
+            el.style.transform = "translateX(0px)";
+            setTimeout(() => {
+              el.classList.remove("swiping");
+              el.style.transition = "";
+              el.style.transform = "";
+            }, 205);
+          }
+        };
+
+        el.addEventListener("touchend", finishSwipe, { passive: true });
+        el.addEventListener("touchcancel", finishSwipe, { passive: true });
+      });
+    })();
 
     (function init() {
       setOnlineStatus(navigator.onLine);
