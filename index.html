@@ -3222,6 +3222,18 @@
     }
 
     let profileNameEditing = false;
+    let profileSavedBadgeTimer = null;
+
+    function flashProfileSavedBadge(msg = "✓ บันทึกแล้ว") {
+      const badge = document.getElementById("profileSavedBadge");
+      if (!badge) return;
+      clearTimeout(profileSavedBadgeTimer);
+      badge.textContent = msg;
+      badge.classList.add("show");
+      profileSavedBadgeTimer = setTimeout(() => {
+        badge.classList.remove("show");
+      }, 2200);
+    }
 
     function setProfileNameLockUI(locked, justSaved = false, customMsg = "") {
       profileNameEditing = !locked;
@@ -3242,16 +3254,11 @@
           btn.className = "btn btn-primary";
         }
       }
-      if (badge) {
-        if (customMsg) {
-          badge.textContent = customMsg;
-          badge.classList.add("show");
-        } else if (justSaved || locked) {
-          badge.textContent = "✓ บันทึกแล้ว";
-          badge.classList.add("show");
-        } else {
-          badge.classList.remove("show");
-        }
+      if (justSaved || customMsg) {
+        flashProfileSavedBadge(customMsg || "✓ บันทึกแล้ว");
+      } else if (!locked && badge) {
+        clearTimeout(profileSavedBadgeTimer);
+        badge.classList.remove("show");
       }
     }
 
@@ -3299,8 +3306,7 @@
           store.profile.avatar = dataUrl;
           saveStore(store, true);
           renderProfileUI(store);
-          const badge = document.getElementById("profileSavedBadge");
-          if (badge) { badge.textContent = "✓ อัปเดตรูปแล้ว"; badge.classList.add("show"); }
+          flashProfileSavedBadge("✓ อัปเดตรูปแล้ว");
           showSyncToast("อัปเดตรูปโปรไฟล์เรียบร้อย");
         };
         img.src = String(reader.result || "");
@@ -3315,8 +3321,7 @@
       store.profile.avatar = "";
       saveStore(store, true);
       renderProfileUI(store);
-      const badge = document.getElementById("profileSavedBadge");
-      if (badge) { badge.textContent = "✓ ลบรูปแล้ว"; badge.classList.add("show"); }
+      flashProfileSavedBadge("✓ ลบรูปแล้ว");
       showSyncToast("ลบรูปโปรไฟล์แล้ว");
     }
 
