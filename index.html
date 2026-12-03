@@ -2304,8 +2304,8 @@
       </div>
 
       <div id="lineAuthWaitBox" style="display:none;">
-        <div class="line-wait-pulse">● กำลังรอการกดยืนยันในแชท LINE...</div>
-        <button type="button" class="btn-line-green" style="height:44px;font-size:0.84rem;margin-bottom:8px;" onclick="openLineAppLink()">
+        <div class="line-wait-pulse" id="lineAuthWaitPulse">● กำลังรอการกดยืนยันในแชท LINE...</div>
+        <button type="button" class="btn-line-green" id="btnOpenLineWait" style="height:44px;font-size:0.84rem;margin-bottom:8px;" onclick="openLineAppLink()">
           เปิดแชท LINE เพื่อกดอนุญาต
         </button>
         <button type="button" class="btn" style="width:100%;height:36px;font-size:0.75rem;" onclick="cancelLineAuthFlow()">ยกเลิก</button>
@@ -2336,9 +2336,9 @@
       <div class="pin-wait-box" id="pinResetWaitBox">
         <div class="line-wait-pulse" style="margin-bottom:8px;">● รอยืนยันในแชท LINE...</div>
         <div style="font-size:0.71rem;color:var(--muted);margin-bottom:10px;line-height:1.45;">
-          กด <b>"ใช่ ตั้งรหัสใหม่"</b> ในแชท LINE เพื่อตั้งรหัส PIN ใหม่บนหน้าจอนี้ทันที
+          กด <b>"ใช่ ตั้งใหม่"</b> ในแชท LINE เพื่อตั้งรหัส PIN ใหม่บนหน้าจอนี้ทันที
         </div>
-        <button type="button" class="btn-line-green" style="height:38px;font-size:0.78rem;margin-bottom:7px;" onclick="openLineAppLink()">เปิดแชท LINE</button>
+        <button type="button" class="btn-line-green" id="btnOpenLinePinWait" style="height:38px;font-size:0.78rem;margin-bottom:7px;" onclick="openLineAppLink()">เปิดแชท LINE</button>
         <button type="button" class="btn" style="width:100%;height:34px;font-size:0.72rem;" onclick="cancelPinResetWait()">กลับไปกรอกรหัสเดิม</button>
       </div>
 
@@ -3433,7 +3433,7 @@
     }
 
     function isMobileDevice() {
-      return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+      return /iPhone|iPod|Android/i.test(navigator.userAgent || "");
     }
 
     function openLineAppLink(forceUniversal = false) {
@@ -3515,14 +3515,22 @@
         if (idleBox) idleBox.style.display = "none";
         if (waitBox) waitBox.style.display = "block";
         const isMob = isMobileDevice();
+        const openLineBtn = document.getElementById("btnOpenLineWait");
+        if (openLineBtn) openLineBtn.style.display = isMob ? "inline-flex" : "none";
+        const pulseEl = document.getElementById("lineAuthWaitPulse");
+        if (pulseEl) {
+          pulseEl.textContent = isMob
+            ? "● กำลังรอการกดยืนยันในแชท LINE..."
+            : "● ส่งคำขอเข้า LINE มือถือของคุณแล้ว...";
+        }
         if (stEl) {
           stEl.style.color = "var(--muted)";
           stEl.textContent = isMob
             ? "กด 'อนุญาต' ในแชท LINE แล้วปัดกลับมาหน้านี้จะเด้งไปกรอกรหัสอัตโนมัติ"
-            : "ส่งคำขอไปที่ LINE มือถือของคุณแล้ว กด 'อนุญาต' แล้วหน้านี้จะไปกรอกรหัสให้อัตโนมัติ";
+            : "แตะปุ่ม 'อนุญาต' ในแชท LINE บนมือถือ หน้าจอคอมนี้จะเด้งไปกรอกรหัส PIN เองอัตโนมัติ";
         }
         startAuthPolling(data.reqId, "login");
-        // มือถือ: เด้งเข้าแอพ LINE ตรงๆ ไม่ผ่าน Safari คั่นกลาง | คอม: รอรับค่าอยู่หน้านี้เลยไม่เด้งหนี!
+        // มือถือ: เด้งเข้าแอพ LINE ตรงๆ ไม่ผ่าน Safari คั่นกลาง | คอม: ค้างรอรับค่าอยู่หน้านี้เลยไม่เปิด line.me!
         if (isMob) {
           setTimeout(() => { openLineAppLink(false); }, 200);
         }
@@ -3544,8 +3552,9 @@
       const reqId = activeAuthReqId;
       const reqType = activeAuthReqType;
       try {
-        const res = await fetch(AI_URL, {
+        const res = await fetch(AI_URL + "?t=" + Date.now(), {
           method: "POST",
+          cache: "no-store",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ action: "web_check_auth", reqId })
         });
@@ -3698,6 +3707,8 @@
           if (forgotBtn) forgotBtn.style.display = "none";
           if (waitBox) waitBox.classList.add("open");
           if (errEl) errEl.textContent = "";
+          const pinOpenLineBtn = document.getElementById("btnOpenLinePinWait");
+          if (pinOpenLineBtn) pinOpenLineBtn.style.display = isMobileDevice() ? "inline-flex" : "none";
           startAuthPolling(data.reqId, "reset_pin");
           if (isMobileDevice()) {
             setTimeout(() => { openLineAppLink(false); }, 200);
