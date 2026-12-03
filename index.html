@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="ATE Budget" />
   <meta name="theme-color" content="#060a12" id="metaThemeColor" />
   <title>ATE Budget</title>
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
-  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+  <link rel="manifest" href="manifest.json?v=w3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=w3" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="icon-180.png?v=w3" />
   <style>
     :root {
       --bg: #eef3f9;
@@ -175,13 +175,26 @@
     }
     .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
     .brand-mark {
-      width: 32px; height: 32px; border-radius: 10px;
-      overflow: hidden; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.16);
-      border: 1px solid var(--glass-border); flex-shrink: 0; background: #08101f;
+      width: 34px; height: 34px; border-radius: 0;
+      overflow: visible; box-shadow: none;
+      border: none; flex-shrink: 0; background: transparent;
+      display: flex; align-items: center; justify-content: center;
     }
-    .brand-mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .brand-title-row { display: flex; align-items: center; gap: 6px; }
+    .brand-mark img {
+      width: 100%; height: 100%; object-fit: contain; display: block;
+      filter: drop-shadow(0 3px 8px rgba(14, 165, 233, 0.22));
+    }
+    .brand-title-row { display: flex; align-items: center; gap: 5px; }
     .brand-title { font-size: 0.96rem; font-weight: 800; margin: 0; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-ai-badge {
+      display: inline-flex; align-items: center; gap: 1px;
+      padding: 1.5px 5.5px 1.5px 6px; border-radius: 999px;
+      font-size: 0.6rem; font-weight: 800; letter-spacing: 0.02em; line-height: 1.1;
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(16, 185, 129, 0.22));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+    .brand-ai-badge svg { width: 8px; height: 8px; flex-shrink: 0; }
     .led {
       width: 7px; height: 7px; border-radius: 50%;
       background: var(--ok); box-shadow: 0 0 8px var(--ok); flex-shrink: 0;
@@ -746,64 +759,169 @@
     }
     .remember-box input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; flex-shrink: 0; }
 
-    /* iOS 27 Glass 6-Digit PIN Modal */
+    /* iOS 27 Native iPhone Passcode Screen (Full-Screen Liquid Glass) */
+    .ios-passcode-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+      background: rgba(8, 13, 25, 0.76);
+      -webkit-backdrop-filter: blur(42px) saturate(185%);
+      backdrop-filter: blur(42px) saturate(185%);
+      animation: fadePasscodeIn 0.22s ease;
+    }
+    body:not(.dark) .ios-passcode-overlay {
+      background: rgba(226, 234, 246, 0.78);
+    }
+    .ios-passcode-overlay.open { display: flex; }
+    @keyframes fadePasscodeIn {
+      from { opacity: 0; transform: scale(1.02); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .ios-passcode-inner {
+      width: 100%;
+      max-width: 300px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    .ios-lock-glyph {
+      color: var(--text);
+      opacity: 0.9;
+      margin-bottom: 12px;
+    }
+    .ios-passcode-title {
+      font-size: 1.18rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .ios-passcode-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      min-height: 18px;
+      margin-bottom: 16px;
+    }
     .pin-dots {
       display: flex;
       justify-content: center;
-      gap: 12px;
-      margin: 14px 0 8px;
+      gap: 16px;
+      margin: 2px 0 12px;
     }
     .pin-dot {
       width: 13px;
       height: 13px;
       border-radius: 50%;
-      border: 1.5px solid var(--muted);
+      border: 1.5px solid rgba(255, 255, 255, 0.65);
       background: transparent;
-      transition: all 0.14s ease;
+      transition: all 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    body:not(.dark) .pin-dot {
+      border-color: rgba(15, 23, 42, 0.45);
     }
     .pin-dot.filled {
-      border-color: var(--accent);
-      background: var(--accent);
-      box-shadow: 0 0 10px var(--accent-soft);
-      transform: scale(1.1);
+      border-color: #ffffff;
+      background: #ffffff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.45);
+      transform: scale(1.06);
+    }
+    body:not(.dark) .pin-dot.filled {
+      border-color: #0f172a;
+      background: #0f172a;
+      box-shadow: 0 0 8px rgba(15, 23, 42, 0.2);
     }
     .pin-err {
       text-align: center;
       min-height: 18px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.74rem;
+      font-weight: 600;
       color: var(--bad);
-      margin-bottom: 10px;
+      margin-bottom: 18px;
     }
     .pin-pad {
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      max-width: 260px;
-      margin: 0 auto 6px;
+      grid-template-columns: repeat(3, 74px);
+      justify-content: center;
+      gap: 15px 22px;
+      margin: 0 auto;
     }
     .pin-key {
-      height: 52px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-stroke);
-      background: var(--glass-sub);
-      color: var(--text);
-      font-family: inherit;
-      font-size: 1.25rem;
-      font-weight: 700;
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 8px 20px rgba(0, 0, 0, 0.18);
+      -webkit-backdrop-filter: blur(18px);
+      backdrop-filter: blur(18px);
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", sans-serif;
       cursor: pointer;
-      display: grid;
-      place-items: center;
-      transition: transform 0.1s, background-color 0.12s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      transition: transform 0.1s ease, background-color 0.14s ease;
+      -webkit-tap-highlight-color: transparent;
+      padding: 0;
     }
-    .pin-key:active { transform: scale(0.92); background: var(--accent-soft); color: var(--accent); }
-    .pin-key.pin-fn { font-size: 0.82rem; font-weight: 700; color: var(--muted); background: transparent; border-color: transparent; }
+    body:not(.dark) .pin-key {
+      background: rgba(255, 255, 255, 0.62);
+      border-color: rgba(255, 255, 255, 0.9);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 6px 16px rgba(15, 23, 42, 0.08);
+      color: #0f172a;
+    }
+    .pin-key-num {
+      font-size: 1.9rem;
+      font-weight: 400;
+      letter-spacing: -0.02em;
+    }
+    .pin-key-sub {
+      font-size: 0.54rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      opacity: 0.72;
+      margin-top: 3px;
+      min-height: 9px;
+    }
+    .pin-key:active {
+      transform: scale(0.93);
+      background: rgba(255, 255, 255, 0.34);
+    }
+    body:not(.dark) .pin-key:active {
+      background: rgba(15, 23, 42, 0.14);
+    }
+    .pin-key.pin-fn {
+      background: transparent !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    body:not(.dark) .pin-key.pin-fn {
+      color: rgba(15, 23, 42, 0.82);
+    }
+    .pin-key.pin-fn:active {
+      opacity: 0.5;
+      transform: scale(0.95);
+    }
     @keyframes shakeX {
       0%, 100% { transform: translateX(0); }
-      20%, 60% { transform: translateX(-7px); }
-      40%, 80% { transform: translateX(7px); }
+      18%, 54% { transform: translateX(-9px); }
+      36%, 72% { transform: translateX(9px); }
     }
-    .shake { animation: shakeX 0.32s ease; }
+    .shake { animation: shakeX 0.34s ease; }
 
     /* iOS 27 Native Banking Splash Screen */
     .splash-overlay {
@@ -842,9 +960,9 @@
       height: 84px;
       border-radius: 22px;
       overflow: hidden;
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.45), var(--glass-highlight);
-      background: #08101f;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.32), var(--glass-highlight);
+      background: #ffffff;
       margin-bottom: 16px;
       animation: splashIconIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -996,37 +1114,30 @@
     .ai-user-imgs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 5px; }
     .ai-user-imgs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--glass-stroke); }
 
-    /* Privacy Blur Mode */
+    /* Full Privacy Blur Mode — เบลอยอดเงินทั้งหมดทุกหน้าในแอพ (แคปจอหรือโชว์คนอื่นได้สบาย!) */
     body.privacy-blur .hero-remain,
-    body.privacy-blur .split-val,
-    body.privacy-blur .tx-amt,
     body.privacy-blur .hero-stat-val,
-    body.privacy-blur .recent-mini-row .num,
+    body.privacy-blur .donut-pct,
+    body.privacy-blur .split-val,
     body.privacy-blur .split-sub,
+    body.privacy-blur .tx-amt,
+    body.privacy-blur .recent-mini-row .num,
+    body.privacy-blur #dailySafePill,
     body.privacy-blur #dailyBudgetSubLine,
-    body.privacy-blur #dailySafePill {
+    body.privacy-blur #dailyTotalSub,
+    body.privacy-blur #dailyTrendBadge,
+    body.privacy-blur #monthlyTrendBadge,
+    body.privacy-blur .chart-tooltip,
+    body.privacy-blur #searchSummaryPill,
+    body.privacy-blur #analyticsBudgetSummary,
+    body.privacy-blur .cat-head-right .num,
+    body.privacy-blur #aiInsightText,
+    body.privacy-blur #planList .num,
+    body.privacy-blur .schedule-amt-input,
+    body.privacy-blur #incomeList .num,
+    body.privacy-blur #incomeTotalBadge {
       filter: blur(8px) !important;
-      user-select: none;
-    }
-
-    /* Full-Screen iOS 27 App Lock Overlay */
-    .applock-overlay {
-      position: fixed; inset: 0; z-index: 9500; display: none;
-      flex-direction: column; align-items: center; justify-content: center;
-      padding: 24px 20px; background: rgba(6, 11, 22, 0.92);
-      -webkit-backdrop-filter: blur(32px) saturate(160%);
-      backdrop-filter: blur(32px) saturate(160%);
-    }
-    .applock-overlay.open { display: flex; }
-    .applock-card {
-      width: 100%; max-width: 330px; padding: 22px 18px 18px; border-radius: 28px;
-      background: var(--glass); border: 1px solid var(--glass-stroke);
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); text-align: center;
-    }
-    .applock-icon {
-      width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 10px;
-      background: var(--accent-soft); border: 1px solid rgba(56,189,248,0.3);
-      color: var(--accent); display: flex; align-items: center; justify-content: center;
+      user-select: none !important;
     }
 
     /* Security Settings Modal */
@@ -1054,44 +1165,14 @@
   <div class="splash-overlay" id="appSplash">
     <div class="splash-glow"></div>
     <div class="splash-icon-box">
-      <img src="icon-180.png" alt="ATE Budget" onerror="this.style.display='none'" />
+      <img src="icon-180.png?v=w3" alt="ATE Budget" onerror="this.style.display='none'" />
     </div>
-    <div class="splash-title">ATE Budget</div>
+    <div class="splash-title" style="display:flex;align-items:center;gap:6px;">
+      <span>ATE Budget</span>
+      <span class="brand-ai-badge" style="font-size:0.68rem;padding:2px 7px;">AI<svg viewBox="0 0 24 24" fill="currentColor" style="width:9px;height:9px;"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg></span>
+    </div>
     <div class="splash-status" id="splashStatus">กำลังซิงค์ข้อมูลล่าสุด...</div>
     <div class="splash-track"><div class="splash-bar"></div></div>
-  </div>
-
-  <!-- FULL-SCREEN IOS 27 APP LOCK OVERLAY -->
-  <div class="applock-overlay" id="appLockOverlay">
-    <div class="applock-card">
-      <div class="applock-icon">
-        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="11" width="18" height="11" rx="2" />
-          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
-        </svg>
-      </div>
-      <div style="font-size:1rem;font-weight:800;letter-spacing:-0.01em;">ATE Budget ถูกล็อกอยู่</div>
-      <div class="tx-meta" style="margin:4px 0 12px;">กรอกรหัสเข้าแอพ 6 หลักเพื่อเข้าใช้งาน</div>
-      <div class="pin-dots" id="appLockDotsWrap">
-        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
-        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
-      </div>
-      <div class="pin-err" id="appLockErrMsg"></div>
-      <div class="pin-pad">
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('1')">1</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('2')">2</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('3')">3</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('4')">4</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('5')">5</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('6')">6</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('7')">7</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('8')">8</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('9')">9</button>
-        <button type="button" class="pin-key pin-fn" onclick="clearAppLockInput()">ล้าง</button>
-        <button type="button" class="pin-key num" onclick="pressAppLockKey('0')">0</button>
-        <button type="button" class="pin-key pin-fn" onclick="backspaceAppLockKey()">⌫</button>
-      </div>
-    </div>
   </div>
 
   <div class="ambient-bg">
@@ -1107,11 +1188,12 @@
       <div class="header">
         <div class="brand">
           <div class="brand-mark">
-            <img src="icon-180.png" alt="ATE" onerror="this.style.display='none'" />
+            <img src="brand-logo-float.png?v=w3" alt="ATE" onerror="this.style.display='none'" />
           </div>
           <div>
             <div class="brand-title-row">
               <h1 class="brand-title">ATE Budget</h1>
+              <span class="brand-ai-badge">AI<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2z"/></svg></span>
               <span class="led" id="statusDot"></span>
             </div>
             <div class="brand-sub" id="brandSub">สมาร์ทวอลเล็ตอัตโนมัติ</div>
@@ -1726,15 +1808,17 @@
     </div>
   </div>
 
-  <!-- MODAL 4: 6-DIGIT PIN LOCK FOR INCOME PRIVACY -->
-  <div class="modal-bg" id="pinModal" onclick="if(event.target===this) closePinModal()">
-    <div class="modal-box" style="text-align:center;">
-      <div class="sheet-handle"></div>
-      <div class="modal-head">
-        <span class="sec-title" id="lblPinTitle">ใส่รหัสผ่าน 6 หลัก</span>
-        <button class="btn-xs" id="btnClosePin" onclick="closePinModal()">ปิด</button>
+  <!-- MODAL 4: IOS 27 NATIVE IPHONE PASSCODE SCREEN (UNIFIED APP LOCK + INCOME PIN) -->
+  <div class="ios-passcode-overlay" id="pinModal">
+    <div class="ios-passcode-inner">
+      <div class="ios-lock-glyph">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="11" width="16" height="10" rx="2.5" />
+          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+        </svg>
       </div>
-      <div class="tx-meta" id="lblPinSub">กรอกรหัสเพื่อดูและจัดการรายรับเดือนนี้</div>
+      <div class="ios-passcode-title" id="lblPinTitle">ใส่รหัสผ่าน</div>
+      <div class="ios-passcode-sub" id="lblPinSub">กรอกรหัสผ่าน 6 หลัก</div>
 
       <div class="pin-dots" id="pinDotsWrap">
         <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
@@ -1743,18 +1827,18 @@
       <div class="pin-err" id="pinErrMsg"></div>
 
       <div class="pin-pad">
-        <button type="button" class="pin-key num" onclick="pressPinKey('1')">1</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('2')">2</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('3')">3</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('4')">4</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('5')">5</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('6')">6</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('7')">7</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('8')">8</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('9')">9</button>
-        <button type="button" class="pin-key pin-fn" id="btnPinClear" onclick="clearPinInput()">ล้าง</button>
-        <button type="button" class="pin-key num" onclick="pressPinKey('0')">0</button>
-        <button type="button" class="pin-key pin-fn" onclick="backspacePinKey()">⌫</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('1')"><span class="pin-key-num">1</span><span class="pin-key-sub">&nbsp;</span></button>
+        <button type="button" class="pin-key" onclick="pressPinKey('2')"><span class="pin-key-num">2</span><span class="pin-key-sub">ABC</span></button>
+        <button type="button" class="pin-key" onclick="pressPinKey('3')"><span class="pin-key-num">3</span><span class="pin-key-sub">DEF</span></button>
+        <button type="button" class="pin-key" onclick="pressPinKey('4')"><span class="pin-key-num">4</span><span class="pin-key-sub">GHI</span></button>
+        <button type="button" class="pin-key" onclick="pressPinKey('5')"><span class="pin-key-num">5</span><span class="pin-key-sub">JKL</span></button>
+        <button type="button" class="pin-key" onclick="pressPinKey('6')"><span class="pin-key-num">6</span><span class="pin-key-sub">MNO</span></button>
+        <button type="button" class="pin-key" onclick="pressPinKey('7')"><span class="pin-key-num">7</span><span class="pin-key-sub">PQRS</span></button>
+        <button type="button" class="pin-key" onclick="pressPinKey('8')"><span class="pin-key-num">8</span><span class="pin-key-sub">TUV</span></button>
+        <button type="button" class="pin-key" onclick="pressPinKey('9')"><span class="pin-key-num">9</span><span class="pin-key-sub">WXYZ</span></button>
+        <button type="button" class="pin-key pin-fn" id="btnPinCancel" onclick="closePinModal()">ยกเลิก</button>
+        <button type="button" class="pin-key" onclick="pressPinKey('0')"><span class="pin-key-num">0</span></button>
+        <button type="button" class="pin-key pin-fn" id="btnPinDelete" onclick="backspacePinKey()">ลบ</button>
       </div>
     </div>
   </div>
@@ -1825,42 +1909,28 @@
     </div>
   </div>
 
-  <!-- MODAL 7: SECURITY & PRIVACY SETTINGS -->
+  <!-- MODAL 7: SECURITY & PRIVACY SETTINGS (MINIMAL) -->
   <div class="modal-bg" id="securityModal" onclick="if(event.target===this) closeSecurityModal()">
     <div class="modal-box">
       <div class="sheet-handle"></div>
       <div class="modal-head">
-        <span class="sec-title">🛡️ ความปลอดภัยและความเป็นส่วนตัว</span>
+        <span class="sec-title">🛡️ ความปลอดภัย</span>
         <button class="btn-xs" onclick="closeSecurityModal()">ปิด</button>
       </div>
 
       <div class="sec-setting-row">
-        <div>
-          <div class="sec-setting-title">โหมดพรางตัวเลข (Privacy Blur)</div>
-          <div class="sec-setting-sub">เบลอยอดเงินบนหน้าจอ ป้องกันคนข้างๆ แอบมอง</div>
-        </div>
+        <div class="sec-setting-title">เบลอยอดเงินทั้งหมด</div>
         <button type="button" class="ios-switch" id="swPrivacyBlur" onclick="togglePrivacyBlur()"></button>
       </div>
 
       <div class="sec-setting-row">
-        <div>
-          <div class="sec-setting-title">ล็อกหน้าแอพเมื่อเข้าใช้งาน</div>
-          <div class="sec-setting-sub">ใช้รหัสเข้าแอพ 6 หลัก (แยกต่างหากจากรหัสดูรายรับ)</div>
-        </div>
+        <div class="sec-setting-title">ล็อกหน้าแอพ</div>
         <button type="button" class="ios-switch" id="swAppLock" onclick="toggleAppLockSwitch()"></button>
       </div>
 
-      <div style="display:flex;gap:7px;margin-bottom:12px;">
-        <button type="button" class="btn" id="btnChangeAppPin" style="flex:1;font-size:0.74rem;" onclick="startChangeAppPin()">เปลี่ยนรหัสเข้าแอพ</button>
-        <button type="button" class="btn" id="btnLockAppNow" style="flex:1;font-size:0.74rem;color:var(--accent);border-color:rgba(56,189,248,0.35);" onclick="lockAppNow()">ล็อกหน้าแอพทันที</button>
-      </div>
-
-      <div class="sec-setting-row" style="margin-bottom:0;">
-        <div>
-          <div class="sec-setting-title">รหัสล็อกยอดรายรับ (แยกอิสระ)</div>
-          <div class="sec-setting-sub">ใช้ปลดล็อกดู/แก้ไขเงินเดือนและรายรับเสริม</div>
-        </div>
-        <button type="button" class="btn-xs" style="padding:6px 10px;color:var(--ok);border-color:rgba(16,185,129,0.35);" onclick="startChangeIncomePin()">เปลี่ยนรหัส</button>
+      <div style="display:flex;gap:7px;margin-top:6px;">
+        <button type="button" class="btn" style="flex:1;font-size:0.75rem;" onclick="startChangeUnifiedPin()">เปลี่ยนรหัส 6 หลัก</button>
+        <button type="button" class="btn" style="flex:1;font-size:0.75rem;color:var(--accent);border-color:rgba(56,189,248,0.35);" onclick="lockAppNow()">ล็อกทันที</button>
       </div>
     </div>
   </div>
@@ -2436,15 +2506,12 @@
       showSyncToast(t("toastSavedBudget"));
     }
 
-    // ระบบความปลอดภัย 2 ชั้น (รหัสล็อกหน้าแอพ + รหัสดูรายรับ แยกอิสระ เปลี่ยนได้ตลอด + Privacy Blur)
+    // ระบบความปลอดภัยแบบรหัสผ่าน 6 หลักตัวเดียว (ใช้ทั้งล็อกหน้าแอพ + ล็อกยอดรายรับ) + ล็อกทันทีทุกครั้งที่โหลดแอพใหม่ + โหมดเบลอยอดเงินทั้งหมด
     const LOCK_SVG = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-    const AUTO_LOCK_MS = 5 * 60 * 1000;
-    const SPLASH_RELOAD_AWAY_MS = 30 * 1000;
-    const DEFAULT_INCOME_PIN_HASH = "3057637597"; // hash("ate::787898::pin")
+    const SPLASH_RELOAD_AWAY_MS = 30 * 1000;   // ปัดหน้าแอปออกเกิน 30 วินาที -> กลับมาขึ้นหน้าโหลด + ล็อกรหัสใหม่ทันที!
+    const DEFAULT_PIN_HASH = "3057637597";     // hash("ate::787898::pin")
     let incomeUnlocked = false;
-    let appLockedState = false;
     let pinBuffer = "";
-    let appLockPinBuffer = "";
     let pinFlowMode = "income_unlock";
     let pinTempNew = "";
     let lastActivityAt = Date.now();
@@ -2461,9 +2528,10 @@
     function getSecurityConfig(storeObj) {
       const st = storeObj || loadStore();
       if (!st.security || typeof st.security !== "object") st.security = {};
-      if (!st.security.incomePinHash) st.security.incomePinHash = DEFAULT_INCOME_PIN_HASH;
+      if (!st.security.pinHash) {
+        st.security.pinHash = st.security.incomePinHash || DEFAULT_PIN_HASH;
+      }
       if (st.security.appLockEnabled === undefined) st.security.appLockEnabled = false;
-      if (!st.security.appPinHash) st.security.appPinHash = "";
       if (st.security.privacyBlur === undefined) st.security.privacyBlur = false;
       return st.security;
     }
@@ -2474,12 +2542,7 @@
       const swP = document.getElementById("swPrivacyBlur");
       if (swP) swP.classList.toggle("on", Boolean(sec.privacyBlur));
       const swA = document.getElementById("swAppLock");
-      if (swA) swA.classList.toggle("on", Boolean(sec.appLockEnabled && sec.appPinHash));
-      const btnChg = document.getElementById("btnChangeAppPin");
-      const btnNow = document.getElementById("btnLockAppNow");
-      const hasAppPin = Boolean(sec.appPinHash);
-      if (btnChg) btnChg.disabled = !hasAppPin;
-      if (btnNow) btnNow.disabled = !hasAppPin;
+      if (swA) swA.classList.toggle("on", Boolean(sec.appLockEnabled));
     }
 
     function openSecurityModal() {
@@ -2497,115 +2560,44 @@
       sec.privacyBlur = !sec.privacyBlur;
       saveStore(store, true);
       applyPrivacyBlurUI();
-      showSyncToast(sec.privacyBlur ? "เปิดโหมดพรางตัวเลขแล้ว" : "ปิดโหมดพรางตัวเลขแล้ว");
+      showSyncToast(sec.privacyBlur ? "เบลอยอดเงินทั้งหมดแล้ว" : "แสดงยอดเงินตามปกติแล้ว");
     }
 
     function toggleAppLockSwitch() {
       const store = loadStore();
       const sec = getSecurityConfig(store);
-      if (sec.appLockEnabled && sec.appPinHash) {
-        // จะปิดต้องใส่รหัสเข้าแอพเดิมก่อน
-        openPinFlow("app_pin_disable");
-      } else if (!sec.appPinHash) {
-        // ยังไม่เคยตั้งรหัสเข้าแอพ -> ให้ตั้งใหม่ 6 หลัก + ยืนยัน
-        openPinFlow("app_pin_setup_1");
+      if (sec.appLockEnabled) {
+        // จะปิดล็อกหน้าแอพต้องใส่รหัสยืนยันก่อน
+        openPinFlow("app_lock_disable");
       } else {
-        // เคยตั้งรหัสไว้แล้ว -> เปิดใช้งานได้เลย
         sec.appLockEnabled = true;
         saveStore(store, true);
         applyPrivacyBlurUI();
-        showSyncToast("เปิดล็อกหน้าแอพเรียบร้อยแล้ว");
+        showSyncToast("เปิดล็อกหน้าแอพแล้ว (ใช้รหัส 6 หลักเดียวกัน)");
       }
     }
 
-    function startChangeAppPin() {
-      const sec = getSecurityConfig();
-      if (!sec.appPinHash) return openPinFlow("app_pin_setup_1");
-      openPinFlow("app_pin_change_old");
-    }
-
-    function startChangeIncomePin() {
-      openPinFlow("income_pin_change_old");
+    function startChangeUnifiedPin() {
+      openPinFlow("pin_change_old");
     }
 
     function lockAppNow() {
       const store = loadStore();
       const sec = getSecurityConfig(store);
-      if (!sec.appPinHash) {
-        openPinFlow("app_pin_setup_1");
-        return;
-      }
       if (!sec.appLockEnabled) {
         sec.appLockEnabled = true;
         saveStore(store, true);
         applyPrivacyBlurUI();
       }
       closeSecurityModal();
+      lockIncomeNow(true);
       showAppLockScreen();
     }
 
     function showAppLockScreen() {
       const sec = getSecurityConfig();
-      if (!sec.appLockEnabled || !sec.appPinHash) return;
-      appLockedState = true;
-      appLockPinBuffer = "";
-      updateAppLockDotsUI();
-      const errEl = document.getElementById("appLockErrMsg");
-      if (errEl) errEl.textContent = "";
-      document.getElementById("appLockOverlay").classList.add("open");
-    }
-
-    function hideAppLockScreen() {
-      appLockedState = false;
-      appLockPinBuffer = "";
-      updateAppLockDotsUI();
-      document.getElementById("appLockOverlay").classList.remove("open");
-    }
-
-    function updateAppLockDotsUI() {
-      document.querySelectorAll("#appLockDotsWrap .pin-dot").forEach((dot, idx) => {
-        dot.classList.toggle("filled", idx < appLockPinBuffer.length);
-      });
-    }
-
-    function clearAppLockInput() {
-      appLockPinBuffer = "";
-      const errEl = document.getElementById("appLockErrMsg");
-      if (errEl) errEl.textContent = "";
-      updateAppLockDotsUI();
-    }
-
-    function backspaceAppLockKey() {
-      appLockPinBuffer = appLockPinBuffer.slice(0, -1);
-      const errEl = document.getElementById("appLockErrMsg");
-      if (errEl) errEl.textContent = "";
-      updateAppLockDotsUI();
-    }
-
-    function pressAppLockKey(digit) {
-      if (appLockPinBuffer.length >= 6) return;
-      appLockPinBuffer += String(digit);
-      const errEl = document.getElementById("appLockErrMsg");
-      if (errEl) errEl.textContent = "";
-      updateAppLockDotsUI();
-
-      if (appLockPinBuffer.length === 6) {
-        const sec = getSecurityConfig();
-        if (hashPinStr(`ate::app::${appLockPinBuffer}::pin`) === sec.appPinHash) {
-          hideAppLockScreen();
-          markUserActivity();
-        } else {
-          const wrap = document.getElementById("appLockDotsWrap");
-          wrap.classList.remove("shake");
-          void wrap.offsetWidth;
-          wrap.classList.add("shake");
-          if (errEl) errEl.textContent = "รหัสเข้าแอพไม่ถูกต้อง ลองใหม่อีกครั้ง";
-          setTimeout(() => {
-            appLockPinBuffer = "";
-            updateAppLockDotsUI();
-          }, 260);
-        }
-      }
+      if (!sec.appLockEnabled) return;
+      openPinFlow("app_unlock");
     }
 
     function markUserActivity() {
@@ -2616,7 +2608,7 @@
       const wasUnlocked = incomeUnlocked;
       incomeUnlocked = false;
       closeIncomeModal();
-      closePinModal();
+      if (pinFlowMode !== "app_unlock") closePinModal(true);
       render();
       if (!silent && wasUnlocked) showSyncToast(t("toastAutoLocked"));
     }
@@ -2624,26 +2616,31 @@
     function openPinFlow(mode) {
       pinFlowMode = mode;
       pinBuffer = "";
-      if (mode.endsWith("_1") || mode.endsWith("_old") || mode === "income_unlock" || mode === "app_pin_disable") {
+      if (mode === "pin_change_old" || mode === "income_unlock" || mode === "app_unlock" || mode === "app_lock_disable") {
         pinTempNew = "";
       }
       const titleEl = document.getElementById("lblPinTitle");
       const subEl = document.getElementById("lblPinSub");
+      const cancelBtn = document.getElementById("btnPinCancel");
+      const isEn = currentLang === "en";
       const copyMap = {
-        income_unlock: [t("lblPinTitle"), t("lblPinSub")],
-        app_pin_setup_1: ["ตั้งรหัสเข้าแอพ 6 หลัก", "รหัสนี้แยกต่างหากจากรหัสดูรายรับ"],
-        app_pin_setup_2: ["ยืนยันรหัสเข้าแอพอีกครั้ง", "กรอกรหัส 6 หลักเดิมซ้ำเพื่อยืนยัน"],
-        app_pin_disable: ["ยืนยันปิดล็อกหน้าแอพ", "กรอกรหัสเข้าแอพปัจจุบัน 6 หลัก"],
-        app_pin_change_old: ["เปลี่ยนรหัสเข้าแอพ", "กรอกรหัสเข้าแอพเดิม 6 หลัก"],
-        app_pin_change_new1: ["ตั้งรหัสเข้าแอพใหม่", "กรอกรหัสเข้าแอพใหม่ 6 หลัก"],
-        app_pin_change_new2: ["ยืนยันรหัสเข้าแอพใหม่", "กรอกรหัสใหม่ซ้ำอีกครั้งเพื่อยืนยัน"],
-        income_pin_change_old: ["เปลี่ยนรหัสดูรายรับ", "กรอกรหัสดูรายรับเดิม 6 หลัก"],
-        income_pin_change_new1: ["ตั้งรหัสดูรายรับใหม่", "กรอกรหัสดูรายรับใหม่ 6 หลัก"],
-        income_pin_change_new2: ["ยืนยันรหัสดูรายรับใหม่", "กรอกรหัสใหม่ซ้ำอีกครั้งเพื่อยืนยัน"]
+        app_unlock: [isEn ? "Enter Passcode" : "ใส่รหัสผ่าน", isEn ? "ATE Budget is locked" : "กรอกรหัส 6 หลักเพื่อเข้าใช้งานแอพ"],
+        income_unlock: [isEn ? "Enter Passcode" : "ใส่รหัสผ่าน", isEn ? "Unlock monthly income" : "กรอกรหัส 6 หลักเพื่อดูและจัดการรายรับ"],
+        app_lock_disable: [isEn ? "Disable App Lock" : "ยืนยันปิดล็อกหน้าแอพ", isEn ? "Enter current 6-digit passcode" : "กรอกรหัสผ่านปัจจุบัน 6 หลัก"],
+        pin_change_old: [isEn ? "Change Passcode" : "เปลี่ยนรหัสผ่าน", isEn ? "Enter current passcode" : "กรอกรหัสผ่านเดิม 6 หลัก"],
+        pin_change_new1: [isEn ? "New Passcode" : "ตั้งรหัสผ่านใหม่", isEn ? "Enter new 6-digit passcode" : "กรอกรหัสผ่านใหม่ 6 หลัก"],
+        pin_change_new2: [isEn ? "Confirm Passcode" : "ยืนยันรหัสผ่านใหม่", isEn ? "Re-enter new passcode" : "กรอกรหัสใหม่ซ้ำอีกครั้งเพื่อยืนยัน"]
       };
-      const [ttl, sub] = copyMap[mode] || [t("lblPinTitle"), t("lblPinSub")];
+      const [ttl, sub] = copyMap[mode] || copyMap.income_unlock;
       if (titleEl) titleEl.textContent = ttl;
       if (subEl) subEl.textContent = sub;
+      if (cancelBtn) {
+        cancelBtn.style.visibility = mode === "app_unlock" ? "hidden" : "visible";
+        cancelBtn.textContent = isEn ? "Cancel" : "ยกเลิก";
+      }
+      const delBtn = document.getElementById("btnPinDelete");
+      if (delBtn) delBtn.textContent = isEn ? "Delete" : "ลบ";
+
       updatePinDotsUI();
       document.getElementById("pinErrMsg").textContent = "";
       document.getElementById("pinModal").classList.add("open");
@@ -2658,7 +2655,8 @@
       openPinFlow("income_unlock");
     }
 
-    function closePinModal() {
+    function closePinModal(force = false) {
+      if (!force && pinFlowMode === "app_unlock") return;
       document.getElementById("pinModal").classList.remove("open");
       pinBuffer = "";
       pinTempNew = "";
@@ -2669,12 +2667,6 @@
       document.querySelectorAll("#pinDotsWrap .pin-dot").forEach((dot, idx) => {
         dot.classList.toggle("filled", idx < pinBuffer.length);
       });
-    }
-
-    function clearPinInput() {
-      pinBuffer = "";
-      document.getElementById("pinErrMsg").textContent = "";
-      updatePinDotsUI();
     }
 
     function backspacePinKey() {
@@ -2706,11 +2698,22 @@
 
       const store = loadStore();
       const sec = getSecurityConfig(store);
+      const enteredHash = hashPinStr(`ate::${pinBuffer}::pin`);
+
+      if (pinFlowMode === "app_unlock") {
+        if (enteredHash === sec.pinHash) {
+          closePinModal(true);
+          markUserActivity();
+        } else {
+          shakePinError(t("pinWrong"));
+        }
+        return;
+      }
 
       if (pinFlowMode === "income_unlock") {
-        if (hashPinStr(`ate::${pinBuffer}::pin`) === sec.incomePinHash) {
+        if (enteredHash === sec.pinHash) {
           incomeUnlocked = true;
-          closePinModal();
+          closePinModal(true);
           render();
           openIncomeModal();
         } else {
@@ -2719,102 +2722,45 @@
         return;
       }
 
-      if (pinFlowMode === "app_pin_setup_1") {
-        pinTempNew = pinBuffer;
-        openPinFlow("app_pin_setup_2");
-        return;
-      }
-
-      if (pinFlowMode === "app_pin_setup_2") {
-        if (pinBuffer !== pinTempNew) {
-          shakePinError("รหัสยืนยันไม่ตรงกัน ลองตั้งใหม่อีกครั้ง");
-          setTimeout(() => openPinFlow("app_pin_setup_1"), 450);
-          return;
-        }
-        sec.appPinHash = hashPinStr(`ate::app::${pinBuffer}::pin`);
-        sec.appLockEnabled = true;
-        saveStore(store, true);
-        closePinModal();
-        applyPrivacyBlurUI();
-        showSyncToast("ตั้งรหัสเข้าแอพและเปิดล็อกหน้าแอพแล้ว");
-        return;
-      }
-
-      if (pinFlowMode === "app_pin_disable") {
-        if (hashPinStr(`ate::app::${pinBuffer}::pin`) !== sec.appPinHash) {
-          shakePinError("รหัสเข้าแอพไม่ถูกต้อง");
+      if (pinFlowMode === "app_lock_disable") {
+        if (enteredHash !== sec.pinHash) {
+          shakePinError(t("pinWrong"));
           return;
         }
         sec.appLockEnabled = false;
         saveStore(store, true);
-        closePinModal();
+        closePinModal(true);
         applyPrivacyBlurUI();
         showSyncToast("ปิดล็อกหน้าแอพเรียบร้อยแล้ว");
         return;
       }
 
-      if (pinFlowMode === "app_pin_change_old") {
-        if (hashPinStr(`ate::app::${pinBuffer}::pin`) !== sec.appPinHash) {
-          shakePinError("รหัสเข้าแอพเดิมไม่ถูกต้อง");
+      if (pinFlowMode === "pin_change_old") {
+        if (enteredHash !== sec.pinHash) {
+          shakePinError("รหัสผ่านเดิมไม่ถูกต้อง");
           return;
         }
-        openPinFlow("app_pin_change_new1");
+        openPinFlow("pin_change_new1");
         return;
       }
 
-      if (pinFlowMode === "app_pin_change_new1") {
+      if (pinFlowMode === "pin_change_new1") {
         pinTempNew = pinBuffer;
-        openPinFlow("app_pin_change_new2");
+        openPinFlow("pin_change_new2");
         return;
       }
 
-      if (pinFlowMode === "app_pin_change_new2") {
+      if (pinFlowMode === "pin_change_new2") {
         if (pinBuffer !== pinTempNew) {
-          shakePinError("รหัสใหม่ไม่ตรงกัน ลองใหม่อีกครั้ง");
-          setTimeout(() => openPinFlow("app_pin_change_new1"), 450);
+          shakePinError("รหัสใหม่ไม่ตรงกัน ลองตั้งใหม่อีกครั้ง");
+          setTimeout(() => openPinFlow("pin_change_new1"), 420);
           return;
         }
-        sec.appPinHash = hashPinStr(`ate::app::${pinBuffer}::pin`);
+        sec.pinHash = hashPinStr(`ate::${pinBuffer}::pin`);
+        sec.incomePinHash = sec.pinHash;
         saveStore(store, true);
-        closePinModal();
-        applyPrivacyBlurUI();
-        showSyncToast("เปลี่ยนรหัสเข้าแอพเรียบร้อยแล้ว");
-        return;
-      }
-
-      if (pinFlowMode === "income_pin_change_old") {
-        if (hashPinStr(`ate::${pinBuffer}::pin`) !== sec.incomePinHash) {
-          shakePinError("รหัสดูรายรับเดิมไม่ถูกต้อง");
-          return;
-        }
-        openPinFlow("income_pin_change_new1");
-        return;
-      }
-
-      if (pinFlowMode === "income_pin_change_new1") {
-        pinTempNew = pinBuffer;
-        openPinFlow("income_pin_change_new2");
-        return;
-      }
-
-      if (pinFlowMode === "income_pin_change_new2") {
-        if (pinBuffer !== pinTempNew) {
-          shakePinError("รหัสใหม่ไม่ตรงกัน ลองใหม่อีกครั้ง");
-          setTimeout(() => openPinFlow("income_pin_change_new1"), 450);
-          return;
-        }
-        sec.incomePinHash = hashPinStr(`ate::${pinBuffer}::pin`);
-        saveStore(store, true);
-        closePinModal();
-        showSyncToast("เปลี่ยนรหัสดูรายรับเรียบร้อยแล้ว");
-      }
-    }
-
-    function checkAutoLockTimeout() {
-      if (Date.now() - lastActivityAt >= AUTO_LOCK_MS) {
-        if (incomeUnlocked || document.getElementById("incomeModal").classList.contains("open")) {
-          lockIncomeNow(false);
-        }
+        closePinModal(true);
+        showSyncToast("เปลี่ยนรหัสผ่าน 6 หลักเรียบร้อยแล้ว");
       }
     }
 
@@ -2930,8 +2876,10 @@
       document.getElementById("btnCloseIncome").textContent = t("close");
       document.getElementById("lblPinTitle").textContent = t("lblPinTitle");
       document.getElementById("lblPinSub").textContent = t("lblPinSub");
-      document.getElementById("btnClosePin").textContent = t("close");
-      document.getElementById("btnPinClear").textContent = t("btnClearAmt");
+      const pinCancelEl = document.getElementById("btnPinCancel");
+      if (pinCancelEl) pinCancelEl.textContent = currentLang === "en" ? "Cancel" : "ยกเลิก";
+      const pinDelEl = document.getElementById("btnPinDelete");
+      if (pinDelEl) pinDelEl.textContent = currentLang === "en" ? "Delete" : "ลบ";
       document.getElementById("lblBaseSalaryInput").textContent = t("lblBaseSalaryInput");
       document.getElementById("btnSaveBaseSalary").textContent = t("btnSaveBaseSalary");
       document.getElementById("lblExtraIncomeHead").textContent = t("lblExtraIncomeHead");
@@ -5109,7 +5057,7 @@
       setTimeout(() => {
         splash.classList.add("hide");
         const sec = getSecurityConfig();
-        if (sec.appLockEnabled && sec.appPinHash) {
+        if (sec.appLockEnabled) {
           showAppLockScreen();
         }
       }, 120);
@@ -5125,15 +5073,9 @@
         if (hasPendingSave) flushCloudSave();
       } else if (document.visibilityState === "visible") {
         const awayMs = hiddenSinceAt > 0 ? (Date.now() - hiddenSinceAt) : 0;
-        const idleMs = Date.now() - lastActivityAt;
-        if (awayMs >= AUTO_LOCK_MS || idleMs >= AUTO_LOCK_MS) {
+        if (awayMs >= SPLASH_RELOAD_AWAY_MS) {
+          // โหลดหน้าแอพใหม่เมื่อออกไปเกิน 30 วินาที -> ล็อกยอดรายรับ + ล็อกหน้าแอพ (ถ้าเปิดไว้) + ล้างหน้าแชท AI พร้อมกันทันที!
           lockIncomeNow(true);
-          aiChatLoaded = false;
-          closeAiChatModal();
-          if (currentView !== "home") switchView("home");
-          lastActivityAt = Date.now();
-          runSplashWithSync(true);
-        } else if (awayMs >= SPLASH_RELOAD_AWAY_MS) {
           aiChatLoaded = false;
           closeAiChatModal();
           lastActivityAt = Date.now();
@@ -5149,7 +5091,6 @@
     window.addEventListener("online", () => { setOnlineStatus(true); triggerAutoSync(); });
     window.addEventListener("offline", () => setOnlineStatus(false));
     setInterval(triggerAutoSync, 30000);
-    setInterval(checkAutoLockTimeout, 15000);
 
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => { navigator.serviceWorker.register("./sw.js").catch(() => {}); });

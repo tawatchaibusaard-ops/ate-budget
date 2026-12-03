@@ -1,11 +1,12 @@
-const CACHE_NAME = "ate-budget-shell-v31";
+const CACHE_NAME = "ate-budget-shell-v33";
 const SHELL_ASSETS = [
   "./",
   "./index.html",
-  "./manifest.json",
-  "./icon-180.png",
-  "./icon-192.png",
-  "./icon-512.png"
+  "./manifest.json?v=w3",
+  "./brand-logo-float.png?v=w3",
+  "./icon-180.png?v=w3",
+  "./icon-192.png?v=w3",
+  "./icon-512.png?v=w3"
 ];
 
 self.addEventListener("install", event => {
