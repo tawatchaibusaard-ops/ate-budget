@@ -1114,28 +1114,18 @@
     .ai-user-imgs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 5px; }
     .ai-user-imgs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--glass-stroke); }
 
-    /* Full Privacy Blur Mode — เบลอยอดเงินทั้งหมดทุกหน้าในแอพ (แคปจอหรือโชว์คนอื่นได้สบาย!) */
-    body.privacy-blur .hero-remain,
-    body.privacy-blur .hero-stat-val,
-    body.privacy-blur .donut-pct,
-    body.privacy-blur .split-val,
-    body.privacy-blur .split-sub,
-    body.privacy-blur .tx-amt,
-    body.privacy-blur .recent-mini-row .num,
-    body.privacy-blur #dailySafePill,
-    body.privacy-blur #dailyBudgetSubLine,
-    body.privacy-blur #dailyTotalSub,
-    body.privacy-blur #dailyTrendBadge,
-    body.privacy-blur #monthlyTrendBadge,
-    body.privacy-blur .chart-tooltip,
-    body.privacy-blur #searchSummaryPill,
-    body.privacy-blur #analyticsBudgetSummary,
-    body.privacy-blur .cat-head-right .num,
-    body.privacy-blur #aiInsightText,
-    body.privacy-blur #planList .num,
-    body.privacy-blur .schedule-amt-input,
-    body.privacy-blur #incomeList .num,
-    body.privacy-blur #incomeTotalBadge {
+    /* Privacy Blur Mode — เบลอเฉพาะ 9 ยอดสำคัญในหน้าแรกเท่านั้น */
+    body.privacy-blur #netRemainVal,
+    body.privacy-blur #pendingProjectedVal,
+    body.privacy-blur #trfSumVal,
+    body.privacy-blur #trfSubVal,
+    body.privacy-blur #cashSumVal,
+    body.privacy-blur #cashSubVal,
+    body.privacy-blur #fixedSumVal,
+    body.privacy-blur #genEssSumVal,
+    body.privacy-blur #budgetLeftText,
+    body.privacy-blur #freeAfterBudgetText,
+    body.privacy-blur #dailySafePill {
       filter: blur(8px) !important;
       user-select: none !important;
     }
@@ -1542,7 +1532,6 @@
             <button type="button" class="mode-pill-btn" data-mode="fixed" onclick="setCatBreakdownMode('fixed')">ประจำ</button>
             <button type="button" class="mode-pill-btn" data-mode="all" onclick="setCatBreakdownMode('all')">รวม</button>
           </div>
-          <div id="analyticsBudgetSummary" style="display:none;margin-bottom:10px;padding:8px 10px;border-radius:14px;background:var(--glass-sub);border:1px solid var(--glass-stroke);font-size:0.74rem;font-weight:700;"></div>
           <div id="catSummaryList"></div>
         </div>
 
