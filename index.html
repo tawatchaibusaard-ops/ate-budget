@@ -975,6 +975,78 @@
       display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800;
     }
     .ai-send-btn:disabled { opacity: 0.45; }
+    .ai-img-btn {
+      width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--glass-stroke); flex-shrink: 0;
+      background: var(--glass-sub); color: var(--muted); display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .ai-img-btn:active { color: var(--accent); border-color: var(--accent); }
+    .ai-img-preview-row {
+      display: none; gap: 6px; overflow-x: auto; padding: 6px 0 4px;
+    }
+    .ai-img-preview-row.has-imgs { display: flex; }
+    .ai-img-thumb {
+      position: relative; width: 54px; height: 54px; border-radius: 10px; overflow: hidden; flex-shrink: 0;
+      border: 1px solid var(--glass-stroke); background: var(--glass-sub);
+    }
+    .ai-img-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ai-img-thumb button {
+      position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; border: none;
+      background: rgba(5,10,18,0.82); color: #fff; font-size: 11px; line-height: 1; cursor: pointer;
+    }
+    .ai-user-imgs { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 5px; }
+    .ai-user-imgs img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1px solid var(--glass-stroke); }
+
+    /* Privacy Blur Mode */
+    body.privacy-blur .hero-remain,
+    body.privacy-blur .split-val,
+    body.privacy-blur .tx-amt,
+    body.privacy-blur .hero-stat-val,
+    body.privacy-blur .recent-mini-row .num,
+    body.privacy-blur .split-sub,
+    body.privacy-blur #dailyBudgetSubLine,
+    body.privacy-blur #dailySafePill {
+      filter: blur(8px) !important;
+      user-select: none;
+    }
+
+    /* Full-Screen iOS 27 App Lock Overlay */
+    .applock-overlay {
+      position: fixed; inset: 0; z-index: 9500; display: none;
+      flex-direction: column; align-items: center; justify-content: center;
+      padding: 24px 20px; background: rgba(6, 11, 22, 0.92);
+      -webkit-backdrop-filter: blur(32px) saturate(160%);
+      backdrop-filter: blur(32px) saturate(160%);
+    }
+    .applock-overlay.open { display: flex; }
+    .applock-card {
+      width: 100%; max-width: 330px; padding: 22px 18px 18px; border-radius: 28px;
+      background: var(--glass); border: 1px solid var(--glass-stroke);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55); text-align: center;
+    }
+    .applock-icon {
+      width: 52px; height: 52px; border-radius: 16px; margin: 0 auto 10px;
+      background: var(--accent-soft); border: 1px solid rgba(56,189,248,0.3);
+      color: var(--accent); display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Security Settings Modal */
+    .sec-setting-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 14px; background: var(--glass-sub);
+      border: 1px solid var(--glass-stroke); margin-bottom: 8px;
+    }
+    .sec-setting-title { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+    .sec-setting-sub { font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
+    .ios-switch {
+      position: relative; width: 44px; height: 26px; border-radius: 999px; border: none; flex-shrink: 0;
+      background: rgba(148,163,184,0.32); cursor: pointer; transition: background 0.2s; padding: 0;
+    }
+    .ios-switch::after {
+      content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+      background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.35); transition: transform 0.2s;
+    }
+    .ios-switch.on { background: var(--ok); }
+    .ios-switch.on::after { transform: translateX(18px); }
   </style>
 </head>
 <body>
@@ -987,6 +1059,39 @@
     <div class="splash-title">ATE Budget</div>
     <div class="splash-status" id="splashStatus">กำลังซิงค์ข้อมูลล่าสุด...</div>
     <div class="splash-track"><div class="splash-bar"></div></div>
+  </div>
+
+  <!-- FULL-SCREEN IOS 27 APP LOCK OVERLAY -->
+  <div class="applock-overlay" id="appLockOverlay">
+    <div class="applock-card">
+      <div class="applock-icon">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" />
+          <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+        </svg>
+      </div>
+      <div style="font-size:1rem;font-weight:800;letter-spacing:-0.01em;">ATE Budget ถูกล็อกอยู่</div>
+      <div class="tx-meta" style="margin:4px 0 12px;">กรอกรหัสเข้าแอพ 6 หลักเพื่อเข้าใช้งาน</div>
+      <div class="pin-dots" id="appLockDotsWrap">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-err" id="appLockErrMsg"></div>
+      <div class="pin-pad">
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('1')">1</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('2')">2</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('3')">3</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('4')">4</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('5')">5</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('6')">6</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('7')">7</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('8')">8</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('9')">9</button>
+        <button type="button" class="pin-key pin-fn" onclick="clearAppLockInput()">ล้าง</button>
+        <button type="button" class="pin-key num" onclick="pressAppLockKey('0')">0</button>
+        <button type="button" class="pin-key pin-fn" onclick="backspaceAppLockKey()">⌫</button>
+      </div>
+    </div>
   </div>
 
   <div class="ambient-bg">
@@ -1018,6 +1123,12 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
               <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+            </svg>
+          </button>
+          <button class="icon-btn" id="securityBtn" onclick="openSecurityModal()" title="ความปลอดภัย">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
             </svg>
           </button>
           <button class="lang-btn" id="langBtn" onclick="toggleLang()">TH</button>
@@ -1674,14 +1785,15 @@
     </div>
   </div>
 
-  <!-- MODAL 6: ATE AI ASSISTANT (SHARED BRAIN + MEMORY WITH LINE) -->
+  <!-- MODAL 6: ATE AI ASSISTANT (CLEAN UI, SHARED BACKEND BRAIN + MULTI-IMAGE UPLOAD) -->
   <div class="modal-bg" id="aiChatModal" onclick="if(event.target===this) closeAiChatModal()">
     <div class="modal-box ai-chat-box">
       <div class="sheet-handle"></div>
       <div class="modal-head" style="margin-bottom:6px;">
-        <div style="display:flex;align-items:center;gap:7px;">
+        <div style="display:flex;align-items:center;gap:6px;">
           <span class="sec-title" style="color:var(--accent);">✨ ATE AI</span>
           <button type="button" class="cat-jump-btn" id="btnToggleAiMem" onclick="toggleAiMemPanel()">🧠 ความจำ (0)</button>
+          <button type="button" class="cat-jump-btn" id="btnClearAiScreen" onclick="clearAiChatScreen(false)">ล้างจอ</button>
         </div>
         <button class="btn-xs" id="btnCloseAiChat" onclick="closeAiChatModal()">ปิด</button>
       </div>
@@ -1696,9 +1808,59 @@
         <button type="button" class="ai-prompt-chip" onclick="sendAiPromptChip('เดือนหน้ามีบิลอะไรต้องจ่ายบ้าง')">บิลเดือนหน้า</button>
       </div>
 
+      <div class="ai-img-preview-row" id="aiImgPreviewRow"></div>
+
       <div class="ai-chat-input-row">
-        <input type="text" id="aiChatInput" placeholder="ถามยอด, จดรายจ่าย, ขอกราฟ, หรือสั่งให้จำ..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendAiChatMessage();}" />
+        <input type="file" id="aiImageInput" accept="image/*" multiple style="display:none;" onchange="onAiImagesSelected(event)" />
+        <button type="button" class="ai-img-btn" id="btnAttachAiImg" onclick="document.getElementById('aiImageInput').click()" title="แนบรูปสลิป/ใบเสร็จ">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="3" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <polyline points="21 15 16 10 5 21" />
+          </svg>
+        </button>
+        <input type="text" id="aiChatInput" placeholder="ถามยอด, แนบสลิป, เพิ่มรายรับ, ขอกราฟ..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendAiChatMessage();}" />
         <button type="button" class="ai-send-btn" id="btnSendAiChat" onclick="sendAiChatMessage()" title="Send">➤</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 7: SECURITY & PRIVACY SETTINGS -->
+  <div class="modal-bg" id="securityModal" onclick="if(event.target===this) closeSecurityModal()">
+    <div class="modal-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <span class="sec-title">🛡️ ความปลอดภัยและความเป็นส่วนตัว</span>
+        <button class="btn-xs" onclick="closeSecurityModal()">ปิด</button>
+      </div>
+
+      <div class="sec-setting-row">
+        <div>
+          <div class="sec-setting-title">โหมดพรางตัวเลข (Privacy Blur)</div>
+          <div class="sec-setting-sub">เบลอยอดเงินบนหน้าจอ ป้องกันคนข้างๆ แอบมอง</div>
+        </div>
+        <button type="button" class="ios-switch" id="swPrivacyBlur" onclick="togglePrivacyBlur()"></button>
+      </div>
+
+      <div class="sec-setting-row">
+        <div>
+          <div class="sec-setting-title">ล็อกหน้าแอพเมื่อเข้าใช้งาน</div>
+          <div class="sec-setting-sub">ใช้รหัสเข้าแอพ 6 หลัก (แยกต่างหากจากรหัสดูรายรับ)</div>
+        </div>
+        <button type="button" class="ios-switch" id="swAppLock" onclick="toggleAppLockSwitch()"></button>
+      </div>
+
+      <div style="display:flex;gap:7px;margin-bottom:12px;">
+        <button type="button" class="btn" id="btnChangeAppPin" style="flex:1;font-size:0.74rem;" onclick="startChangeAppPin()">เปลี่ยนรหัสเข้าแอพ</button>
+        <button type="button" class="btn" id="btnLockAppNow" style="flex:1;font-size:0.74rem;color:var(--accent);border-color:rgba(56,189,248,0.35);" onclick="lockAppNow()">ล็อกหน้าแอพทันที</button>
+      </div>
+
+      <div class="sec-setting-row" style="margin-bottom:0;">
+        <div>
+          <div class="sec-setting-title">รหัสล็อกยอดรายรับ (แยกอิสระ)</div>
+          <div class="sec-setting-sub">ใช้ปลดล็อกดู/แก้ไขเงินเดือนและรายรับเสริม</div>
+        </div>
+        <button type="button" class="btn-xs" style="padding:6px 10px;color:var(--ok);border-color:rgba(16,185,129,0.35);" onclick="startChangeIncomePin()">เปลี่ยนรหัส</button>
       </div>
     </div>
   </div>
@@ -2274,13 +2436,17 @@
       showSyncToast(t("toastSavedBudget"));
     }
 
-    // ระบบล็อกยอดรายรับด้วย PIN 6 หลัก + Auto-Lock หลังไม่ได้ใช้งานเกิน 5 นาที
+    // ระบบความปลอดภัย 2 ชั้น (รหัสล็อกหน้าแอพ + รหัสดูรายรับ แยกอิสระ เปลี่ยนได้ตลอด + Privacy Blur)
     const LOCK_SVG = `<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
-    const AUTO_LOCK_MS = 5 * 60 * 1000;        // ล็อก PIN รายรับหลังไม่ใช้งานเกิน 5 นาที
-    const SPLASH_RELOAD_AWAY_MS = 30 * 1000;   // ปัดหน้าแอปออกเกิน 30 วินาที -> กลับมาขึ้นหน้าโหลด + ซิงค์ใหม่ทุกครั้ง!
-    const INCOME_PIN_HASH = "3057637597"; // hash("ate::787898::pin")
+    const AUTO_LOCK_MS = 5 * 60 * 1000;
+    const SPLASH_RELOAD_AWAY_MS = 30 * 1000;
+    const DEFAULT_INCOME_PIN_HASH = "3057637597"; // hash("ate::787898::pin")
     let incomeUnlocked = false;
+    let appLockedState = false;
     let pinBuffer = "";
+    let appLockPinBuffer = "";
+    let pinFlowMode = "income_unlock";
+    let pinTempNew = "";
     let lastActivityAt = Date.now();
     let hiddenSinceAt = 0;
 
@@ -2290,6 +2456,156 @@
         h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
       }
       return String(h);
+    }
+
+    function getSecurityConfig(storeObj) {
+      const st = storeObj || loadStore();
+      if (!st.security || typeof st.security !== "object") st.security = {};
+      if (!st.security.incomePinHash) st.security.incomePinHash = DEFAULT_INCOME_PIN_HASH;
+      if (st.security.appLockEnabled === undefined) st.security.appLockEnabled = false;
+      if (!st.security.appPinHash) st.security.appPinHash = "";
+      if (st.security.privacyBlur === undefined) st.security.privacyBlur = false;
+      return st.security;
+    }
+
+    function applyPrivacyBlurUI() {
+      const sec = getSecurityConfig();
+      document.body.classList.toggle("privacy-blur", Boolean(sec.privacyBlur));
+      const swP = document.getElementById("swPrivacyBlur");
+      if (swP) swP.classList.toggle("on", Boolean(sec.privacyBlur));
+      const swA = document.getElementById("swAppLock");
+      if (swA) swA.classList.toggle("on", Boolean(sec.appLockEnabled && sec.appPinHash));
+      const btnChg = document.getElementById("btnChangeAppPin");
+      const btnNow = document.getElementById("btnLockAppNow");
+      const hasAppPin = Boolean(sec.appPinHash);
+      if (btnChg) btnChg.disabled = !hasAppPin;
+      if (btnNow) btnNow.disabled = !hasAppPin;
+    }
+
+    function openSecurityModal() {
+      applyPrivacyBlurUI();
+      document.getElementById("securityModal").classList.add("open");
+    }
+
+    function closeSecurityModal() {
+      document.getElementById("securityModal").classList.remove("open");
+    }
+
+    function togglePrivacyBlur() {
+      const store = loadStore();
+      const sec = getSecurityConfig(store);
+      sec.privacyBlur = !sec.privacyBlur;
+      saveStore(store, true);
+      applyPrivacyBlurUI();
+      showSyncToast(sec.privacyBlur ? "เปิดโหมดพรางตัวเลขแล้ว" : "ปิดโหมดพรางตัวเลขแล้ว");
+    }
+
+    function toggleAppLockSwitch() {
+      const store = loadStore();
+      const sec = getSecurityConfig(store);
+      if (sec.appLockEnabled && sec.appPinHash) {
+        // จะปิดต้องใส่รหัสเข้าแอพเดิมก่อน
+        openPinFlow("app_pin_disable");
+      } else if (!sec.appPinHash) {
+        // ยังไม่เคยตั้งรหัสเข้าแอพ -> ให้ตั้งใหม่ 6 หลัก + ยืนยัน
+        openPinFlow("app_pin_setup_1");
+      } else {
+        // เคยตั้งรหัสไว้แล้ว -> เปิดใช้งานได้เลย
+        sec.appLockEnabled = true;
+        saveStore(store, true);
+        applyPrivacyBlurUI();
+        showSyncToast("เปิดล็อกหน้าแอพเรียบร้อยแล้ว");
+      }
+    }
+
+    function startChangeAppPin() {
+      const sec = getSecurityConfig();
+      if (!sec.appPinHash) return openPinFlow("app_pin_setup_1");
+      openPinFlow("app_pin_change_old");
+    }
+
+    function startChangeIncomePin() {
+      openPinFlow("income_pin_change_old");
+    }
+
+    function lockAppNow() {
+      const store = loadStore();
+      const sec = getSecurityConfig(store);
+      if (!sec.appPinHash) {
+        openPinFlow("app_pin_setup_1");
+        return;
+      }
+      if (!sec.appLockEnabled) {
+        sec.appLockEnabled = true;
+        saveStore(store, true);
+        applyPrivacyBlurUI();
+      }
+      closeSecurityModal();
+      showAppLockScreen();
+    }
+
+    function showAppLockScreen() {
+      const sec = getSecurityConfig();
+      if (!sec.appLockEnabled || !sec.appPinHash) return;
+      appLockedState = true;
+      appLockPinBuffer = "";
+      updateAppLockDotsUI();
+      const errEl = document.getElementById("appLockErrMsg");
+      if (errEl) errEl.textContent = "";
+      document.getElementById("appLockOverlay").classList.add("open");
+    }
+
+    function hideAppLockScreen() {
+      appLockedState = false;
+      appLockPinBuffer = "";
+      updateAppLockDotsUI();
+      document.getElementById("appLockOverlay").classList.remove("open");
+    }
+
+    function updateAppLockDotsUI() {
+      document.querySelectorAll("#appLockDotsWrap .pin-dot").forEach((dot, idx) => {
+        dot.classList.toggle("filled", idx < appLockPinBuffer.length);
+      });
+    }
+
+    function clearAppLockInput() {
+      appLockPinBuffer = "";
+      const errEl = document.getElementById("appLockErrMsg");
+      if (errEl) errEl.textContent = "";
+      updateAppLockDotsUI();
+    }
+
+    function backspaceAppLockKey() {
+      appLockPinBuffer = appLockPinBuffer.slice(0, -1);
+      const errEl = document.getElementById("appLockErrMsg");
+      if (errEl) errEl.textContent = "";
+      updateAppLockDotsUI();
+    }
+
+    function pressAppLockKey(digit) {
+      if (appLockPinBuffer.length >= 6) return;
+      appLockPinBuffer += String(digit);
+      const errEl = document.getElementById("appLockErrMsg");
+      if (errEl) errEl.textContent = "";
+      updateAppLockDotsUI();
+
+      if (appLockPinBuffer.length === 6) {
+        const sec = getSecurityConfig();
+        if (hashPinStr(`ate::app::${appLockPinBuffer}::pin`) === sec.appPinHash) {
+          hideAppLockScreen();
+          markUserActivity();
+        } else {
+          const wrap = document.getElementById("appLockDotsWrap");
+          wrap.classList.remove("shake");
+          void wrap.offsetWidth;
+          wrap.classList.add("shake");
+          if (errEl) errEl.textContent = "รหัสเข้าแอพไม่ถูกต้อง ลองใหม่อีกครั้ง";
+          setTimeout(() => {
+            appLockPinBuffer = "";
+            updateAppLockDotsUI();
+          }, 260);
+        }
+      }
     }
 
     function markUserActivity() {
@@ -2305,21 +2621,47 @@
       if (!silent && wasUnlocked) showSyncToast(t("toastAutoLocked"));
     }
 
+    function openPinFlow(mode) {
+      pinFlowMode = mode;
+      pinBuffer = "";
+      if (mode.endsWith("_1") || mode.endsWith("_old") || mode === "income_unlock" || mode === "app_pin_disable") {
+        pinTempNew = "";
+      }
+      const titleEl = document.getElementById("lblPinTitle");
+      const subEl = document.getElementById("lblPinSub");
+      const copyMap = {
+        income_unlock: [t("lblPinTitle"), t("lblPinSub")],
+        app_pin_setup_1: ["ตั้งรหัสเข้าแอพ 6 หลัก", "รหัสนี้แยกต่างหากจากรหัสดูรายรับ"],
+        app_pin_setup_2: ["ยืนยันรหัสเข้าแอพอีกครั้ง", "กรอกรหัส 6 หลักเดิมซ้ำเพื่อยืนยัน"],
+        app_pin_disable: ["ยืนยันปิดล็อกหน้าแอพ", "กรอกรหัสเข้าแอพปัจจุบัน 6 หลัก"],
+        app_pin_change_old: ["เปลี่ยนรหัสเข้าแอพ", "กรอกรหัสเข้าแอพเดิม 6 หลัก"],
+        app_pin_change_new1: ["ตั้งรหัสเข้าแอพใหม่", "กรอกรหัสเข้าแอพใหม่ 6 หลัก"],
+        app_pin_change_new2: ["ยืนยันรหัสเข้าแอพใหม่", "กรอกรหัสใหม่ซ้ำอีกครั้งเพื่อยืนยัน"],
+        income_pin_change_old: ["เปลี่ยนรหัสดูรายรับ", "กรอกรหัสดูรายรับเดิม 6 หลัก"],
+        income_pin_change_new1: ["ตั้งรหัสดูรายรับใหม่", "กรอกรหัสดูรายรับใหม่ 6 หลัก"],
+        income_pin_change_new2: ["ยืนยันรหัสดูรายรับใหม่", "กรอกรหัสใหม่ซ้ำอีกครั้งเพื่อยืนยัน"]
+      };
+      const [ttl, sub] = copyMap[mode] || [t("lblPinTitle"), t("lblPinSub")];
+      if (titleEl) titleEl.textContent = ttl;
+      if (subEl) subEl.textContent = sub;
+      updatePinDotsUI();
+      document.getElementById("pinErrMsg").textContent = "";
+      document.getElementById("pinModal").classList.add("open");
+    }
+
     function requestIncomeAccess() {
       markUserActivity();
       if (incomeUnlocked) {
         openIncomeModal();
         return;
       }
-      pinBuffer = "";
-      updatePinDotsUI();
-      document.getElementById("pinErrMsg").textContent = "";
-      document.getElementById("pinModal").classList.add("open");
+      openPinFlow("income_unlock");
     }
 
     function closePinModal() {
       document.getElementById("pinModal").classList.remove("open");
       pinBuffer = "";
+      pinTempNew = "";
       updatePinDotsUI();
     }
 
@@ -2341,6 +2683,18 @@
       updatePinDotsUI();
     }
 
+    function shakePinError(msg) {
+      const wrap = document.getElementById("pinDotsWrap");
+      wrap.classList.remove("shake");
+      void wrap.offsetWidth;
+      wrap.classList.add("shake");
+      document.getElementById("pinErrMsg").textContent = msg;
+      setTimeout(() => {
+        pinBuffer = "";
+        updatePinDotsUI();
+      }, 260);
+    }
+
     function pressPinKey(digit) {
       markUserActivity();
       if (pinBuffer.length >= 6) return;
@@ -2348,23 +2702,111 @@
       document.getElementById("pinErrMsg").textContent = "";
       updatePinDotsUI();
 
-      if (pinBuffer.length === 6) {
-        if (hashPinStr(`ate::${pinBuffer}::pin`) === INCOME_PIN_HASH) {
+      if (pinBuffer.length < 6) return;
+
+      const store = loadStore();
+      const sec = getSecurityConfig(store);
+
+      if (pinFlowMode === "income_unlock") {
+        if (hashPinStr(`ate::${pinBuffer}::pin`) === sec.incomePinHash) {
           incomeUnlocked = true;
           closePinModal();
           render();
           openIncomeModal();
         } else {
-          const wrap = document.getElementById("pinDotsWrap");
-          wrap.classList.remove("shake");
-          void wrap.offsetWidth;
-          wrap.classList.add("shake");
-          document.getElementById("pinErrMsg").textContent = t("pinWrong");
-          setTimeout(() => {
-            pinBuffer = "";
-            updatePinDotsUI();
-          }, 260);
+          shakePinError(t("pinWrong"));
         }
+        return;
+      }
+
+      if (pinFlowMode === "app_pin_setup_1") {
+        pinTempNew = pinBuffer;
+        openPinFlow("app_pin_setup_2");
+        return;
+      }
+
+      if (pinFlowMode === "app_pin_setup_2") {
+        if (pinBuffer !== pinTempNew) {
+          shakePinError("รหัสยืนยันไม่ตรงกัน ลองตั้งใหม่อีกครั้ง");
+          setTimeout(() => openPinFlow("app_pin_setup_1"), 450);
+          return;
+        }
+        sec.appPinHash = hashPinStr(`ate::app::${pinBuffer}::pin`);
+        sec.appLockEnabled = true;
+        saveStore(store, true);
+        closePinModal();
+        applyPrivacyBlurUI();
+        showSyncToast("ตั้งรหัสเข้าแอพและเปิดล็อกหน้าแอพแล้ว");
+        return;
+      }
+
+      if (pinFlowMode === "app_pin_disable") {
+        if (hashPinStr(`ate::app::${pinBuffer}::pin`) !== sec.appPinHash) {
+          shakePinError("รหัสเข้าแอพไม่ถูกต้อง");
+          return;
+        }
+        sec.appLockEnabled = false;
+        saveStore(store, true);
+        closePinModal();
+        applyPrivacyBlurUI();
+        showSyncToast("ปิดล็อกหน้าแอพเรียบร้อยแล้ว");
+        return;
+      }
+
+      if (pinFlowMode === "app_pin_change_old") {
+        if (hashPinStr(`ate::app::${pinBuffer}::pin`) !== sec.appPinHash) {
+          shakePinError("รหัสเข้าแอพเดิมไม่ถูกต้อง");
+          return;
+        }
+        openPinFlow("app_pin_change_new1");
+        return;
+      }
+
+      if (pinFlowMode === "app_pin_change_new1") {
+        pinTempNew = pinBuffer;
+        openPinFlow("app_pin_change_new2");
+        return;
+      }
+
+      if (pinFlowMode === "app_pin_change_new2") {
+        if (pinBuffer !== pinTempNew) {
+          shakePinError("รหัสใหม่ไม่ตรงกัน ลองใหม่อีกครั้ง");
+          setTimeout(() => openPinFlow("app_pin_change_new1"), 450);
+          return;
+        }
+        sec.appPinHash = hashPinStr(`ate::app::${pinBuffer}::pin`);
+        saveStore(store, true);
+        closePinModal();
+        applyPrivacyBlurUI();
+        showSyncToast("เปลี่ยนรหัสเข้าแอพเรียบร้อยแล้ว");
+        return;
+      }
+
+      if (pinFlowMode === "income_pin_change_old") {
+        if (hashPinStr(`ate::${pinBuffer}::pin`) !== sec.incomePinHash) {
+          shakePinError("รหัสดูรายรับเดิมไม่ถูกต้อง");
+          return;
+        }
+        openPinFlow("income_pin_change_new1");
+        return;
+      }
+
+      if (pinFlowMode === "income_pin_change_new1") {
+        pinTempNew = pinBuffer;
+        openPinFlow("income_pin_change_new2");
+        return;
+      }
+
+      if (pinFlowMode === "income_pin_change_new2") {
+        if (pinBuffer !== pinTempNew) {
+          shakePinError("รหัสใหม่ไม่ตรงกัน ลองใหม่อีกครั้ง");
+          setTimeout(() => openPinFlow("income_pin_change_new1"), 450);
+          return;
+        }
+        sec.incomePinHash = hashPinStr(`ate::${pinBuffer}::pin`);
+        saveStore(store, true);
+        closePinModal();
+        showSyncToast("เปลี่ยนรหัสดูรายรับเรียบร้อยแล้ว");
       }
     }
 
@@ -3433,16 +3875,94 @@
       } catch {}
     }
 
+    let pendingAiImages = [];
+
+    function compressImageToBase64(file, maxSide = 1024) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("read failed"));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("img load failed"));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (Math.max(w, h) > maxSide) {
+              const scale = maxSide / Math.max(w, h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+            const base64 = dataUrl.split(",")[1] || "";
+            resolve({ mimeType: "image/jpeg", base64, previewUrl: dataUrl });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderAiImagePreviews() {
+      const row = document.getElementById("aiImgPreviewRow");
+      if (!row) return;
+      if (!pendingAiImages.length) {
+        row.classList.remove("has-imgs");
+        row.innerHTML = "";
+        return;
+      }
+      row.classList.add("has-imgs");
+      row.innerHTML = pendingAiImages.map((im, idx) => `
+        <div class="ai-img-thumb">
+          <img src="${im.previewUrl}" alt="img" />
+          <button type="button" onclick="removePendingAiImage(${idx})">×</button>
+        </div>
+      `).join("");
+    }
+
+    function removePendingAiImage(idx) {
+      pendingAiImages.splice(idx, 1);
+      renderAiImagePreviews();
+    }
+
+    async function onAiImagesSelected(ev) {
+      const files = Array.from(ev.target.files || []).slice(0, 6 - pendingAiImages.length);
+      ev.target.value = "";
+      for (const f of files) {
+        try {
+          const item = await compressImageToBase64(f, 1024);
+          pendingAiImages.push(item);
+        } catch {}
+      }
+      renderAiImagePreviews();
+    }
+
+    function clearAiChatScreen(silent) {
+      const log = document.getElementById("aiChatLog");
+      if (log) {
+        log.innerHTML = "";
+        appendAiBubble("model", "พร้อมช่วยครับ! พิมพ์ถามยอด, แนบรูปสลิป/รายรับหลายใบ, ขอกราฟ หรือสั่งแก้บิลได้เลยครับ ✨");
+      }
+      pendingAiImages = [];
+      renderAiImagePreviews();
+      if (!silent) showSyncToast("ล้างหน้าจอแชทแล้ว (ความจำ AI ยังอยู่ครบ)");
+    }
+
     function appendAiBubble(role, text, opts) {
       const log = document.getElementById("aiChatLog");
       if (!log) return null;
       const div = document.createElement("div");
       div.className = `ai-bubble ${role === "user" ? "user" : "model"}`;
       let inner = "";
+      if (opts && Array.isArray(opts.userImgs) && opts.userImgs.length) {
+        inner += `<div class="ai-user-imgs">${opts.userImgs.map(u => `<img src="${u}" alt="slip" />`).join("")}</div>`;
+      }
       if (opts && opts.chartUrl) {
         inner += `<img class="ai-chart-img" src="${escapeHtml(opts.chartUrl)}" alt="chart" loading="lazy" />`;
       }
-      inner += `<div>${escapeHtml(text)}</div>`;
+      if (text) inner += `<div>${escapeHtml(text)}</div>`;
       if (opts && opts.tag) {
         inner += `<div class="ai-bubble-tag">${escapeHtml(opts.tag)}</div>`;
       }
@@ -3454,36 +3974,24 @@
 
     async function openAiChatModal() {
       document.getElementById("aiChatModal").classList.add("open");
+      const log = document.getElementById("aiChatLog");
+      // เริ่มหน้าแชทโล่งสะอาดเสมอตอนโหลดหน้าเว็บใหม่ (ไม่ดึงข้อความจาก LINE มาโชว์บนหน้าจอ แต่หลังบ้านความจำเชื่อมกัน 100%)
       if (!aiChatLoaded) {
-        const log = document.getElementById("aiChatLog");
-        if (log) log.innerHTML = `<div class="empty">กำลังเชื่อมต่อสมอง AI...</div>`;
-        try {
-          const res = await fetch(AI_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ action: "web_history" })
-          });
-          const data = await res.json();
-          aiMemoriesCache = Array.isArray(data.memories) ? data.memories : [];
-          renderAiMemories();
-          if (log) log.innerHTML = "";
-          const hist = Array.isArray(data.history) ? data.history : [];
-          if (!hist.length) {
-            appendAiBubble("model", "สวัสดีครับ! ผมคือ ATE AI (ใช้ความจำเดียวกับแชท LINE)\nถามสรุปยอด, ขอกราฟ, จดรายจ่าย, แก้บิลประจำ หรือบอกให้ผมจำเป้าหมายการเงินได้เลยครับ ✨");
-          } else {
-            hist.forEach(h => {
-              const tag = h.channel === "line" ? "จาก LINE" : "";
-              appendAiBubble(h.role, h.content, { tag });
-            });
-          }
-          aiChatLoaded = true;
-        } catch {
-          if (log) log.innerHTML = "";
-          appendAiBubble("model", "สวัสดีครับ! พร้อมช่วยจัดการการเงินแล้ว พิมพ์ถามหรือจดรายจ่ายได้เลยครับ");
-        }
+        clearAiChatScreen(true);
+        aiChatLoaded = true;
       }
+      // ดึงเฉพาะรายการความจำระยะยาวมาอัปเดตตัวเลขปุ่ม 🧠 ความจำ
+      try {
+        const res = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "web_history" })
+        });
+        const data = await res.json();
+        aiMemoriesCache = Array.isArray(data.memories) ? data.memories : [];
+        renderAiMemories();
+      } catch {}
       setTimeout(() => {
-        const log = document.getElementById("aiChatLog");
         if (log) log.scrollTop = log.scrollHeight;
       }, 60);
     }
@@ -3503,11 +4011,15 @@
       const inp = document.getElementById("aiChatInput");
       const btn = document.getElementById("btnSendAiChat");
       const msg = (inp ? inp.value : "").trim();
-      if (!msg) return;
+      const imgsToSend = pendingAiImages.slice();
+      if (!msg && !imgsToSend.length) return;
 
-      inp.value = "";
-      appendAiBubble("user", msg);
-      const typingEl = appendAiBubble("model", "กำลังคิด...");
+      if (inp) inp.value = "";
+      pendingAiImages = [];
+      renderAiImagePreviews();
+
+      appendAiBubble("user", msg || `ส่งรูปภาพ ${imgsToSend.length} รูป`, { userImgs: imgsToSend.map(x => x.previewUrl) });
+      const typingEl = appendAiBubble("model", imgsToSend.length ? `กำลังอ่านรูปภาพ ${imgsToSend.length} รูป...` : "กำลังคิด...");
       aiChatBusy = true;
       if (btn) btn.disabled = true;
 
@@ -3515,7 +4027,11 @@
         const res = await fetch(AI_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "web_chat", message: msg })
+          body: JSON.stringify({
+            action: "web_chat",
+            message: msg,
+            images: imgsToSend.map(x => ({ mimeType: x.mimeType, base64: x.base64 }))
+          })
         });
         const data = await res.json();
         if (typingEl) typingEl.remove();
@@ -4589,8 +5105,13 @@
       await Promise.all([minDelay, Promise.race([syncPromise, maxWait])]);
 
       if (statusEl) statusEl.textContent = t("splashReady");
+      applyPrivacyBlurUI();
       setTimeout(() => {
         splash.classList.add("hide");
+        const sec = getSecurityConfig();
+        if (sec.appLockEnabled && sec.appPinHash) {
+          showAppLockScreen();
+        }
       }, 120);
     }
 
@@ -4606,13 +5127,15 @@
         const awayMs = hiddenSinceAt > 0 ? (Date.now() - hiddenSinceAt) : 0;
         const idleMs = Date.now() - lastActivityAt;
         if (awayMs >= AUTO_LOCK_MS || idleMs >= AUTO_LOCK_MS) {
-          // ออกจากแอปเกิน 5 นาที -> ล็อกรายรับ + กลับหน้าหลัก + แสดงหน้าโหลด Splash + ดึงข้อมูลล่าสุดใหม่
           lockIncomeNow(true);
+          aiChatLoaded = false;
+          closeAiChatModal();
           if (currentView !== "home") switchView("home");
           lastActivityAt = Date.now();
           runSplashWithSync(true);
         } else if (awayMs >= SPLASH_RELOAD_AWAY_MS) {
-          // ปัดหน้าแอปออกเกิน 30 วินาที -> กลับมาขึ้นหน้าโหลด Splash + ซิงค์ข้อมูลล่าสุดใหม่ทันทีเหมือนแอปมือถือจริง!
+          aiChatLoaded = false;
+          closeAiChatModal();
           lastActivityAt = Date.now();
           runSplashWithSync(true);
         } else {
@@ -4650,6 +5173,7 @@
 
       const savedTheme = localStorage.getItem(THEME_KEY);
       applyTheme(savedTheme === null ? true : savedTheme === "1");
+      applyPrivacyBlurUI();
 
       render();
       runSplashWithSync(false);
