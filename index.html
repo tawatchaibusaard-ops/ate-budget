@@ -1964,6 +1964,7 @@
         <button type="button" class="pin-key" onclick="pressPinKey('0')"><span class="pin-key-num">0</span></button>
         <button type="button" class="pin-key pin-fn" id="btnPinDelete" onclick="backspacePinKey()">ลบ</button>
       </div>
+      <button type="button" id="btnForgotPin" onclick="requestResetPinViaLine()" style="margin-top:18px;background:transparent;border:none;color:var(--muted);font-family:inherit;font-size:0.74rem;font-weight:600;cursor:pointer;opacity:0.85;">ลืมรหัสผ่าน? ส่งรหัสใหม่เข้า LINE</button>
     </div>
   </div>
 
@@ -2147,7 +2148,23 @@
     const SYNC_URL = "https://tlfigtbvhviehbhslcdc.supabase.co/functions/v1/ingest-slip";
     const AI_URL = "https://tlfigtbvhviehbhslcdc.supabase.co/functions/v1/line-webhook";
     const AI_INSIGHT_CACHE_KEY = "ate_ai_insight_v1";
+    const ATE_TOKEN_KEY = "ate_session_token_v1";
+    let lastKnownCloudUpdatedAt = "";
     let archivedMonthsSet = new Set();
+
+    function getSessionToken() {
+      return localStorage.getItem(ATE_TOKEN_KEY) || "";
+    }
+    function saveSessionToken(tok) {
+      if (tok) localStorage.setItem(ATE_TOKEN_KEY, tok);
+    }
+    function apiHeaders(includeJson = true) {
+      const h = {};
+      if (includeJson) h["Content-Type"] = "application/json";
+      const tok = getSessionToken();
+      if (tok) h["x-ate-token"] = tok;
+      return h;
+    }
     let archivedYearSummaries = {};
     let fetchedArchiveYears = new Set();
     let aiMemoriesCache = [];
@@ -2836,6 +2853,7 @@
       const cancelBtn = document.getElementById("btnPinCancel");
       const isEn = currentLang === "en";
       const copyMap = {
+        server_auth: [isEn ? "Verify Identity" : "ยืนยันตัวตนเข้าใช้งาน", isEn ? "Enter 6-digit passcode to connect" : "กรอกรหัสผ่าน 6 หลักเพื่อเชื่อมต่อข้อมูลของคุณ"],
         app_unlock: [isEn ? "Enter Passcode" : "ใส่รหัสผ่าน", isEn ? "ATE Budget is locked" : "กรอกรหัส 6 หลักเพื่อเข้าใช้งานแอพ"],
         income_unlock: [isEn ? "Enter Passcode" : "ใส่รหัสผ่าน", isEn ? "Unlock monthly income" : "กรอกรหัส 6 หลักเพื่อดูและจัดการรายรับ"],
         app_lock_disable: [isEn ? "Disable App Lock" : "ยืนยันปิดล็อกหน้าแอพ", isEn ? "Enter current 6-digit passcode" : "กรอกรหัสผ่านปัจจุบัน 6 หลัก"],
@@ -2847,8 +2865,12 @@
       if (titleEl) titleEl.textContent = ttl;
       if (subEl) subEl.textContent = sub;
       if (cancelBtn) {
-        cancelBtn.style.visibility = mode === "app_unlock" ? "hidden" : "visible";
+        cancelBtn.style.visibility = (mode === "app_unlock" || mode === "server_auth") ? "hidden" : "visible";
         cancelBtn.textContent = isEn ? "Cancel" : "ยกเลิก";
+      }
+      const forgotBtn = document.getElementById("btnForgotPin");
+      if (forgotBtn) {
+        forgotBtn.style.display = (mode === "app_unlock" || mode === "server_auth" || mode === "income_unlock") ? "inline-block" : "none";
       }
       const delBtn = document.getElementById("btnPinDelete");
       if (delBtn) delBtn.textContent = isEn ? "Delete" : "ลบ";
@@ -2856,6 +2878,31 @@
       updatePinDotsUI();
       document.getElementById("pinErrMsg").textContent = "";
       document.getElementById("pinModal").classList.add("open");
+    }
+
+    async function requestResetPinViaLine() {
+      if (!confirm("ส่งรหัสผ่าน 6 หลักชั่วคราวใหม่เข้าแชท LINE ส่วนตัวของคุณใช่ไหม?")) return;
+      const errEl = document.getElementById("pinErrMsg");
+      if (errEl) { errEl.style.color = "var(--accent)"; errEl.textContent = "กำลังส่งรหัสใหม่เข้าแชท LINE..."; }
+      try {
+        const res = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "web_reset_pin_line" })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          localStorage.removeItem(ATE_TOKEN_KEY);
+          if (errEl) { errEl.style.color = "var(--ok)"; errEl.textContent = "ส่งรหัส 6 หลักใหม่เข้า LINE แล้ว กรอกรหัสใหม่ได้เลย!"; }
+          pinFlowMode = "server_auth";
+          pinBuffer = "";
+          updatePinDotsUI();
+        } else {
+          if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = data.error || "ส่งรหัสไม่สำเร็จ"; }
+        }
+      } catch {
+        if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ"; }
+      }
     }
 
     function requestIncomeAccess() {
@@ -2868,7 +2915,7 @@
     }
 
     function closePinModal(force = false) {
-      if (!force && pinFlowMode === "app_unlock") return;
+      if (!force && (pinFlowMode === "app_unlock" || pinFlowMode === "server_auth")) return;
       document.getElementById("pinModal").classList.remove("open");
       pinBuffer = "";
       pinTempNew = "";
@@ -2910,12 +2957,46 @@
 
       const store = loadStore();
       const sec = getSecurityConfig(store);
-      const enteredHash = hashPinStr(`ate::${pinBuffer}::pin`);
+      const enteredPin = pinBuffer;
+      const enteredHash = hashPinStr(`ate::${enteredPin}::pin`);
+
+      if (pinFlowMode === "server_auth") {
+        const errEl = document.getElementById("pinErrMsg");
+        if (errEl) { errEl.style.color = "var(--accent)"; errEl.textContent = "กำลังตรวจสอบรหัสผ่าน..."; }
+        fetch(SYNC_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "auth_pin", pin: enteredPin })
+        }).then(async res => {
+          const d = await res.json().catch(() => ({}));
+          if (res.ok && d.ok && d.token) {
+            saveSessionToken(d.token);
+            closePinModal(true);
+            markUserActivity();
+            await syncFromCloud(false);
+          } else {
+            if (errEl) errEl.style.color = "var(--bad)";
+            shakePinError(t("pinWrong"));
+          }
+        }).catch(() => {
+          if (errEl) errEl.style.color = "var(--bad)";
+          shakePinError("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ");
+        });
+        return;
+      }
 
       if (pinFlowMode === "app_unlock") {
         if (enteredHash === sec.pinHash) {
           closePinModal(true);
           markUserActivity();
+          // รีเฟรช Session Token เบื้องหลังด้วยหากยังไม่มี
+          if (!getSessionToken()) {
+            fetch(SYNC_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "auth_pin", pin: enteredPin })
+            }).then(r => r.json()).then(d => { if (d && d.token) saveSessionToken(d.token); }).catch(() => {});
+          }
         } else {
           shakePinError(t("pinWrong"));
         }
@@ -3314,8 +3395,10 @@
       // วันจันทร์ = 0 ... อาทิตย์ = 6
       const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7;
 
+      // คำนวณความเข้มสี Heatmap จากเฉพาะ "ทั่วไป + จำเป็น" (ไม่เอาบิลประจำก้อนใหญ่วันที่ 1 มาดึงสเกลสี เพราะบิลมีจุดม่วงปักไว้อยู่แล้ว!)
       const dayTotals = {};
       exps.forEach(e => {
+        if (e.type === "fixed") return;
         const d = parseInt(String(e.date || `${monthKey}-01`).slice(8, 10), 10);
         dayTotals[d] = (dayTotals[d] || 0) + Number(e.amount || 0);
       });
@@ -3662,10 +3745,26 @@
       try {
         const res = await fetch(SYNC_URL, {
           method: "POST", keepalive: true,
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "save_state", state: store })
+          headers: apiHeaders(true),
+          body: JSON.stringify({ action: "save_state", state: store, baseUpdatedAt: lastKnownCloudUpdatedAt })
         });
+        if (res.status === 401) {
+          setOnlineStatus(false);
+          openPinFlow("server_auth");
+          return;
+        }
         setOnlineStatus(res.ok);
+        if (res.ok) {
+          const data = await res.json().catch(() => ({}));
+          if (data.updatedAt) lastKnownCloudUpdatedAt = data.updatedAt;
+          if (data.token) saveSessionToken(data.token);
+          if (data.merged && data.state) {
+            saveStore(data.state, false);
+            render();
+            if (currentView === "bills") renderPlanList();
+            showSyncToast("ซิงค์รวมรายการใหม่จาก LINE อัตโนมัติแล้ว");
+          }
+        }
       } catch (e) { setOnlineStatus(false); }
     }
 
@@ -3844,9 +3943,15 @@
       if (manual && icon) icon.classList.add("spinning");
 
       try {
-        const res = await fetch(SYNC_URL + "?t=" + Date.now(), { cache: "no-store" });
+        const res = await fetch(SYNC_URL + "?t=" + Date.now(), { cache: "no-store", headers: apiHeaders(false) });
+        if (res.status === 401) {
+          setOnlineStatus(true);
+          openPinFlow("server_auth");
+          return;
+        }
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
+        if (data.updatedAt) lastKnownCloudUpdatedAt = data.updatedAt;
         const items = Array.isArray(data.items) ? data.items : [];
         if (Array.isArray(data.archivedMonths)) {
           archivedMonthsSet = new Set(data.archivedMonths);
@@ -4204,7 +4309,7 @@
       for (const yr of yearsToFetch) {
         fetchedArchiveYears.add(yr);
         try {
-          const res = await fetch(`${SYNC_URL}?year=${encodeURIComponent(yr)}&t=${Date.now()}`, { cache: "no-store" });
+          const res = await fetch(`${SYNC_URL}?year=${encodeURIComponent(yr)}&t=${Date.now()}`, { cache: "no-store", headers: apiHeaders(false) });
           if (!res.ok) continue;
           const data = await res.json();
           (data.months || []).forEach(r => {
@@ -4223,7 +4328,7 @@
       if (store.months && store.months[mk]) return;
       if (archivedMonthsSet.size > 0 && !archivedMonthsSet.has(mk)) return;
       try {
-        const res = await fetch(`${SYNC_URL}?month=${encodeURIComponent(mk)}&t=${Date.now()}`, { cache: "no-store" });
+        const res = await fetch(`${SYNC_URL}?month=${encodeURIComponent(mk)}&t=${Date.now()}`, { cache: "no-store", headers: apiHeaders(false) });
         if (!res.ok) return;
         const data = await res.json();
         if (data && data.record) {
@@ -4280,7 +4385,7 @@
       try {
         await fetch(AI_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(true),
           body: JSON.stringify({ action: "web_delete_memory", id })
         });
       } catch {}
@@ -4395,7 +4500,7 @@
       try {
         const res = await fetch(AI_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(true),
           body: JSON.stringify({ action: "web_history" })
         });
         const data = await res.json();
@@ -4437,13 +4542,18 @@
       try {
         const res = await fetch(AI_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(true),
           body: JSON.stringify({
             action: "web_chat",
             message: msg,
             images: imgsToSend.map(x => ({ mimeType: x.mimeType, base64: x.base64 }))
           })
         });
+        if (res.status === 401) {
+          if (typingEl) typingEl.remove();
+          openPinFlow("server_auth");
+          return;
+        }
         const data = await res.json();
         if (typingEl) typingEl.remove();
         if (data.error) {
@@ -4493,7 +4603,7 @@
       try {
         const res = await fetch(AI_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(true),
           body: JSON.stringify({ action: "web_insight", monthKey: mk })
         });
         const data = await res.json();
@@ -4518,7 +4628,7 @@
       try {
         const res = await fetch(AI_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: apiHeaders(true),
           body: JSON.stringify({ action: "web_quick_parse", text })
         });
         const data = await res.json();
