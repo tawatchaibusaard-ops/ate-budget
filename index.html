@@ -891,6 +891,90 @@
       0% { left: -48%; }
       100% { left: 104%; }
     }
+    /* AI Chat, Insight Card & Smart Quick Input (iOS 27 Liquid Glass) */
+    .ai-spark-btn {
+      color: var(--accent) !important;
+      border-color: rgba(56, 189, 248, 0.35) !important;
+    }
+    .ai-quick-bar {
+      display: flex; gap: 6px; align-items: center; margin-bottom: 10px;
+      padding: 5px 6px 5px 10px; border-radius: 14px;
+      background: var(--glass-sub); border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .ai-quick-bar input {
+      border: none !important; background: transparent !important; padding: 4px 2px !important;
+      height: 30px !important; font-size: 0.76rem !important; box-shadow: none !important; flex: 1;
+    }
+    .ai-quick-btn {
+      padding: 6px 11px; border-radius: 10px; border: none; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #05131f;
+      font-family: inherit; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+    }
+    .ai-quick-btn:disabled { opacity: 0.5; }
+    .ai-insight-card {
+      background: linear-gradient(135deg, rgba(56,189,248,0.12), rgba(129,140,248,0.10));
+      border: 1px solid rgba(56,189,248,0.28);
+    }
+    .ai-insight-text {
+      font-size: 0.77rem; line-height: 1.5; color: var(--text); font-weight: 500;
+    }
+    .ai-chat-box {
+      display: flex; flex-direction: column; height: min(82vh, 640px); padding: 14px 14px 12px;
+    }
+    .ai-mem-panel {
+      display: none; max-height: 120px; overflow-y: auto; margin-bottom: 8px;
+      padding: 8px 10px; border-radius: 12px; background: var(--glass-sub); border: 1px solid var(--glass-stroke);
+    }
+    .ai-mem-panel.open { display: block; }
+    .ai-mem-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 6px;
+      font-size: 0.7rem; color: var(--muted); padding: 3px 0; border-bottom: 1px solid var(--glass-stroke);
+    }
+    .ai-mem-item:last-child { border-bottom: none; }
+    .ai-chat-log {
+      flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px;
+      padding: 4px 2px 8px; -webkit-overflow-scrolling: touch;
+    }
+    .ai-bubble {
+      max-width: 86%; padding: 9px 12px; border-radius: 16px; font-size: 0.79rem;
+      line-height: 1.48; white-space: pre-wrap; word-break: break-word;
+    }
+    .ai-bubble.user {
+      align-self: flex-end; background: linear-gradient(135deg, rgba(56,189,248,0.28), rgba(16,185,129,0.22));
+      border: 1px solid rgba(56,189,248,0.35); color: var(--text); border-bottom-right-radius: 5px;
+    }
+    .ai-bubble.model {
+      align-self: flex-start; background: var(--glass-sub); border: 1px solid var(--glass-stroke);
+      color: var(--text); border-bottom-left-radius: 5px;
+    }
+    .ai-bubble-tag {
+      font-size: 0.6rem; color: var(--muted); margin-top: 3px; opacity: 0.8;
+    }
+    .ai-chart-img {
+      width: 100%; border-radius: 12px; margin-bottom: 6px; display: block;
+      border: 1px solid var(--glass-stroke);
+    }
+    .ai-quick-prompts {
+      display: flex; gap: 5px; overflow-x: auto; padding: 4px 0 8px; scrollbar-width: none;
+    }
+    .ai-quick-prompts::-webkit-scrollbar { display: none; }
+    .ai-prompt-chip {
+      flex-shrink: 0; padding: 5px 10px; border-radius: 999px; font-size: 0.69rem; font-weight: 600;
+      background: var(--glass-sub); border: 1px solid var(--glass-stroke); color: var(--muted);
+      font-family: inherit; cursor: pointer;
+    }
+    .ai-chat-input-row {
+      display: flex; gap: 6px; align-items: center; padding-top: 6px; border-top: 1px solid var(--glass-stroke);
+    }
+    .ai-chat-input-row input {
+      flex: 1; height: 38px !important; border-radius: 999px !important; padding: 0 14px !important; font-size: 0.8rem !important;
+    }
+    .ai-send-btn {
+      width: 38px; height: 38px; border-radius: 50%; border: none; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #05131f;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; font-weight: 800;
+    }
+    .ai-send-btn:disabled { opacity: 0.45; }
   </style>
 </head>
 <body>
@@ -930,6 +1014,12 @@
         </div>
 
         <div class="header-actions">
+          <button class="icon-btn ai-spark-btn" id="aiChatBtn" onclick="openAiChatModal()" title="ATE AI">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
+              <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
+            </svg>
+          </button>
           <button class="lang-btn" id="langBtn" onclick="toggleLang()">TH</button>
           <button class="icon-btn" id="syncBtn" onclick="syncFromCloud(true)" title="Sync">
             <svg id="syncIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -1141,6 +1231,11 @@
         </div>
 
         <div class="card">
+          <div class="ai-quick-bar">
+            <input type="text" id="aiQuickInput" placeholder="✨ พิมพ์เร็ว เช่น ข้าวมันไก่ 65 เงินสด" onkeydown="if(event.key==='Enter'){event.preventDefault();runAiQuickFill();}" />
+            <button type="button" class="ai-quick-btn" id="btnAiQuickFill" onclick="runAiQuickFill()">✨ กรอกให้</button>
+          </div>
+
           <div class="chips" id="catChips">
             <button type="button" class="chip active" data-cat="ค่าอาหาร" onclick="selectCat(this, 'ค่าอาหาร', 'general')">🍔 อาหาร</button>
             <button type="button" class="chip" data-cat="ค่าน้ำมัน" onclick="selectCat(this, 'ค่าน้ำมัน', 'essential')">⛽ น้ำมัน</button>
@@ -1208,6 +1303,17 @@
             <span class="month-label num" id="monthLabelAnalytics">ธ.ค. 69</span>
             <button class="step-btn" onclick="changeMonth(1)">›</button>
           </div>
+        </div>
+
+        <div class="card ai-insight-card">
+          <div class="chart-head" style="margin-bottom:6px;">
+            <span class="sec-title" id="lblAiInsightTitle" style="color:var(--accent);">✨ ATE AI Insight</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <button type="button" class="cat-jump-btn" id="btnRefreshInsight" onclick="loadAiInsight(true)" title="Refresh">↻</button>
+              <button type="button" class="cat-jump-btn" id="btnOpenAiFromAna" style="color:var(--accent);border-color:rgba(56,189,248,0.35);" onclick="openAiChatModal()">แชท AI ›</button>
+            </div>
+          </div>
+          <div class="ai-insight-text" id="aiInsightText">กำลังวิเคราะห์ข้อมูลเดือนนี้...</div>
         </div>
 
         <div class="card">
@@ -1568,8 +1674,43 @@
     </div>
   </div>
 
+  <!-- MODAL 6: ATE AI ASSISTANT (SHARED BRAIN + MEMORY WITH LINE) -->
+  <div class="modal-bg" id="aiChatModal" onclick="if(event.target===this) closeAiChatModal()">
+    <div class="modal-box ai-chat-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head" style="margin-bottom:6px;">
+        <div style="display:flex;align-items:center;gap:7px;">
+          <span class="sec-title" style="color:var(--accent);">✨ ATE AI</span>
+          <button type="button" class="cat-jump-btn" id="btnToggleAiMem" onclick="toggleAiMemPanel()">🧠 ความจำ (0)</button>
+        </div>
+        <button class="btn-xs" id="btnCloseAiChat" onclick="closeAiChatModal()">ปิด</button>
+      </div>
+
+      <div class="ai-mem-panel" id="aiMemPanel"></div>
+      <div class="ai-chat-log" id="aiChatLog"></div>
+
+      <div class="ai-quick-prompts">
+        <button type="button" class="ai-prompt-chip" onclick="sendAiPromptChip('วันนี้ใช้เงินไปเท่าไหร่')">วันนี้ใช้ไปเท่าไหร่</button>
+        <button type="button" class="ai-prompt-chip" onclick="sendAiPromptChip('ขอกราฟรายจ่ายรายอาทิตย์')">📊 กราฟรายอาทิตย์</button>
+        <button type="button" class="ai-prompt-chip" onclick="sendAiPromptChip('ขอกราฟสัดส่วนหมวดหมู่เดือนนี้')">🍩 กราฟหมวดหมู่</button>
+        <button type="button" class="ai-prompt-chip" onclick="sendAiPromptChip('เดือนหน้ามีบิลอะไรต้องจ่ายบ้าง')">บิลเดือนหน้า</button>
+      </div>
+
+      <div class="ai-chat-input-row">
+        <input type="text" id="aiChatInput" placeholder="ถามยอด, จดรายจ่าย, ขอกราฟ, หรือสั่งให้จำ..." onkeydown="if(event.key==='Enter'){event.preventDefault();sendAiChatMessage();}" />
+        <button type="button" class="ai-send-btn" id="btnSendAiChat" onclick="sendAiChatMessage()" title="Send">➤</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SYNC_URL = "https://tlfigtbvhviehbhslcdc.supabase.co/functions/v1/ingest-slip";
+    const AI_URL = "https://tlfigtbvhviehbhslcdc.supabase.co/functions/v1/line-webhook";
+    const AI_INSIGHT_CACHE_KEY = "ate_ai_insight_v1";
+    let archivedMonthsSet = new Set();
+    let aiMemoriesCache = [];
+    let aiChatLoaded = false;
+    let aiChatBusy = false;
     const STORAGE_KEY = "ate_budget_telemetry_v6";
     const THEME_KEY = "ate_budget_theme_v6";
     const LANG_KEY = "ate_budget_lang_v1";
@@ -2431,6 +2572,9 @@
         initBillsFormDefaults();
         renderPlanList();
       }
+      if (viewName === "analytics") {
+        loadAiInsight(false);
+      }
       render();
     }
 
@@ -2883,6 +3027,9 @@
         if (!res.ok) throw new Error("HTTP " + res.status);
         const data = await res.json();
         const items = Array.isArray(data.items) ? data.items : [];
+        if (Array.isArray(data.archivedMonths)) {
+          archivedMonthsSet = new Set(data.archivedMonths);
+        }
 
         const localStore = loadStore();
         let store = localStore;
@@ -3220,6 +3367,24 @@
     }
     function escapeHtml(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
+    async function loadArchivedMonthIfNeeded(mk) {
+      const store = loadStore();
+      if (store.months && store.months[mk]) return;
+      if (archivedMonthsSet.size > 0 && !archivedMonthsSet.has(mk)) return;
+      try {
+        const res = await fetch(`${SYNC_URL}?month=${encodeURIComponent(mk)}&t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.record) {
+          const cur = loadStore();
+          cur.months[mk] = data.record;
+          saveStore(cur, false);
+          render();
+          if (currentView === "bills") renderPlanList();
+        }
+      } catch {}
+    }
+
     function changeMonth(delta) {
       const d = new Date(currentYear, currentMonthIdx + delta, 1);
       currentYear = d.getFullYear();
@@ -3227,6 +3392,232 @@
       historyPage = 1;
       render();
       if (currentView === "bills") renderPlanList();
+      if (currentView === "analytics") loadAiInsight(false);
+      loadArchivedMonthIfNeeded(getMonthKey());
+    }
+
+    // =========================================================================
+    // ATE AI WEB ASSISTANT (SHARED MEMORY + CHARTS + INSIGHT + SMART QUICK FILL)
+    // =========================================================================
+    function renderAiMemories() {
+      const btn = document.getElementById("btnToggleAiMem");
+      const panel = document.getElementById("aiMemPanel");
+      if (btn) btn.textContent = `🧠 ความจำ (${aiMemoriesCache.length})`;
+      if (!panel) return;
+      if (!aiMemoriesCache.length) {
+        panel.innerHTML = `<div style="font-size:0.7rem;color:var(--muted);text-align:center;padding:4px 0;">ยังไม่มีความจำระยะยาว — ลองพิมพ์บอก AI เช่น "จำไว้นะว่าฉันกำลังเก็บเงินเที่ยว 20,000 บาท"</div>`;
+        return;
+      }
+      panel.innerHTML = aiMemoriesCache.map(m => `
+        <div class="ai-mem-item">
+          <span>• ${escapeHtml(m.fact_text)}</span>
+          <button type="button" class="btn-xs" style="padding:1px 6px;flex-shrink:0;" onclick="deleteAiMemory('${escapeHtml(m.id)}')">×</button>
+        </div>
+      `).join("");
+    }
+
+    function toggleAiMemPanel() {
+      const p = document.getElementById("aiMemPanel");
+      if (p) p.classList.toggle("open");
+    }
+
+    async function deleteAiMemory(id) {
+      aiMemoriesCache = aiMemoriesCache.filter(m => m.id !== id);
+      renderAiMemories();
+      try {
+        await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "web_delete_memory", id })
+        });
+      } catch {}
+    }
+
+    function appendAiBubble(role, text, opts) {
+      const log = document.getElementById("aiChatLog");
+      if (!log) return null;
+      const div = document.createElement("div");
+      div.className = `ai-bubble ${role === "user" ? "user" : "model"}`;
+      let inner = "";
+      if (opts && opts.chartUrl) {
+        inner += `<img class="ai-chart-img" src="${escapeHtml(opts.chartUrl)}" alt="chart" loading="lazy" />`;
+      }
+      inner += `<div>${escapeHtml(text)}</div>`;
+      if (opts && opts.tag) {
+        inner += `<div class="ai-bubble-tag">${escapeHtml(opts.tag)}</div>`;
+      }
+      div.innerHTML = inner;
+      log.appendChild(div);
+      log.scrollTop = log.scrollHeight;
+      return div;
+    }
+
+    async function openAiChatModal() {
+      document.getElementById("aiChatModal").classList.add("open");
+      if (!aiChatLoaded) {
+        const log = document.getElementById("aiChatLog");
+        if (log) log.innerHTML = `<div class="empty">กำลังเชื่อมต่อสมอง AI...</div>`;
+        try {
+          const res = await fetch(AI_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "web_history" })
+          });
+          const data = await res.json();
+          aiMemoriesCache = Array.isArray(data.memories) ? data.memories : [];
+          renderAiMemories();
+          if (log) log.innerHTML = "";
+          const hist = Array.isArray(data.history) ? data.history : [];
+          if (!hist.length) {
+            appendAiBubble("model", "สวัสดีครับ! ผมคือ ATE AI (ใช้ความจำเดียวกับแชท LINE)\nถามสรุปยอด, ขอกราฟ, จดรายจ่าย, แก้บิลประจำ หรือบอกให้ผมจำเป้าหมายการเงินได้เลยครับ ✨");
+          } else {
+            hist.forEach(h => {
+              const tag = h.channel === "line" ? "จาก LINE" : "";
+              appendAiBubble(h.role, h.content, { tag });
+            });
+          }
+          aiChatLoaded = true;
+        } catch {
+          if (log) log.innerHTML = "";
+          appendAiBubble("model", "สวัสดีครับ! พร้อมช่วยจัดการการเงินแล้ว พิมพ์ถามหรือจดรายจ่ายได้เลยครับ");
+        }
+      }
+      setTimeout(() => {
+        const log = document.getElementById("aiChatLog");
+        if (log) log.scrollTop = log.scrollHeight;
+      }, 60);
+    }
+
+    function closeAiChatModal() {
+      document.getElementById("aiChatModal").classList.remove("open");
+    }
+
+    function sendAiPromptChip(msg) {
+      const inp = document.getElementById("aiChatInput");
+      if (inp) inp.value = msg;
+      sendAiChatMessage();
+    }
+
+    async function sendAiChatMessage() {
+      if (aiChatBusy) return;
+      const inp = document.getElementById("aiChatInput");
+      const btn = document.getElementById("btnSendAiChat");
+      const msg = (inp ? inp.value : "").trim();
+      if (!msg) return;
+
+      inp.value = "";
+      appendAiBubble("user", msg);
+      const typingEl = appendAiBubble("model", "กำลังคิด...");
+      aiChatBusy = true;
+      if (btn) btn.disabled = true;
+
+      try {
+        const res = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "web_chat", message: msg })
+        });
+        const data = await res.json();
+        if (typingEl) typingEl.remove();
+        if (data.error) {
+          appendAiBubble("model", `เกิดข้อผิดพลาด: ${data.error}`);
+        } else {
+          appendAiBubble("model", data.reply || "เรียบร้อยครับ", { chartUrl: data.chartUrl || null });
+          if (Array.isArray(data.memories)) {
+            aiMemoriesCache = data.memories;
+            renderAiMemories();
+          }
+          if (data.stateChanged) {
+            await syncFromCloud(false);
+          }
+        }
+      } catch {
+        if (typingEl) typingEl.remove();
+        appendAiBubble("model", "ไม่สามารถเชื่อมต่อ AI ได้ในขณะนี้ ลองใหม่อีกครั้งนะครับ");
+      } finally {
+        aiChatBusy = false;
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function loadAiInsight(forceRefresh) {
+      const el = document.getElementById("aiInsightText");
+      const btn = document.getElementById("btnRefreshInsight");
+      if (!el) return;
+      const mk = getMonthKey();
+      const cacheKey = `${mk}::${todayISO()}`;
+      if (!forceRefresh) {
+        try {
+          const cached = JSON.parse(localStorage.getItem(AI_INSIGHT_CACHE_KEY) || "{}");
+          if (cached.key === cacheKey && cached.text) {
+            el.textContent = cached.text;
+            return;
+          }
+        } catch {}
+      }
+      el.textContent = "กำลังให้ AI วิเคราะห์พฤติกรรมการใช้เงิน...";
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "web_insight", monthKey: mk })
+        });
+        const data = await res.json();
+        const txt = (data && data.insight) ? data.insight : "แตะ ↻ เพื่อวิเคราะห์ข้อมูลเดือนนี้อีกครั้ง";
+        el.textContent = txt;
+        if (data && data.insight) {
+          localStorage.setItem(AI_INSIGHT_CACHE_KEY, JSON.stringify({ key: cacheKey, text: txt }));
+        }
+      } catch {
+        el.textContent = "ไม่สามารถโหลด AI Insight ได้ชั่วคราว แตะ ↻ เพื่อลองใหม่";
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    async function runAiQuickFill() {
+      const inp = document.getElementById("aiQuickInput");
+      const btn = document.getElementById("btnAiQuickFill");
+      const text = (inp ? inp.value : "").trim();
+      if (!text) return;
+      if (btn) { btn.disabled = true; btn.textContent = "..."; }
+      try {
+        const res = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "web_quick_parse", text })
+        });
+        const data = await res.json();
+        const p = data && data.parsed;
+        if (!p || !p.amount) {
+          showSyncToast("AI ไม่พบยอดเงิน ลองพิมพ์ใหม่เช่น ข้าว 65 เงินสด", true);
+          return;
+        }
+        const chip = document.querySelector(`#catChips .chip[data-cat="${p.category}"]`);
+        if (chip) {
+          document.querySelectorAll("#catChips .chip").forEach(c => c.classList.remove("active"));
+          chip.classList.add("active");
+          selectedCat = p.category;
+        }
+        if (["general", "essential", "fixed"].includes(p.type)) {
+          document.getElementById("typeSelect").value = p.type;
+        }
+        if (["cash", "transfer"].includes(p.channel)) {
+          document.getElementById("channelSelect").value = p.channel;
+        }
+        if (p.date && /^\d{4}-\d{2}-\d{2}$/.test(p.date)) {
+          document.getElementById("txDateInput").value = p.date;
+        }
+        document.getElementById("amountInput").value = p.amount;
+        document.getElementById("noteInput").value = p.note || p.category || text;
+        inp.value = "";
+        showSyncToast(`✨ เติมฟอร์มให้แล้ว (${p.note || p.category} ${fmt(p.amount)} ฿) กดบันทึกได้เลย!`);
+      } catch {
+        showSyncToast("เชื่อมต่อ AI ไม่สำเร็จชั่วคราว", true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = "✨ กรอกให้"; }
+      }
     }
 
     function selectCat(btn, catName, typeVal, channelVal) {
