@@ -1148,6 +1148,15 @@
     }
     .ios-switch.on { background: var(--ok); }
     .ios-switch.on::after { transform: translateX(18px); }
+    .rules-acc-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .rules-acc-right { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
+    .rules-acc-chev { transition: transform 0.2s ease; display: inline-flex; }
+    .rules-acc-head.open .rules-acc-chev { transform: rotate(180deg); }
+    .rules-acc-body { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--glass-stroke); }
+    .rules-acc-body.open { display: block; }
   </style>
 </head>
 <body>
@@ -1536,8 +1545,18 @@
         </div>
 
         <div class="card">
-          <div class="sec-title" id="lblSmartRules" style="margin-bottom:8px;">กฎจำปลายทางอัตโนมัติ</div>
-          <div id="savedRulesList"></div>
+          <div class="rules-acc-head" id="rulesAccHead" onclick="toggleRulesAccordion()">
+            <span class="sec-title" id="lblSmartRules">กฎจำปลายทางอัตโนมัติ</span>
+            <div class="rules-acc-right">
+              <span class="num" id="rulesCountBadge">0</span>
+              <span class="rules-acc-chev">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </div>
+          </div>
+          <div class="rules-acc-body" id="rulesAccBody">
+            <div id="savedRulesList"></div>
+          </div>
         </div>
 
         <div class="card">
@@ -1921,6 +1940,51 @@
         <button type="button" class="btn" style="flex:1;font-size:0.75rem;" onclick="startChangeUnifiedPin()">เปลี่ยนรหัส 6 หลัก</button>
         <button type="button" class="btn" style="flex:1;font-size:0.75rem;color:var(--accent);border-color:rgba(56,189,248,0.35);" onclick="lockAppNow()">ล็อกทันที</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL 8: EDIT AUTO-MERCHANT RULE -->
+  <div class="modal-bg" id="editRuleModal" onclick="if(event.target===this) closeEditRuleModal()">
+    <div class="modal-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <span class="sec-title">แก้ไขกฎจำปลายทาง</span>
+        <button class="btn-xs" onclick="closeEditRuleModal()">ปิด</button>
+      </div>
+      <div class="slip-origin-hint" id="editRulePatternHint"></div>
+
+      <div style="margin-bottom:8px;">
+        <label for="editRuleLabel">ชื่อที่แสดงในประวัติ</label>
+        <input type="text" id="editRuleLabel" placeholder="เช่น ค่ากาแฟป้าเทียม" />
+      </div>
+
+      <div class="form-2">
+        <div>
+          <label for="editRuleCat">หมวดหมู่</label>
+          <select id="editRuleCat">
+            <option value="ค่าอาหาร">ค่าอาหาร</option>
+            <option value="ค่าน้ำมัน">ค่าน้ำมัน</option>
+            <option value="กาแฟ/น้ำ">กาแฟ/น้ำ</option>
+            <option value="สุขภาพ/ยา">สุขภาพ/ยา</option>
+            <option value="ของใช้">ของใช้</option>
+            <option value="ช้อปปิ้ง">ช้อปปิ้ง</option>
+            <option value="บิล/ผ่อน">บิล/ผ่อน</option>
+            <option value="กดเงินสด">กดเงินสด</option>
+            <option value="ครอบครัว">ครอบครัว</option>
+            <option value="อื่นๆ">อื่นๆ</option>
+          </select>
+        </div>
+        <div>
+          <label for="editRuleType">ประเภท</label>
+          <select id="editRuleType">
+            <option value="general">ทั่วไป</option>
+            <option value="essential">จำเป็น</option>
+            <option value="fixed">ประจำ</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="btn btn-primary" style="width:100%;height:40px;" onclick="saveEditRuleModal()">บันทึกการแก้ไข</button>
     </div>
   </div>
 
@@ -4051,7 +4115,7 @@
         if (chip) {
           document.querySelectorAll("#catChips .chip").forEach(c => c.classList.remove("active"));
           chip.classList.add("active");
-          selectedCat = p.category;
+          selectedCategory = p.category;
         }
         if (["general", "essential", "fixed"].includes(p.type)) {
           document.getElementById("typeSelect").value = p.type;
@@ -4130,6 +4194,52 @@
       rec.expenses = rec.expenses.filter(x => x.id !== id);
       saveStore(store, true);
       render();
+    }
+
+    let rulesPanelOpen = false;
+    let editingRuleIdx = -1;
+
+    function toggleRulesAccordion(forceState) {
+      rulesPanelOpen = typeof forceState === "boolean" ? forceState : !rulesPanelOpen;
+      const head = document.getElementById("rulesAccHead");
+      const body = document.getElementById("rulesAccBody");
+      if (head) head.classList.toggle("open", rulesPanelOpen);
+      if (body) body.classList.toggle("open", rulesPanelOpen);
+    }
+
+    function openEditRuleModal(idx) {
+      const store = loadStore();
+      if (!Array.isArray(store.merchantRules) || !store.merchantRules[idx]) return;
+      const r = store.merchantRules[idx];
+      editingRuleIdx = idx;
+      const hintEl = document.getElementById("editRulePatternHint");
+      if (hintEl) hintEl.textContent = `ปลายทางที่จับคู่: ${r.rawName || r.pattern || "-"}`;
+      document.getElementById("editRuleLabel").value = r.label || r.rawName || "";
+      document.getElementById("editRuleCat").value = CAT_TRANSLATIONS[r.category] ? r.category : "อื่นๆ";
+      document.getElementById("editRuleType").value = ["general", "essential", "fixed"].includes(r.type) ? r.type : "general";
+      document.getElementById("editRuleModal").classList.add("open");
+    }
+
+    function closeEditRuleModal() {
+      editingRuleIdx = -1;
+      document.getElementById("editRuleModal").classList.remove("open");
+    }
+
+    function saveEditRuleModal() {
+      if (editingRuleIdx < 0) return;
+      const store = loadStore();
+      if (!Array.isArray(store.merchantRules) || !store.merchantRules[editingRuleIdx]) return;
+      const r = store.merchantRules[editingRuleIdx];
+      const newLabel = document.getElementById("editRuleLabel").value.trim();
+      const newCat = document.getElementById("editRuleCat").value;
+      const newType = document.getElementById("editRuleType").value;
+      r.label = newLabel || r.rawName || r.pattern;
+      r.category = newCat;
+      r.type = newType;
+      saveStore(store, true);
+      closeEditRuleModal();
+      render();
+      showSyncToast("อัปเดตกฎจำปลายทางเรียบร้อยแล้ว");
     }
 
     function deleteMerchantRule(idx) {
@@ -4925,21 +5035,29 @@
         }).join("");
       }
 
-      // Smart Auto-Rules
+      // Smart Auto-Rules (หุบไว้เป็นค่าเริ่มต้น + แก้ไข/ลบได้จากหน้านี้)
       const rulesEl = document.getElementById("savedRulesList");
       const rules = store.merchantRules || [];
+      const rulesCountEl = document.getElementById("rulesCountBadge");
+      if (rulesCountEl) rulesCountEl.textContent = `${rules.length}`;
       if (!rules.length) {
         rulesEl.innerHTML = `<div class="empty">${escapeHtml(t("emptyRules"))}</div>`;
       } else {
-        rulesEl.innerHTML = rules.map((r, idx) => `
-          <div class="tx-item">
-            <div>
-              <div class="tx-name">${escapeHtml(r.label || r.rawName)}</div>
-              <div class="tx-meta">${escapeHtml(r.rawName || r.pattern)} → ${escapeHtml(tCat(r.category))}</div>
+        rulesEl.innerHTML = rules.map((r, idx) => {
+          const rTypeTxt = r.type === "fixed" ? t("pillFixed") : (r.type === "essential" ? t("pillEss") : t("pillGen"));
+          return `
+            <div class="tx-item">
+              <div style="min-width:0;flex:1;">
+                <div class="tx-name" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(r.label || r.rawName)}</div>
+                <div class="tx-meta">${escapeHtml(r.rawName || r.pattern)} → ${escapeHtml(tCat(r.category))} · ${escapeHtml(rTypeTxt)}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:5px;flex-shrink:0;">
+                <button class="btn-xs" onclick="openEditRuleModal(${idx})">${escapeHtml(t("btnEdit"))}</button>
+                <button class="btn-xs" onclick="deleteMerchantRule(${idx})">${escapeHtml(t("btnDelete"))}</button>
+              </div>
             </div>
-            <button class="btn-xs" onclick="deleteMerchantRule(${idx})">${escapeHtml(t("btnDelete"))}</button>
-          </div>
-        `).join("");
+          `;
+        }).join("");
       }
 
       // 6-Month Trend
@@ -5067,6 +5185,7 @@
           lockIncomeNow(true);
           aiChatLoaded = false;
           closeAiChatModal();
+          toggleRulesAccordion(false);
           lastActivityAt = Date.now();
           runSplashWithSync(true);
         } else {
