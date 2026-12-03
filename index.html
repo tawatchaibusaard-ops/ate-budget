@@ -1993,6 +1993,8 @@
     const AI_URL = "https://tlfigtbvhviehbhslcdc.supabase.co/functions/v1/line-webhook";
     const AI_INSIGHT_CACHE_KEY = "ate_ai_insight_v1";
     let archivedMonthsSet = new Set();
+    let archivedYearSummaries = {};
+    let fetchedArchiveYears = new Set();
     let aiMemoriesCache = [];
     let aiChatLoaded = false;
     let aiChatBusy = false;
@@ -3810,6 +3812,36 @@
     }
     function escapeHtml(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 
+    async function ensureArchiveYearsForSixMonthChart(store) {
+      if (!archivedMonthsSet.size) return;
+      const yearsToFetch = new Set();
+      for (let i = 5; i >= 0; i--) {
+        const d = new Date(currentYear, currentMonthIdx - i, 1);
+        const mk = getMonthKey(d.getFullYear(), d.getMonth());
+        if (!store.months[mk] && archivedMonthsSet.has(mk) && !archivedYearSummaries[mk]) {
+          const yr = String(d.getFullYear());
+          if (!fetchedArchiveYears.has(yr)) yearsToFetch.add(yr);
+        }
+      }
+      if (!yearsToFetch.size) return;
+      let loadedAny = false;
+      for (const yr of yearsToFetch) {
+        fetchedArchiveYears.add(yr);
+        try {
+          const res = await fetch(`${SYNC_URL}?year=${encodeURIComponent(yr)}&t=${Date.now()}`, { cache: "no-store" });
+          if (!res.ok) continue;
+          const data = await res.json();
+          (data.months || []).forEach(r => {
+            if (r && r.year_month && r.summary_json) {
+              archivedYearSummaries[r.year_month] = r.summary_json;
+              loadedAny = true;
+            }
+          });
+        } catch {}
+      }
+      if (loadedAny) render();
+    }
+
     async function loadArchivedMonthIfNeeded(mk) {
       const store = loadStore();
       if (store.months && store.months[mk]) return;
@@ -4061,8 +4093,14 @@
       const el = document.getElementById("aiInsightText");
       const btn = document.getElementById("btnRefreshInsight");
       if (!el) return;
+      const store = loadStore();
       const mk = getMonthKey();
-      const cacheKey = `${mk}::${todayISO()}`;
+      const rec = getRec(store, mk);
+      const exps = Array.isArray(rec.expenses) ? rec.expenses : [];
+      const totalExpSig = Math.round(exps.reduce((s, e) => s + Number(e.amount || 0), 0));
+      const genBudgetSig = Math.round(getGeneralBudgetForMonth(store, rec));
+      const salSig = Math.round(getNormalizedIncome(rec).total);
+      const cacheKey = `${mk}::${todayISO()}::${exps.length}::${totalExpSig}::${genBudgetSig}::${salSig}`;
       if (!forceRefresh) {
         try {
           const cached = JSON.parse(localStorage.getItem(AI_INSIGHT_CACHE_KEY) || "{}");
@@ -5060,19 +5098,36 @@
         }).join("");
       }
 
-      // 6-Month Trend
+      // 6-Month Trend (รองรับทั้งข้อมูลปัจจุบันใน store.months และข้อมูลย้อนหลังใน Archive monthly_records!)
       const mVals = [], mLbls = [];
       const mNames = currentLang === "en" ? MONTHS_EN : MONTHS_TH;
       for (let i = 5; i >= 0; i--) {
         const d = new Date(currentYear, currentMonthIdx - i, 1);
         const mk = getMonthKey(d.getFullYear(), d.getMonth());
         const mRec = store.months[mk];
-        const sum = mRec && Array.isArray(mRec.expenses)
-          ? mRec.expenses.filter(e => filterExpenseForChart(e, monthlyChartMode, monthlyChartCat)).reduce((a, b) => a + Number(b.amount || 0), 0)
-          : 0;
+        let sum = 0;
+        if (mRec && Array.isArray(mRec.expenses)) {
+          sum = mRec.expenses
+            .filter(e => filterExpenseForChart(e, monthlyChartMode, monthlyChartCat))
+            .reduce((a, b) => a + Number(b.amount || 0), 0);
+        } else if (archivedYearSummaries[mk]) {
+          const sj = archivedYearSummaries[mk];
+          if (monthlyChartCat && monthlyChartCat !== "all") {
+            sum = Number((sj.byCategory && sj.byCategory[monthlyChartCat]) || 0);
+          } else if (monthlyChartMode === "general") {
+            sum = Number(sj.genSum || 0);
+          } else if (monthlyChartMode === "essential") {
+            sum = Number(sj.essSum || 0);
+          } else if (monthlyChartMode === "fixed") {
+            sum = Number(sj.fixSum || 0);
+          } else {
+            sum = Number(sj.totalExp || 0);
+          }
+        }
         mVals.push(sum);
         mLbls.push(mNames[d.getMonth()]);
       }
+      if (currentView === "analytics") ensureArchiveYearsForSixMonthChart(store);
       const mBadge = document.getElementById("monthlyTrendBadge");
       let mColor = monthlyChartMode === "fixed" ? "#818cf8"
         : (monthlyChartMode === "essential" ? "#fb923c"
