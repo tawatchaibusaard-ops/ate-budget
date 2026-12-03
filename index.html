@@ -1266,29 +1266,70 @@
     .settings-chev { width: 14px; height: 14px; opacity: 0.45; }
     .settings-row-center { justify-content: center; font-weight: 700; font-size: 0.83rem; }
 
-    /* True Full-Screen iOS Push Sub-Page */
+    /* True Full-Screen iOS Push Sub-Page (at body root, z-index 60 < modals 99) */
     .settings-subpage {
-      display: none; position: fixed; inset: 0; z-index: 420;
+      display: none; position: fixed; inset: 0; z-index: 60;
       background: var(--bg); overflow-y: auto; -webkit-overflow-scrolling: touch;
-      padding: calc(env(safe-area-inset-top, 10px) + 56px) 14px calc(env(safe-area-inset-bottom, 16px) + 28px);
+      padding: 0 14px calc(env(safe-area-inset-bottom, 16px) + 32px);
     }
     .settings-subpage.open { display: block; animation: iosSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
     .settings-sub-nav {
-      position: fixed; top: 0; left: 0; right: 0; z-index: 430;
+      position: sticky; top: 0; z-index: 65;
       display: grid; grid-template-columns: 82px 1fr 82px; align-items: center;
-      padding: calc(env(safe-area-inset-top, 10px) + 6px) 12px 10px;
+      margin: 0 -14px 12px;
+      padding: calc(env(safe-area-inset-top, 12px) + 8px) 14px 11px;
       background: var(--glass); border-bottom: 1px solid var(--glass-stroke);
       backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
     }
     .settings-back-btn {
       display: inline-flex; align-items: center; gap: 2px; border: none; background: transparent;
-      color: var(--accent); font-family: inherit; font-size: 0.82rem; font-weight: 700;
+      color: var(--accent); font-family: inherit; font-size: 0.84rem; font-weight: 700;
       cursor: pointer; padding: 4px 2px; justify-self: start;
     }
     .settings-sub-title {
-      text-align: center; font-size: 0.88rem; font-weight: 800; color: var(--text);
+      text-align: center; font-size: 0.9rem; font-weight: 800; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+
+    /* Apple-ID Style Profile Card & Header Avatar */
+    .settings-profile-card {
+      display: flex; align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 12px;
+      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .settings-profile-card:active { opacity: 0.8; }
+    .profile-avatar-lg {
+      width: 52px; height: 52px; border-radius: 50%; flex: 0 0 52px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(14,165,233,0.22), rgba(16,185,129,0.22));
+      border: 1.5px solid var(--glass-stroke); color: var(--accent); font-weight: 800; font-size: 1.15rem;
+    }
+    .profile-avatar-lg img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .profile-card-meta { flex: 1; min-width: 0; }
+    .profile-card-name { font-size: 0.96rem; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .profile-card-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+    .profile-edit-wrap {
+      display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 6px 0 4px;
+    }
+    .profile-edit-avatar-btn {
+      position: relative; width: 78px; height: 78px; border-radius: 50%; border: 2px solid var(--glass-stroke);
+      padding: 0; cursor: pointer; overflow: visible; background: linear-gradient(135deg, rgba(14,165,233,0.22), rgba(16,185,129,0.22));
+      display: flex; align-items: center; justify-content: center; color: var(--accent); font-weight: 800; font-size: 1.5rem;
+    }
+    .profile-edit-avatar-btn img { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+    #profileEditAvatarContent { width: 100%; height: 100%; border-radius: 50%; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+    .profile-cam-badge {
+      position: absolute; right: -2px; bottom: -2px; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--accent); color: #fff; border: 2px solid var(--bg);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .header-avatar-btn {
+      width: 28px; height: 28px; border-radius: 50%; padding: 0; border: 1.5px solid var(--glass-stroke);
+      overflow: hidden; cursor: pointer; display: none; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(14,165,233,0.22), rgba(16,185,129,0.22));
+      color: var(--accent); font-family: inherit; font-size: 0.7rem; font-weight: 800; flex: 0 0 28px;
+    }
+    .header-avatar-btn.show { display: inline-flex; }
+    .header-avatar-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     /* Full-Screen Welcome & LINE Device Approval Gate */
     .line-auth-overlay {
@@ -1391,6 +1432,7 @@
         </div>
 
         <div class="header-actions">
+          <button class="header-avatar-btn" id="headerAvatarBtn" onclick="openSettingsSub('security')" title="โปรไฟล์"></button>
           <button class="icon-btn ai-spark-btn" id="aiChatBtn" onclick="openAiChatModal()" title="ATE AI">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3z" />
@@ -1772,6 +1814,18 @@
             <span class="subpage-month-title" id="lblSettingsPageTitle">ตั้งค่า</span>
           </div>
 
+          <!-- Apple-ID Style Profile Card -->
+          <div class="card settings-profile-card" onclick="openSettingsSub('security')">
+            <div class="profile-avatar-lg" id="settingsProfileAvatar">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            </div>
+            <div class="profile-card-meta">
+              <div class="profile-card-name" id="settingsProfileName">ตั้งชื่อและรูปโปรไฟล์</div>
+              <div class="profile-card-sub" id="settingsProfileSub">โปรไฟล์ · รหัสผ่าน &amp; ล็อกแอพ</div>
+            </div>
+            <svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </div>
+
           <div class="settings-group-lbl" id="lblSetGrpSec">ความปลอดภัย</div>
           <div class="card settings-card">
             <div class="settings-row" onclick="openSettingsSub('security')">
@@ -1779,7 +1833,7 @@
                 <div class="settings-ic" style="background:rgba(14,165,233,0.15);color:#0ea5e9;">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
                 </div>
-                <div class="settings-title" id="lblSetSecTitle">รหัสผ่าน &amp; ล็อกแอพ</div>
+                <div class="settings-title" id="lblSetSecTitle">โปรไฟล์ รหัสผ่าน &amp; ล็อกแอพ</div>
               </div>
               <div class="settings-right">
                 <svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
@@ -1864,152 +1918,6 @@
             </div>
           </div>
         </div>
-
-        <!-- FULL SLIDE-IN SUB-PAGE 0: SECURITY & PASSCODE -->
-        <div class="settings-subpage" id="settingsSubSecurity">
-          <div class="settings-sub-nav">
-            <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
-            <div class="settings-sub-title">รหัสผ่าน &amp; ล็อกแอพ</div>
-            <div></div>
-          </div>
-          <div class="card settings-card">
-            <div class="settings-row" onclick="toggleAppLockSwitch()">
-              <div class="settings-left"><div class="settings-title">ล็อกหน้าแอพด้วย PIN 6 หลัก</div></div>
-              <div class="settings-right" onclick="event.stopPropagation()">
-                <button type="button" class="ios-switch" id="swSubAppLock" onclick="toggleAppLockSwitch()"></button>
-              </div>
-            </div>
-            <div class="settings-row" onclick="togglePrivacyBlur()">
-              <div class="settings-left"><div class="settings-title">เบลอยอดหน้าแรก</div></div>
-              <div class="settings-right" onclick="event.stopPropagation()">
-                <button type="button" class="ios-switch" id="swSubPrivacyBlur" onclick="togglePrivacyBlur()"></button>
-              </div>
-            </div>
-          </div>
-          <div class="card settings-card">
-            <div class="settings-row" onclick="startChangeUnifiedPin()">
-              <div class="settings-left"><div class="settings-title">เปลี่ยนรหัสผ่าน 6 หลัก</div></div>
-              <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
-            </div>
-            <div class="settings-row" onclick="openSettingsSub('menu'); lockAppNow();">
-              <div class="settings-left"><div class="settings-title" style="color:var(--accent);">ล็อกหน้าแอพทันที</div></div>
-              <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- FULL SLIDE-IN SUB-PAGE A: SCHEDULED BILLS -->
-        <div class="settings-subpage" id="settingsSubBills">
-          <div class="settings-sub-nav">
-            <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
-            <div class="settings-sub-title">รายจ่ายล่วงหน้า</div>
-            <div></div>
-          </div>
-          <div class="subpage-month-bar" style="margin-bottom:9px;">
-            <span class="subpage-month-title" style="font-size:0.82rem;">รอบเดือน</span>
-            <div class="month-stepper" style="height:30px;min-width:128px;">
-              <button class="step-btn" onclick="changeMonth(-1)">‹</button>
-              <span class="month-label num" id="monthLabelBills">ธ.ค. 69</span>
-              <button class="step-btn" onclick="changeMonth(1)">›</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="chart-head" style="margin-bottom:5px;">
-              <span class="sec-title" id="planListTitle">รายการประจำเดือนนี้</span>
-              <span class="chart-total-sub" id="lblTapBillHint">แตะชื่อเพื่อแก้ทุกเดือน</span>
-            </div>
-            <div id="planList"></div>
-          </div>
-
-          <div class="card">
-            <div class="sec-title" id="lblAddBillTitle" style="margin-bottom:9px;">เพิ่มรายการประจำใหม่</div>
-            <div class="form-2">
-            <div>
-              <label for="planName" id="lblPlanName">ชื่อรายการ</label>
-              <input type="text" id="planName" placeholder="เช่น ผ่อนรถ, ค่าเน็ต" />
-            </div>
-            <div>
-              <label for="planDueDay" id="lblPlanDue">วันครบกำหนด (1-31)</label>
-              <input type="number" id="planDueDay" class="num" min="1" max="31" placeholder="25" />
-            </div>
-          </div>
-
-          <div style="margin-bottom:8px;">
-            <label for="planMode" id="lblPlanMode">รูปแบบรอบบิล</label>
-            <select id="planMode" onchange="updatePlanModeUI()">
-              <option value="RANGE" id="optModeRange">ช่วงเดือน (ยอดคงที่จนครบงวด)</option>
-              <option value="CUSTOM" id="optModeCustom">ระบุรายเดือน (ยอดไม่เท่ากัน)</option>
-              <option value="ALL" id="optModeAll">ทุกเดือน (ยอดคงที่)</option>
-            </select>
-          </div>
-
-          <div id="modeFixedAmtBox">
-            <div style="margin-bottom:8px;">
-              <label for="planAmount" id="lblPlanAmt">ยอดต่อเดือน (฿)</label>
-              <input type="number" id="planAmount" class="num" inputmode="decimal" placeholder="0" min="0" step="any" />
-            </div>
-            <div class="form-2" id="rangeMonthBox">
-              <div>
-                <label for="planStartMonth" id="lblPlanStart">เริ่มเดือน</label>
-                <input type="month" id="planStartMonth" class="num" />
-              </div>
-              <div>
-                <label for="planEndMonth" id="lblPlanEnd">ถึงเดือน</label>
-                <input type="month" id="planEndMonth" class="num" />
-              </div>
-            </div>
-          </div>
-
-          <div id="modeCustomBox" style="display:none;margin-bottom:9px;">
-            <label id="lblCustomMonths">กำหนดยอดแต่ละเดือน</label>
-            <div id="customRows"></div>
-            <button type="button" class="btn-xs" id="btnAddCustomMonth" style="margin-top:4px;" onclick="addCustomRow()">+ เพิ่มเดือน</button>
-          </div>
-
-          <button class="btn btn-primary" id="btnSavePlan" style="width:100%;height:40px;" onclick="addFixedPlan()">+ บันทึกรายการประจำ</button>
-          </div>
-        </div>
-
-        <!-- FULL SLIDE-IN SUB-PAGE B: AUTO MERCHANT RULES -->
-        <div class="settings-subpage" id="settingsSubRules">
-          <div class="settings-sub-nav">
-            <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
-            <div class="settings-sub-title">กฎจำปลายทางอัตโนมัติ</div>
-            <div></div>
-          </div>
-          <div class="card">
-            <div id="savedRulesList"></div>
-          </div>
-        </div>
-
-        <!-- FULL SLIDE-IN SUB-PAGE C: BACKUP & EXPORT -->
-        <div class="settings-subpage" id="settingsSubBackup">
-          <div class="settings-sub-nav">
-            <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
-            <div class="settings-sub-title">สำรองและส่งออกข้อมูล</div>
-            <div></div>
-          </div>
-          <div class="card settings-card">
-            <div class="settings-row" onclick="syncFromCloud(true)">
-              <div class="settings-left"><div class="settings-title" style="color:var(--accent);">ซิงก์ข้อมูลคลาวด์ทันที</div></div>
-              <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
-            </div>
-            <div class="settings-row" onclick="exportJSON()">
-              <div class="settings-left"><div class="settings-title" id="btnExpJson">ส่งออกไฟล์สำรอง (JSON)</div></div>
-              <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
-            </div>
-            <div class="settings-row" onclick="document.getElementById('importFile').click()">
-              <div class="settings-left"><div class="settings-title" id="btnImpJson">นำเข้าไฟล์สำรอง (JSON)</div></div>
-              <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
-            </div>
-            <div class="settings-row" onclick="exportCSV()">
-              <div class="settings-left"><div class="settings-title" id="btnExpCsv">ส่งออกตารางรายจ่าย (CSV)</div></div>
-              <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
-            </div>
-            <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
-          </div>
-        </div>
       </div>
 
     </div>
@@ -2056,6 +1964,183 @@
           <span class="dock-lbl" id="dockLblBills">ตั้งค่า</span>
         </button>
       </nav>
+    </div>
+  </div>
+
+  <!-- FULL-SCREEN IOS PUSH SUB-PAGES (ROOT LEVEL SO ZERO OVERLAP WITH TOP HEADER OR BOTTOM DOCK) -->
+  <!-- SUB-PAGE 0: PROFILE, PASSCODE & SECURITY -->
+  <div class="settings-subpage" id="settingsSubSecurity">
+    <div class="settings-sub-nav">
+      <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
+      <div class="settings-sub-title">โปรไฟล์ &amp; ความปลอดภัย</div>
+      <div></div>
+    </div>
+
+    <div class="settings-group-lbl">ข้อมูลส่วนตัว</div>
+    <div class="card" style="margin-bottom:12px;">
+      <div class="profile-edit-wrap">
+        <input type="file" id="profileAvatarInput" accept="image/*" style="display:none;" onchange="onProfileAvatarSelected(event)" />
+        <button type="button" class="profile-edit-avatar-btn" id="profileEditAvatarBtn" onclick="document.getElementById('profileAvatarInput').click()">
+          <span id="profileEditAvatarContent">
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </span>
+          <span class="profile-cam-badge">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          </span>
+        </button>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <button type="button" class="btn-xs" onclick="document.getElementById('profileAvatarInput').click()">เปลี่ยนรูปโปรไฟล์</button>
+          <button type="button" class="btn-xs" id="btnRemoveAvatar" style="display:none;color:var(--bad);" onclick="removeProfileAvatar()">ลบรูป</button>
+        </div>
+      </div>
+
+      <div style="margin-top:10px;">
+        <label for="profileNameInput">ชื่อที่แสดงต้อนรับ</label>
+        <div style="display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;">
+          <input type="text" id="profileNameInput" placeholder="เช่น ธวัชชัย" maxlength="32" />
+          <button type="button" class="btn btn-primary" style="height:38px;padding:0 16px;" onclick="saveProfileName()">บันทึก</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group-lbl">การล็อกและความเป็นส่วนตัว</div>
+    <div class="card settings-card">
+      <div class="settings-row" onclick="toggleAppLockSwitch()">
+        <div class="settings-left"><div class="settings-title">ล็อกหน้าแอพด้วย PIN 6 หลัก</div></div>
+        <div class="settings-right" onclick="event.stopPropagation()">
+          <button type="button" class="ios-switch" id="swSubAppLock" onclick="toggleAppLockSwitch()"></button>
+        </div>
+      </div>
+      <div class="settings-row" onclick="togglePrivacyBlur()">
+        <div class="settings-left"><div class="settings-title">เบลอยอดหน้าแรก</div></div>
+        <div class="settings-right" onclick="event.stopPropagation()">
+          <button type="button" class="ios-switch" id="swSubPrivacyBlur" onclick="togglePrivacyBlur()"></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card settings-card">
+      <div class="settings-row" onclick="startChangeUnifiedPin()">
+        <div class="settings-left"><div class="settings-title">เปลี่ยนรหัสผ่าน 6 หลัก</div></div>
+        <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="settings-row" onclick="openSettingsSub('menu'); lockAppNow();">
+        <div class="settings-left"><div class="settings-title" style="color:var(--accent);">ล็อกหน้าแอพทันที</div></div>
+        <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUB-PAGE A: SCHEDULED BILLS -->
+  <div class="settings-subpage" id="settingsSubBills">
+    <div class="settings-sub-nav">
+      <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
+      <div class="settings-sub-title">รายจ่ายล่วงหน้า</div>
+      <div></div>
+    </div>
+    <div class="subpage-month-bar" style="margin-bottom:9px;">
+      <span class="subpage-month-title" style="font-size:0.82rem;">รอบเดือน</span>
+      <div class="month-stepper" style="height:30px;min-width:128px;">
+        <button class="step-btn" onclick="changeMonth(-1)">‹</button>
+        <span class="month-label num" id="monthLabelBills">ธ.ค. 69</span>
+        <button class="step-btn" onclick="changeMonth(1)">›</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="chart-head" style="margin-bottom:5px;">
+        <span class="sec-title" id="planListTitle">รายการประจำเดือนนี้</span>
+        <span class="chart-total-sub" id="lblTapBillHint">แตะชื่อเพื่อแก้ทุกเดือน</span>
+      </div>
+      <div id="planList"></div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title" id="lblAddBillTitle" style="margin-bottom:9px;">เพิ่มรายการประจำใหม่</div>
+      <div class="form-2">
+        <div>
+          <label for="planName" id="lblPlanName">ชื่อรายการ</label>
+          <input type="text" id="planName" placeholder="เช่น ผ่อนรถ, ค่าเน็ต" />
+        </div>
+        <div>
+          <label for="planDueDay" id="lblPlanDue">วันครบกำหนด (1-31)</label>
+          <input type="number" id="planDueDay" class="num" min="1" max="31" placeholder="25" />
+        </div>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <label for="planMode" id="lblPlanMode">รูปแบบรอบบิล</label>
+        <select id="planMode" onchange="updatePlanModeUI()">
+          <option value="RANGE" id="optModeRange">ช่วงเดือน (ยอดคงที่จนครบงวด)</option>
+          <option value="CUSTOM" id="optModeCustom">ระบุรายเดือน (ยอดไม่เท่ากัน)</option>
+          <option value="ALL" id="optModeAll">ทุกเดือน (ยอดคงที่)</option>
+        </select>
+      </div>
+
+      <div id="modeFixedAmtBox">
+        <div style="margin-bottom:8px;">
+          <label for="planAmount" id="lblPlanAmt">ยอดต่อเดือน (฿)</label>
+          <input type="number" id="planAmount" class="num" inputmode="decimal" placeholder="0" min="0" step="any" />
+        </div>
+        <div class="form-2" id="rangeMonthBox">
+          <div>
+            <label for="planStartMonth" id="lblPlanStart">เริ่มเดือน</label>
+            <input type="month" id="planStartMonth" class="num" />
+          </div>
+          <div>
+            <label for="planEndMonth" id="lblPlanEnd">ถึงเดือน</label>
+            <input type="month" id="planEndMonth" class="num" />
+          </div>
+        </div>
+      </div>
+
+      <div id="modeCustomBox" style="display:none;margin-bottom:9px;">
+        <label id="lblCustomMonths">กำหนดยอดแต่ละเดือน</label>
+        <div id="customRows"></div>
+        <button type="button" class="btn-xs" id="btnAddCustomMonth" style="margin-top:4px;" onclick="addCustomRow()">+ เพิ่มเดือน</button>
+      </div>
+
+      <button class="btn btn-primary" id="btnSavePlan" style="width:100%;height:40px;" onclick="addFixedPlan()">+ บันทึกรายการประจำ</button>
+    </div>
+  </div>
+
+  <!-- SUB-PAGE B: AUTO MERCHANT RULES -->
+  <div class="settings-subpage" id="settingsSubRules">
+    <div class="settings-sub-nav">
+      <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
+      <div class="settings-sub-title">กฎจำปลายทางอัตโนมัติ</div>
+      <div></div>
+    </div>
+    <div class="card">
+      <div id="savedRulesList"></div>
+    </div>
+  </div>
+
+  <!-- SUB-PAGE C: BACKUP & EXPORT -->
+  <div class="settings-subpage" id="settingsSubBackup">
+    <div class="settings-sub-nav">
+      <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
+      <div class="settings-sub-title">สำรองและส่งออกข้อมูล</div>
+      <div></div>
+    </div>
+    <div class="card settings-card">
+      <div class="settings-row" onclick="syncFromCloud(true)">
+        <div class="settings-left"><div class="settings-title" style="color:var(--accent);">ซิงก์ข้อมูลคลาวด์ทันที</div></div>
+        <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="settings-row" onclick="exportJSON()">
+        <div class="settings-left"><div class="settings-title" id="btnExpJson">ส่งออกไฟล์สำรอง (JSON)</div></div>
+        <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="settings-row" onclick="document.getElementById('importFile').click()">
+        <div class="settings-left"><div class="settings-title" id="btnImpJson">นำเข้าไฟล์สำรอง (JSON)</div></div>
+        <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <div class="settings-row" onclick="exportCSV()">
+        <div class="settings-left"><div class="settings-title" id="btnExpCsv">ส่งออกตารางรายจ่าย (CSV)</div></div>
+        <div class="settings-right"><svg class="settings-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg></div>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
     </div>
   </div>
 
@@ -3070,6 +3155,119 @@
       return st.security;
     }
 
+    function getProfileConfig(storeObj) {
+      const st = storeObj || loadStore();
+      if (!st.profile || typeof st.profile !== "object") st.profile = { name: "", avatar: "" };
+      return {
+        name: String(st.profile.name || "").trim(),
+        avatar: String(st.profile.avatar || "").trim()
+      };
+    }
+
+    function renderProfileUI(storeObj) {
+      const prof = getProfileConfig(storeObj);
+      const defaultUserSvg = `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>`;
+      const initial = prof.name ? prof.name.charAt(0).toUpperCase() : "";
+
+      // 1) Home Header Welcome Greeting + Mini Circular Avatar (0px extra height!)
+      const brandSubEl = document.getElementById("brandSub");
+      if (brandSubEl) {
+        if (prof.name) {
+          brandSubEl.textContent = currentLang === "en" ? `Welcome, ${prof.name}` : `ยินดีต้อนรับ, ${prof.name}`;
+        } else {
+          brandSubEl.textContent = t("brandSub");
+        }
+      }
+      const hdrAv = document.getElementById("headerAvatarBtn");
+      if (hdrAv) {
+        if (prof.avatar) {
+          hdrAv.innerHTML = `<img src="${prof.avatar}" alt="" />`;
+          hdrAv.classList.add("show");
+        } else if (prof.name) {
+          hdrAv.textContent = initial;
+          hdrAv.classList.add("show");
+        } else {
+          hdrAv.classList.remove("show");
+        }
+      }
+
+      // 2) Settings Main Page Profile Card
+      const setAv = document.getElementById("settingsProfileAvatar");
+      if (setAv) {
+        setAv.innerHTML = prof.avatar
+          ? `<img src="${prof.avatar}" alt="" />`
+          : (initial ? `<span>${escapeHtml(initial)}</span>` : defaultUserSvg);
+      }
+      const setName = document.getElementById("settingsProfileName");
+      if (setName) {
+        setName.textContent = prof.name || (currentLang === "en" ? "Set Name & Photo" : "ตั้งชื่อและรูปโปรไฟล์");
+      }
+
+      // 3) Profile Editor inside Security Sub-Page
+      const editAv = document.getElementById("profileEditAvatarContent");
+      if (editAv) {
+        editAv.innerHTML = prof.avatar
+          ? `<img src="${prof.avatar}" alt="" />`
+          : (initial ? `<span>${escapeHtml(initial)}</span>` : defaultUserSvg.replace('width="24" height="24"', 'width="32" height="32"'));
+      }
+      const rmBtn = document.getElementById("btnRemoveAvatar");
+      if (rmBtn) rmBtn.style.display = prof.avatar ? "inline-flex" : "none";
+      const nameInp = document.getElementById("profileNameInput");
+      if (nameInp && document.activeElement !== nameInp) {
+        nameInp.value = prof.name;
+      }
+    }
+
+    function saveProfileName() {
+      const inp = document.getElementById("profileNameInput");
+      const newName = (inp ? inp.value : "").trim().slice(0, 32);
+      const store = loadStore();
+      if (!store.profile || typeof store.profile !== "object") store.profile = { name: "", avatar: "" };
+      store.profile.name = newName;
+      saveStore(store, true);
+      renderProfileUI(store);
+      showSyncToast(newName ? `บันทึกชื่อ "${newName}" เรียบร้อย` : "ล้างชื่อโปรไฟล์แล้ว");
+    }
+
+    function onProfileAvatarSelected(evt) {
+      const file = evt.target && evt.target.files && evt.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const size = 160;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          const store = loadStore();
+          if (!store.profile || typeof store.profile !== "object") store.profile = { name: "", avatar: "" };
+          store.profile.avatar = dataUrl;
+          saveStore(store, true);
+          renderProfileUI(store);
+          showSyncToast("อัปเดตรูปโปรไฟล์เรียบร้อย");
+        };
+        img.src = String(reader.result || "");
+      };
+      reader.readAsDataURL(file);
+      evt.target.value = "";
+    }
+
+    function removeProfileAvatar() {
+      const store = loadStore();
+      if (!store.profile || typeof store.profile !== "object") store.profile = { name: "", avatar: "" };
+      store.profile.avatar = "";
+      saveStore(store, true);
+      renderProfileUI(store);
+      showSyncToast("ลบรูปโปรไฟล์แล้ว");
+    }
+
     function applyPrivacyBlurUI() {
       const sec = getSecurityConfig();
       document.body.classList.toggle("privacy-blur", Boolean(sec.privacyBlur));
@@ -3094,6 +3292,7 @@
 
     function togglePrivacyBlur() {
       const store = loadStore();
+      renderProfileUI(store);
       const sec = getSecurityConfig(store);
       sec.privacyBlur = !sec.privacyBlur;
       saveStore(store, true);
@@ -3103,6 +3302,7 @@
 
     function toggleAppLockSwitch() {
       const store = loadStore();
+      renderProfileUI(store);
       const sec = getSecurityConfig(store);
       if (sec.appLockEnabled) {
         // จะปิดล็อกหน้าแอพต้องใส่รหัสยืนยันก่อน
@@ -3121,6 +3321,7 @@
 
     function lockAppNow() {
       const store = loadStore();
+      renderProfileUI(store);
       const sec = getSecurityConfig(store);
       if (!sec.appLockEnabled) {
         sec.appLockEnabled = true;
@@ -3364,9 +3565,10 @@
       const subEl = document.getElementById("lblPinSub");
       const cancelBtn = document.getElementById("btnPinCancel");
       const isEn = currentLang === "en";
+      const prof = getProfileConfig();
       const copyMap = {
         server_auth: [isEn ? "Verify Identity" : "ยืนยันรหัสผ่าน", isEn ? "Enter 6-digit passcode to connect this device" : "กรอกรหัสผ่าน 6 หลักเพื่อเชื่อมต่อเครื่องนี้"],
-        app_unlock: [isEn ? "Enter Passcode" : "ใส่รหัสผ่าน", isEn ? "ATE Budget is locked" : "กรอกรหัส 6 หลักเพื่อเข้าใช้งานแอพ"],
+        app_unlock: [prof.name ? (isEn ? `Welcome, ${prof.name}` : `ยินดีต้อนรับ, ${prof.name}`) : (isEn ? "Enter Passcode" : "ใส่รหัสผ่าน"), isEn ? "Enter 6-digit passcode to unlock" : "กรอกรหัส 6 หลักเพื่อเข้าใช้งานแอพ"],
         income_unlock: [isEn ? "Enter Passcode" : "ใส่รหัสผ่าน", isEn ? "Unlock monthly income" : "กรอกรหัส 6 หลักเพื่อดูและจัดการรายรับ"],
         app_lock_disable: [isEn ? "Disable App Lock" : "ยืนยันปิดล็อกหน้าแอพ", isEn ? "Enter current 6-digit passcode" : "กรอกรหัสผ่านปัจจุบัน 6 หลัก"],
         pin_change_old: [isEn ? "Change Passcode" : "เปลี่ยนรหัสผ่าน", isEn ? "Enter current passcode" : "กรอกรหัสผ่านเดิม 6 หลัก"],
@@ -3480,6 +3682,7 @@
       if (pinBuffer.length < 6) return;
 
       const store = loadStore();
+      renderProfileUI(store);
       const sec = getSecurityConfig(store);
       const enteredPin = pinBuffer;
       const enteredHash = hashPinStr(`ate::${enteredPin}::pin`);
@@ -3645,7 +3848,13 @@
     function applyLanguageUI() {
       document.documentElement.lang = currentLang;
       document.getElementById("langBtn").textContent = currentLang.toUpperCase();
-      document.getElementById("brandSub").textContent = t("brandSub");
+      const brandSubEl = document.getElementById("brandSub");
+      if (brandSubEl) {
+        const prof = getProfileConfig();
+        brandSubEl.textContent = prof.name
+          ? (currentLang === "en" ? `Welcome, ${prof.name}` : `ยินดีต้อนรับ, ${prof.name}`)
+          : t("brandSub");
+      }
       document.getElementById("ptrBar").textContent = t("ptrPull");
 
       document.getElementById("dockLblHome").textContent = t("dockHome");
@@ -3844,6 +4053,7 @@
       const swTh = document.getElementById("swSettingsTheme");
       if (swTh) swTh.classList.toggle("on", document.body.classList.contains("dark"));
       const st = loadStore();
+      renderProfileUI(st);
       const bcEl = document.getElementById("settingsBillsCount");
       if (bcEl) bcEl.textContent = String((st.fixedPlans || []).length);
       render();
@@ -6074,11 +6284,11 @@
 
       const recentEl = document.getElementById("homeRecentList");
       if (recentEl) {
-        const latest2 = exps.slice(0, 2);
-        if (!latest2.length) {
+        const latest1 = exps.slice(0, 1);
+        if (!latest1.length) {
           recentEl.innerHTML = `<div class="empty" style="padding:8px 4px;">${escapeHtml(t("emptyRecent"))}</div>`;
         } else {
-          recentEl.innerHTML = latest2.map(item => {
+          recentEl.innerHTML = latest1.map(item => {
             const typeClass = item.type === "fixed" ? "p-fixed" : (item.type === "essential" ? "p-ess" : "p-gen");
             const typeTxt = item.type === "fixed" ? t("pillFixed") : (item.type === "essential" ? t("pillEss") : t("pillGen"));
             return `
@@ -6613,6 +6823,7 @@
       const savedTheme = localStorage.getItem(THEME_KEY);
       applyTheme(savedTheme === null ? true : savedTheme === "1");
       applyPrivacyBlurUI();
+      renderProfileUI();
 
       render();
       runSplashWithSync(false);
