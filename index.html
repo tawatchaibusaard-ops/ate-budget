@@ -1148,23 +1148,86 @@
     }
     .ios-switch.on { background: var(--ok); }
     .ios-switch.on::after { transform: translateX(18px); }
+    /* Cashflow Heatmap Calendar + Minimalist Date Range Pill */
     .hist-filter-row {
-      display: flex; align-items: center; gap: 5px; margin-bottom: 6px; flex-wrap: nowrap;
+      display: flex; align-items: center; gap: 5px; margin-bottom: 8px; flex-wrap: nowrap;
     }
     .hist-filter-row select { flex: 1; min-width: 0; height: 29px !important; font-size: 0.71rem !important; }
-    .hist-date-row {
-      display: flex; align-items: center; gap: 5px; margin-bottom: 8px;
+    .cal-pill-trigger {
+      display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+      padding: 2px 4px; border-radius: 999px; transition: color 0.15s;
     }
-    .hist-date-inp {
-      flex: 1; min-width: 0; height: 29px !important; padding: 0 7px !important;
-      font-size: 0.69rem !important; border-radius: 10px !important;
+    .cal-pill-trigger.filtered { color: var(--accent) !important; }
+    .cal-pill-trigger svg { width: 12px; height: 12px; opacity: 0.75; flex-shrink: 0; }
+    .heatmap-card {
+      display: none; margin-bottom: 10px; padding: 11px 12px 10px !important;
+      animation: fadePasscodeIn 0.18s ease;
     }
-    .hist-mini-btn {
-      height: 29px; padding: 0 9px; border-radius: 10px; border: 1px solid var(--glass-stroke);
-      background: var(--glass-sub); color: var(--accent); font-family: inherit;
-      font-size: 0.68rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    .heatmap-card.open { display: block; }
+    .hm-weekdays {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 5px;
+      text-align: center; font-size: 0.62rem; font-weight: 700; color: var(--muted);
     }
-    .hist-mini-btn.clear { color: var(--muted); display: none; }
+    .hm-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    }
+    .hm-cell {
+      position: relative; height: 34px; border-radius: 9px; border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub); color: var(--text); font-family: inherit;
+      font-size: 0.72rem; font-weight: 600; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 0;
+      transition: transform 0.1s, border-color 0.12s;
+    }
+    .hm-cell:active { transform: scale(0.92); }
+    .hm-cell.empty { background: transparent; border-color: transparent; cursor: default; pointer-events: none; }
+    .hm-cell.lv1 { background: rgba(16, 185, 129, 0.16); border-color: rgba(16, 185, 129, 0.28); }
+    .hm-cell.lv2 { background: rgba(14, 165, 233, 0.24); border-color: rgba(14, 165, 233, 0.38); }
+    .hm-cell.lv3 { background: rgba(249, 115, 22, 0.26); border-color: rgba(249, 115, 22, 0.42); }
+    .hm-cell.lv4 { background: rgba(244, 63, 94, 0.32); border-color: rgba(244, 63, 94, 0.5); }
+    .hm-cell.in-range {
+      background: rgba(56, 189, 248, 0.22) !important;
+      border-color: rgba(56, 189, 248, 0.45) !important;
+    }
+    .hm-cell.selected {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)) !important;
+      border-color: transparent !important;
+      color: #05131f !important;
+      font-weight: 800;
+    }
+    .hm-cell.today-ring { box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .hm-bill-dot {
+      position: absolute; bottom: 3px; width: 4px; height: 4px; border-radius: 50%;
+      background: #818cf8;
+    }
+    .hm-cell.selected .hm-bill-dot { background: #05131f; }
+    .hm-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      margin-top: 9px; padding-top: 8px; border-top: 1px solid var(--glass-stroke);
+    }
+    .hm-legend { display: flex; align-items: center; gap: 4px; font-size: 0.61rem; color: var(--muted); }
+    .hm-sw { width: 8px; height: 8px; border-radius: 3px; display: inline-block; }
+    .hm-actions { display: flex; align-items: center; gap: 5px; }
+    .hm-btn {
+      padding: 4px 9px; border-radius: 999px; border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub); color: var(--text); font-family: inherit;
+      font-size: 0.67rem; font-weight: 700; cursor: pointer;
+    }
+    .hm-btn.ok {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #05131f; border-color: transparent;
+    }
+    .daily-forecast-strip {
+      display: none; justify-content: space-between; align-items: center; gap: 6px;
+      margin-top: 2px; font-size: 0.65rem; font-weight: 600; color: var(--muted);
+    }
+    .whatif-verdict {
+      padding: 9px 11px; border-radius: 13px; font-size: 0.76rem; font-weight: 700;
+      margin-bottom: 9px; border: 1px solid var(--glass-stroke);
+    }
+    .whatif-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 7px 2px; border-bottom: 1px solid var(--glass-stroke); font-size: 0.73rem;
+    }
+    .whatif-row:last-child { border-bottom: none; }
     .rules-acc-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
@@ -1337,6 +1400,10 @@
             <div class="chart-tooltip num" id="dailyChartTip"></div>
             <svg class="svg-chart" id="dailyChart" viewBox="0 0 340 96" preserveAspectRatio="none"></svg>
           </div>
+          <div class="daily-forecast-strip num" id="dailyForecastStrip">
+            <span id="dailyForecastLeft"></span>
+            <span id="dailyForecastRight"></span>
+          </div>
         </div>
 
         <!-- 4-BOX SPLIT SUMMARY CARD (Box 4 = ทั่วไป / จำเป็น) -->
@@ -1387,14 +1454,42 @@
         </div>
       </div>
 
-      <!-- VIEW 2: HISTORY (PAGINATED!) -->
+      <!-- VIEW 2: HISTORY (PAGINATED + HEATMAP CALENDAR DATE RANGE) -->
       <div class="page-view" id="viewHistory">
         <div class="subpage-month-bar">
           <span class="subpage-month-title" id="lblTxLog">ประวัติรายการ</span>
-          <div class="month-stepper" style="height:30px;min-width:128px;">
+          <div class="month-stepper" style="height:30px;min-width:138px;">
             <button class="step-btn" onclick="changeMonth(-1)">‹</button>
-            <span class="month-label num" id="monthLabelHistory">ธ.ค. 69</span>
+            <span class="month-label num cal-pill-trigger" id="monthLabelHistoryWrap" onclick="toggleHistoryHeatmap()" title="แตะเลือกวันที่หรือช่วงวันที่">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span id="monthLabelHistory">ธ.ค. 26</span>
+            </span>
             <button class="step-btn" onclick="changeMonth(1)">›</button>
+          </div>
+        </div>
+
+        <!-- COLLAPSIBLE CASHFLOW HEATMAP CALENDAR -->
+        <div class="card heatmap-card" id="historyHeatmapCard">
+          <div class="hm-weekdays">
+            <span>จ</span><span>อ</span><span>พ</span><span>พฤ</span><span>ศ</span><span>ส</span><span>อา</span>
+          </div>
+          <div class="hm-grid" id="historyHeatmapGrid"></div>
+          <div class="hm-footer">
+            <div class="hm-legend">
+              <span>น้อย</span>
+              <span class="hm-sw" style="background:rgba(16,185,129,0.22);"></span>
+              <span class="hm-sw" style="background:rgba(14,165,233,0.32);"></span>
+              <span class="hm-sw" style="background:rgba(249,115,22,0.34);"></span>
+              <span class="hm-sw" style="background:rgba(244,63,94,0.42);"></span>
+              <span>มาก ·</span>
+              <span class="hm-sw" style="border-radius:50%;background:#818cf8;width:6px;height:6px;"></span>
+              <span>บิล</span>
+            </div>
+            <div class="hm-actions">
+              <button type="button" class="hm-btn" id="btnHistToday" onclick="setHistoryDateToday()">วันนี้</button>
+              <button type="button" class="hm-btn" id="btnHistClearDate" onclick="clearHistoryDateFilter()">ทั้งเดือน</button>
+              <button type="button" class="hm-btn ok" onclick="toggleHistoryHeatmap(false)">ตกลง</button>
+            </div>
           </div>
         </div>
 
@@ -1423,14 +1518,6 @@
               <option value="15" id="pgSz15">15 / หน้า</option>
               <option value="30" id="pgSz30">30 / หน้า</option>
             </select>
-          </div>
-
-          <div class="hist-date-row">
-            <input type="date" id="historyDateFrom" class="hist-date-inp num" title="ตั้งแต่ / วันที่" onchange="onHistoryDateChange()" />
-            <span style="font-size:0.7rem;color:var(--muted);flex-shrink:0;">–</span>
-            <input type="date" id="historyDateTo" class="hist-date-inp num" title="ถึงวันที่ (เว้นว่างเพื่อดูวันเดียว)" onchange="onHistoryDateChange()" />
-            <button type="button" class="hist-mini-btn" id="btnHistToday" onclick="setHistoryDateToday()">วันนี้</button>
-            <button type="button" class="hist-mini-btn clear" id="btnHistClearDate" onclick="clearHistoryDateFilter()">ล้าง</button>
           </div>
 
           <div id="txList"></div>
@@ -1528,8 +1615,9 @@
         <div class="card ai-insight-card">
           <div class="chart-head" style="margin-bottom:6px;">
             <span class="sec-title" id="lblAiInsightTitle" style="color:var(--accent);">✨ ATE AI Insight</span>
-            <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;align-items:center;gap:5px;">
               <button type="button" class="cat-jump-btn" id="btnRefreshInsight" onclick="loadAiInsight(true)" title="Refresh">↻</button>
+              <button type="button" class="cat-jump-btn" style="color:var(--ok);border-color:rgba(16,185,129,0.35);" onclick="openWhatIfModal()">จำลองผ่อน</button>
               <button type="button" class="cat-jump-btn" id="btnOpenAiFromAna" style="color:var(--accent);border-color:rgba(56,189,248,0.35);" onclick="openAiChatModal()">แชท AI ›</button>
             </div>
           </div>
@@ -2013,6 +2101,45 @@
       </div>
 
       <button type="button" class="btn btn-primary" style="width:100%;height:40px;" onclick="saveEditRuleModal()">บันทึกการแก้ไข</button>
+    </div>
+  </div>
+
+  <!-- MODAL 9: AI CASHFLOW WHAT-IF SIMULATOR -->
+  <div class="modal-bg" id="whatIfModal" onclick="if(event.target===this) closeWhatIfModal()">
+    <div class="modal-box">
+      <div class="sheet-handle"></div>
+      <div class="modal-head">
+        <span class="sec-title" style="color:var(--accent);">🔮 จำลองแผนผ่อน (What-If)</span>
+        <button class="btn-xs" onclick="closeWhatIfModal()">ปิด</button>
+      </div>
+
+      <div style="margin-bottom:8px;">
+        <label for="whatIfName">รายการที่อยากซื้อ / ผ่อน</label>
+        <input type="text" id="whatIfName" placeholder="เช่น iPhone 17, ผ่อนโน้ตบุ๊ก, ทริปเที่ยว" oninput="runWhatIfSimulation()" />
+      </div>
+
+      <div class="form-2">
+        <div>
+          <label for="whatIfMonthly">ผ่อนเดือนละ (฿)</label>
+          <input type="number" id="whatIfMonthly" class="num" inputmode="decimal" placeholder="2500" min="0" step="any" oninput="runWhatIfSimulation()" />
+        </div>
+        <div>
+          <label for="whatIfMonths">จำนวนงวด (เดือน)</label>
+          <input type="number" id="whatIfMonths" class="num" inputmode="numeric" value="10" min="1" max="36" oninput="runWhatIfSimulation()" />
+        </div>
+      </div>
+
+      <div class="chips" style="margin-bottom:8px;">
+        <button type="button" class="chip num" onclick="document.getElementById('whatIfMonths').value='3';runWhatIfSimulation()">3 เดือน</button>
+        <button type="button" class="chip num" onclick="document.getElementById('whatIfMonths').value='6';runWhatIfSimulation()">6 เดือน</button>
+        <button type="button" class="chip num" onclick="document.getElementById('whatIfMonths').value='10';runWhatIfSimulation()">10 เดือน</button>
+        <button type="button" class="chip num" onclick="document.getElementById('whatIfMonths').value='12';runWhatIfSimulation()">12 เดือน</button>
+      </div>
+
+      <div class="whatif-verdict" id="whatIfVerdict" style="display:none;"></div>
+      <div class="sub-section-box" id="whatIfResultBox" style="max-height:220px;overflow-y:auto;display:none;margin-bottom:10px;"></div>
+
+      <button type="button" class="btn btn-primary" id="btnAskAiWhatIf" style="width:100%;height:40px;" onclick="askAiAboutWhatIf()">✨ ให้ ATE AI วิเคราะห์เชิงลึก</button>
     </div>
   </div>
 
@@ -2940,7 +3067,7 @@
       const todayBtn = document.getElementById("btnHistToday");
       if (todayBtn) todayBtn.textContent = currentLang === "en" ? "Today" : "วันนี้";
       const clrDateBtn = document.getElementById("btnHistClearDate");
-      if (clrDateBtn) clrDateBtn.textContent = currentLang === "en" ? "Clear" : "ล้าง";
+      if (clrDateBtn) clrDateBtn.textContent = currentLang === "en" ? "Full Month" : "ทั้งเดือน";
       document.getElementById("fltTrf").textContent = t("fltTrf");
       document.getElementById("fltCash").textContent = t("fltCash");
       document.getElementById("fltFix").textContent = t("fltFix");
@@ -3127,43 +3254,217 @@
       render();
     }
 
-    function onHistoryDateChange() {
-      const dFrom = document.getElementById("historyDateFrom")?.value || "";
-      const dTo = document.getElementById("historyDateTo")?.value || "";
-      const clrBtn = document.getElementById("btnHistClearDate");
-      if (clrBtn) clrBtn.style.display = (dFrom || dTo) ? "inline-flex" : "none";
-      // ถ้าเลือกวันเดียวที่อยู่คนละเดือน -> สลับเดือนไปตรงกับวันที่ที่เลือกอัตโนมัติ
-      if (dFrom && !dTo && /^\d{4}-\d{2}-\d{2}$/.test(dFrom)) {
-        const y = parseInt(dFrom.slice(0, 4), 10);
-        const m = parseInt(dFrom.slice(5, 7), 10) - 1;
-        if (y !== currentYear || m !== currentMonthIdx) {
-          currentYear = y;
-          currentMonthIdx = m;
-          loadArchivedMonthIfNeeded(getMonthKey());
+    let historyDateFromVal = "";
+    let historyDateToVal = "";
+    let historyHeatmapOpen = false;
+
+    function toggleHistoryHeatmap(forceState) {
+      historyHeatmapOpen = typeof forceState === "boolean" ? forceState : !historyHeatmapOpen;
+      const card = document.getElementById("historyHeatmapCard");
+      if (card) card.classList.toggle("open", historyHeatmapOpen);
+      if (historyHeatmapOpen) renderHistoryHeatmap(loadStore(), getMonthKey());
+    }
+
+    function onHeatmapDayClick(iso) {
+      if (!historyDateFromVal) {
+        historyDateFromVal = iso;
+        historyDateToVal = "";
+      } else if (!historyDateToVal) {
+        if (iso === historyDateFromVal) {
+          // แตะวันเดิมซ้ำ -> ล้างกลับเป็นทั้งเดือน
+          historyDateFromVal = "";
+          historyDateToVal = "";
+        } else if (iso < historyDateFromVal) {
+          historyDateToVal = historyDateFromVal;
+          historyDateFromVal = iso;
+        } else {
+          historyDateToVal = iso;
         }
+      } else {
+        // เลือกช่วงอยู่แล้ว -> แตะใหม่เริ่มเลือกวันเดียวใหม่
+        historyDateFromVal = iso;
+        historyDateToVal = "";
       }
       historyPage = 1;
       render();
     }
 
+    function formatHistoryPillLabel(monthKey) {
+      const mShort = formatShortMonth(currentYear, currentMonthIdx);
+      if (!historyDateFromVal) return mShort;
+      const d1 = parseInt(historyDateFromVal.slice(8, 10), 10);
+      if (!historyDateToVal || historyDateToVal === historyDateFromVal) {
+        if (historyDateFromVal.slice(0, 7) === monthKey) return `${d1} ${mShort}`;
+        return formatShortDate(historyDateFromVal);
+      }
+      const d2 = parseInt(historyDateToVal.slice(8, 10), 10);
+      if (historyDateFromVal.slice(0, 7) === monthKey && historyDateToVal.slice(0, 7) === monthKey) {
+        return `${d1}–${d2} ${mShort}`;
+      }
+      return `${formatShortDate(historyDateFromVal)} – ${formatShortDate(historyDateToVal)}`;
+    }
+
+    function renderHistoryHeatmap(store, monthKey) {
+      const grid = document.getElementById("historyHeatmapGrid");
+      if (!grid) return;
+      const rec = getRec(store, monthKey);
+      const exps = Array.isArray(rec.expenses) ? rec.expenses : [];
+      const [y, m] = monthKey.split("-").map(Number);
+      const daysInMonth = new Date(y, m, 0).getDate();
+      // วันจันทร์ = 0 ... อาทิตย์ = 6
+      const firstDow = (new Date(y, m - 1, 1).getDay() + 6) % 7;
+
+      const dayTotals = {};
+      exps.forEach(e => {
+        const d = parseInt(String(e.date || `${monthKey}-01`).slice(8, 10), 10);
+        dayTotals[d] = (dayTotals[d] || 0) + Number(e.amount || 0);
+      });
+      const nonZero = Object.values(dayTotals).filter(v => v > 0);
+      const maxDay = nonZero.length ? Math.max(...nonZero) : 0;
+
+      // ปักจุดวันครบกำหนดบิลประจำของเดือนนี้
+      const billDueDays = new Set();
+      getActivePlansForMonth(store, monthKey).forEach(p => {
+        billDueDays.add(Math.min(Number(p.dueDay || 1), daysInMonth));
+      });
+
+      const curToday = todayISO();
+      let html = "";
+      for (let i = 0; i < firstDow; i++) {
+        html += `<div class="hm-cell empty"></div>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        const iso = `${monthKey}-${String(d).padStart(2, "0")}`;
+        const tot = dayTotals[d] || 0;
+        let lv = "";
+        if (tot > 0 && maxDay > 0) {
+          const r = tot / maxDay;
+          lv = r >= 0.75 ? "lv4" : (r >= 0.45 ? "lv3" : (r >= 0.2 ? "lv2" : "lv1"));
+        }
+        const isSel = iso === historyDateFromVal || (historyDateToVal && iso === historyDateToVal);
+        const isInRange = Boolean(historyDateFromVal && historyDateToVal && iso > historyDateFromVal && iso < historyDateToVal);
+        const isToday = iso === curToday;
+        const hasBill = billDueDays.has(d);
+        const cls = ["hm-cell", lv, isInRange ? "in-range" : "", isSel ? "selected" : "", isToday ? "today-ring" : ""].filter(Boolean).join(" ");
+        html += `<button type="button" class="${cls}" onclick="onHeatmapDayClick('${iso}')"><span>${d}</span>${hasBill ? `<span class="hm-bill-dot"></span>` : ""}</button>`;
+      }
+      grid.innerHTML = html;
+    }
+
     function setHistoryDateToday() {
       const iso = todayISO();
-      const fEl = document.getElementById("historyDateFrom");
-      const tEl = document.getElementById("historyDateTo");
-      if (fEl) fEl.value = iso;
-      if (tEl) tEl.value = "";
-      onHistoryDateChange();
+      const y = parseInt(iso.slice(0, 4), 10);
+      const m = parseInt(iso.slice(5, 7), 10) - 1;
+      currentYear = y;
+      currentMonthIdx = m;
+      historyDateFromVal = iso;
+      historyDateToVal = "";
+      historyPage = 1;
+      render();
     }
 
     function clearHistoryDateFilter() {
-      const fEl = document.getElementById("historyDateFrom");
-      const tEl = document.getElementById("historyDateTo");
-      if (fEl) fEl.value = "";
-      if (tEl) tEl.value = "";
-      const clrBtn = document.getElementById("btnHistClearDate");
-      if (clrBtn) clrBtn.style.display = "none";
+      historyDateFromVal = "";
+      historyDateToVal = "";
       historyPage = 1;
       render();
+    }
+
+    // =========================================================================
+    // AI CASHFLOW "WHAT-IF" SIMULATOR (จำลองแผนผ่อน / ซื้อของใหญ่)
+    // =========================================================================
+    function openWhatIfModal() {
+      document.getElementById("whatIfModal").classList.add("open");
+      runWhatIfSimulation();
+    }
+
+    function closeWhatIfModal() {
+      document.getElementById("whatIfModal").classList.remove("open");
+    }
+
+    function runWhatIfSimulation() {
+      const monthlyAdd = parseFloat(document.getElementById("whatIfMonthly")?.value || "0") || 0;
+      const nMonths = Math.min(36, Math.max(1, parseInt(document.getElementById("whatIfMonths")?.value || "10", 10) || 10));
+      const verdictEl = document.getElementById("whatIfVerdict");
+      const boxEl = document.getElementById("whatIfResultBox");
+      if (!verdictEl || !boxEl) return;
+
+      if (monthlyAdd <= 0) {
+        verdictEl.style.display = "none";
+        boxEl.style.display = "none";
+        return;
+      }
+
+      const store = loadStore();
+      const curKey = getMonthKey();
+      const curRec = getRec(store, curKey);
+      const baseSalary = getNormalizedIncome(curRec).base || getNormalizedIncome(curRec).total || 0;
+      const refGenBudget = getGeneralBudgetForMonth(store, curRec) || Number(store.defaultGeneralBudget || 0);
+
+      let negCount = 0;
+      let tightCount = 0;
+      let minAfter = Infinity;
+      const rowsHtml = [];
+
+      for (let i = 1; i <= nMonths; i++) {
+        const mk = addMonthsToKey(curKey, i);
+        const recM = store.months[mk];
+        const salM = recM ? (getNormalizedIncome(recM).total || baseSalary) : baseSalary;
+        const budgetM = recM ? (getGeneralBudgetForMonth(store, recM) || refGenBudget) : refGenBudget;
+        const billsM = getActivePlansForMonth(store, mk).reduce((s, p) => s + Number(p.resolvedAmount || 0), 0);
+        const beforeFree = salM - billsM - budgetM;
+        const afterFree = beforeFree - monthlyAdd;
+        if (afterFree < 0) negCount++;
+        else if (afterFree < 3000) tightCount++;
+        if (afterFree < minAfter) minAfter = afterFree;
+
+        const clr = afterFree < 0 ? "var(--bad)" : (afterFree < 3000 ? "var(--warn)" : "var(--ok)");
+        rowsHtml.push(`
+          <div class="whatif-row">
+            <div>
+              <div style="font-weight:700;" class="num">${escapeHtml(formatMonthKeyLabel(mk))}</div>
+              <div style="font-size:0.65rem;color:var(--muted);" class="num">บิลเดิม ${fmtInt(billsM)} + ใหม่ ${fmtInt(monthlyAdd)} ฿</div>
+            </div>
+            <div style="text-align:right;" class="num">
+              <div style="font-weight:800;color:${clr};">เหลือเก็บ ${fmtInt(afterFree)} ฿</div>
+              <div style="font-size:0.63rem;color:var(--muted);">เดิม ${fmtInt(beforeFree)} ฿</div>
+            </div>
+          </div>
+        `);
+      }
+
+      verdictEl.style.display = "block";
+      boxEl.style.display = "block";
+      if (baseSalary <= 0) {
+        verdictEl.style.background = "var(--warn-soft)";
+        verdictEl.style.color = "var(--warn)";
+        verdictEl.textContent = "กรุณาตั้งรายรับเดือนนี้ก่อน เพื่อให้คำนวณเงินเหลือเก็บได้แม่นยำครับ";
+      } else if (negCount > 0) {
+        verdictEl.style.background = "var(--bad-soft)";
+        verdictEl.style.color = "var(--bad)";
+        verdictEl.textContent = `🚨 ไม่แนะนำ — เงินเหลือเก็บจะติดลบ ${negCount} เดือน (ต่ำสุด ${fmtInt(minAfter)} ฿)`;
+      } else if (tightCount > 0) {
+        verdictEl.style.background = "var(--warn-soft)";
+        verdictEl.style.color = "var(--warn)";
+        verdictEl.textContent = `⚠️ พอไหวแต่ตึงมือบางเดือน — เหลือเก็บต่ำสุด ${fmtInt(minAfter)} ฿/เดือน`;
+      } else {
+        verdictEl.style.background = "var(--ok-soft)";
+        verdictEl.style.color = "var(--ok)";
+        verdictEl.textContent = `✅ ไหวสบาย! หลังผ่อนแล้วยังเหลือเก็บอย่างน้อย ${fmtInt(minAfter)} ฿/เดือน`;
+      }
+      boxEl.innerHTML = rowsHtml.join("");
+    }
+
+    function askAiAboutWhatIf() {
+      const name = (document.getElementById("whatIfName")?.value || "ของชิ้นใหม่").trim();
+      const monthlyAdd = parseFloat(document.getElementById("whatIfMonthly")?.value || "0") || 0;
+      const nMonths = parseInt(document.getElementById("whatIfMonths")?.value || "10", 10) || 10;
+      if (monthlyAdd <= 0) return showSyncToast("กรอกยอดผ่อนต่อเดือนก่อนนะครับ", true);
+      closeWhatIfModal();
+      openAiChatModal();
+      setTimeout(() => {
+        sendAiPromptChip(`ช่วยวิเคราะห์หน่อย ถ้าเดือนหน้าฉันผ่อน "${name}" เพิ่มเดือนละ ${fmtInt(monthlyAdd)} บาท นาน ${nMonths} เดือน เทียบกับบิลประจำทั้งหมดที่มี จะไหวไหมและควรวางแผนยังไง?`);
+      }, 150);
     }
 
     function resetHistoryPageAndRender() { historyPage = 1; render(); }
@@ -3939,6 +4240,8 @@
       const d = new Date(currentYear, currentMonthIdx + delta, 1);
       currentYear = d.getFullYear();
       currentMonthIdx = d.getMonth();
+      historyDateFromVal = "";
+      historyDateToVal = "";
       historyPage = 1;
       render();
       if (currentView === "bills") renderPlanList();
@@ -4731,7 +5034,7 @@
       svg.addEventListener("touchmove", handlePoint, { passive: true });
     }
 
-    function drawStockChart(svgId, points, labels, strokeColor) {
+    function drawStockChart(svgId, points, labels, strokeColor, forecast) {
       const svg = document.getElementById(svgId);
       const W = 340, H = 76, padX = 12, padY = 9;
       if (!points.length || points.every(v => v === 0)) {
@@ -4739,10 +5042,13 @@
         svg.innerHTML = `<text x="170" y="44" text-anchor="middle" fill="var(--muted)" font-size="11" font-weight="500">${escapeHtml(t("noSignal"))}</text>`;
         return;
       }
-      const maxVal = Math.max(...points, 1);
-      const stepX = points.length > 1 ? (W - padX * 2) / (points.length - 1) : 0;
+      const hasForecast = Boolean(forecast && forecast.endVal >= 0 && forecast.endLabel);
+      const allVals = hasForecast ? [...points, forecast.endVal] : points;
+      const maxVal = Math.max(...allVals, 1);
+      const usableW = hasForecast ? (W - padX * 2) * 0.78 : (W - padX * 2);
+      const stepX = points.length > 1 ? usableW / (points.length - 1) : 0;
       const coords = points.map((v, i) => ({
-        x: points.length > 1 ? padX + i * stepX : W / 2,
+        x: points.length > 1 ? padX + i * stepX : (hasForecast ? padX + usableW * 0.45 : W / 2),
         y: H - padY - (v / maxVal) * (H - padY * 2),
         lbl: labels[i],
         val: v
@@ -4760,6 +5066,19 @@
         `;
       }).join("");
 
+      let forecastSvg = "";
+      if (hasForecast) {
+        const lastC = coords[coords.length - 1];
+        const fx = W - padX;
+        const fy = H - padY - (forecast.endVal / maxVal) * (H - padY * 2);
+        const fColor = forecast.color || strokeColor;
+        forecastSvg = `
+          <line x1="${lastC.x.toFixed(1)}" y1="${lastC.y.toFixed(1)}" x2="${fx.toFixed(1)}" y2="${fy.toFixed(1)}" stroke="${fColor}" stroke-dasharray="4 3" stroke-width="1.8" stroke-opacity="0.78" />
+          <circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="3.4" fill="var(--bg)" stroke="${fColor}" stroke-width="2" />
+          <text x="${fx.toFixed(1)}" y="${H + 13}" text-anchor="end" fill="${fColor}" font-size="9" font-weight="700">${escapeHtml(forecast.endLabel)}</text>
+        `;
+      }
+
       svg.innerHTML = `
         <defs>
           <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
@@ -4773,6 +5092,7 @@
         <line class="hi-line" x1="0" y1="${padY}" x2="0" y2="${H - padY}" stroke="${strokeColor}" stroke-dasharray="2 2" stroke-width="1.2" style="opacity:0;transition:opacity 0.12s;" />
         ${points.length > 1 ? `<path d="${areaPath}" fill="url(#${gradId})" />` : ""}
         ${points.length > 1 ? `<path d="${linePath}" fill="none" stroke="${strokeColor}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" />` : ""}
+        ${forecastSvg}
         ${dots}
         <circle class="hi-halo" cx="0" cy="0" r="6.5" fill="${strokeColor}" fill-opacity="0.24" stroke="${strokeColor}" stroke-width="1.8" style="opacity:0;transition:opacity 0.12s;" />
       `;
@@ -5037,14 +5357,68 @@
         dBadge.textContent = "0.0%";
         dBadge.className = "trend-badge trend-flat num";
       }
-      drawStockChart("dailyChart", dayVals, daysSorted.map(d => `${parseInt(d, 10)}`), dailyColor);
+      // End-of-Month Trajectory Forecast (เส้นประคาดการณ์สิ้นเดือนบนกราฟรายวัน)
+      let dailyForecastObj = null;
+      const fStrip = document.getElementById("dailyForecastStrip");
+      const fLeft = document.getElementById("dailyForecastLeft");
+      const fRight = document.getElementById("dailyForecastRight");
+      const elapsedDays = Math.max(1, nowObj.getDate());
+      if (isCurMonth && dayVals.length > 0 && dailyChartCat === "all" && (dailyChartMode === "general" || dailyChartMode === "all") && elapsedDays < daysInMonth) {
+        if (dailyChartMode === "general" && genSum > 0) {
+          const avgPerDay = genSum / elapsedDays;
+          const projGenMonth = Math.round(avgPerDay * daysInMonth);
+          const overBudget = genBudget > 0 && projGenMonth > genBudget;
+          const fClr = overBudget ? "#fb7185" : "#10b981";
+          dailyForecastObj = { endVal: Math.round(avgPerDay), endLabel: `คาด ${daysInMonth}`, color: fClr };
+          if (fStrip && fLeft && fRight) {
+            fStrip.style.display = "flex";
+            fLeft.textContent = `คาดสิ้นเดือน ~${fmtInt(projGenMonth)} ฿`;
+            fLeft.style.color = overBudget ? "var(--bad)" : "var(--muted)";
+            if (overBudget) {
+              const runoutDay = Math.min(daysInMonth, Math.max(elapsedDays, Math.ceil(genBudget / avgPerDay)));
+              fRight.textContent = `งบอาจหมดวันที่ ${runoutDay}`;
+              fRight.style.color = "var(--bad)";
+            } else {
+              const projSave = Math.round(projectedRemain - Math.max(0, projGenMonth - genSum));
+              fRight.textContent = `คาดเหลือเก็บ ~${fmtCompact(Math.max(0, projSave))} ฿`;
+              fRight.style.color = "var(--muted)";
+            }
+          }
+        } else if (dailyChartMode === "all" && totalExp > 0) {
+          const avgVar = (genSum + essSum) / elapsedDays;
+          const projTotal = Math.round(fixedSum + pendingSum + avgVar * daysInMonth);
+          const projNet = Math.round(salary - projTotal);
+          const fClr = projNet < 0 ? "#fb7185" : "#38bdf8";
+          dailyForecastObj = { endVal: Math.round(avgVar), endLabel: `คาด ${daysInMonth}`, color: fClr };
+          if (fStrip && fLeft && fRight) {
+            fStrip.style.display = "flex";
+            fLeft.textContent = `คาดจ่ายรวม ~${fmtInt(projTotal)} ฿`;
+            fLeft.style.color = "var(--muted)";
+            fRight.textContent = `คาดเหลือ ~${fmtInt(projNet)} ฿`;
+            fRight.style.color = projNet < 0 ? "var(--bad)" : "var(--muted)";
+          }
+        } else if (fStrip) {
+          fStrip.style.display = "none";
+        }
+      } else if (fStrip) {
+        fStrip.style.display = "none";
+      }
 
-      // History View with Search + Type + Channel + Single-Day / Date-Range Filters + Pagination
+      drawStockChart("dailyChart", dayVals, daysSorted.map(d => `${parseInt(d, 10)}`), dailyColor, dailyForecastObj);
+
+      // Update Minimalist History Month/Range Pill + Heatmap Calendar
+      const histLabelEl = document.getElementById("monthLabelHistory");
+      const histWrapEl = document.getElementById("monthLabelHistoryWrap");
+      if (histLabelEl) histLabelEl.textContent = formatHistoryPillLabel(key);
+      if (histWrapEl) histWrapEl.classList.toggle("filtered", Boolean(historyDateFromVal));
+      if (historyHeatmapOpen) renderHistoryHeatmap(store, key);
+
+      // History View with Search + Type + Channel + Heatmap Single-Day / Date-Range Filters + Pagination
       const typeFilter = document.getElementById("filterSelect").value;
       const chFilter = (document.getElementById("channelFilterSelect") && document.getElementById("channelFilterSelect").value) || "all";
-      const dFrom = (document.getElementById("historyDateFrom") && document.getElementById("historyDateFrom").value) || "";
-      const dToRaw = (document.getElementById("historyDateTo") && document.getElementById("historyDateTo").value) || "";
-      const dTo = dToRaw || dFrom; // ถ้าเลือกแค่วันที่แรกช่องเดียว -> กรองเฉพาะวันนั้นวันเดียว!
+      const dFrom = historyDateFromVal || "";
+      const dToRaw = historyDateToVal || "";
+      const dTo = dToRaw || dFrom; // ถ้าเลือกวันเดียว -> กรองเฉพาะวันนั้นวันเดียว!
       const hasDateRange = Boolean(dFrom || dToRaw);
       const qLower = historySearchQuery.toLowerCase();
 
