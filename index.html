@@ -1237,6 +1237,83 @@
     .rules-acc-head.open .rules-acc-chev { transform: rotate(180deg); }
     .rules-acc-body { display: none; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--glass-stroke); }
     .rules-acc-body.open { display: block; }
+
+    /* iOS 27 Settings Hub */
+    .settings-group-lbl {
+      font-size: 0.67rem; font-weight: 700; color: var(--muted);
+      letter-spacing: 0.04em; padding: 0 6px 5px; margin-top: 2px;
+    }
+    .settings-card { padding: 4px 12px; margin-bottom: 10px; }
+    .settings-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 11px;
+      padding: 10px 2px; border-bottom: 1px solid var(--glass-stroke);
+      cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row:active { opacity: 0.78; }
+    .settings-left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+    .settings-ic {
+      width: 31px; height: 31px; border-radius: 9px; flex: 0 0 31px;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.92rem;
+    }
+    .settings-txt { min-width: 0; flex: 1; }
+    .settings-title { font-size: 0.8rem; font-weight: 700; color: var(--text); line-height: 1.25; }
+    .settings-sub { font-size: 0.66rem; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .settings-right { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; color: var(--muted); font-size: 0.72rem; font-weight: 700; }
+    .settings-badge {
+      padding: 2px 7px; border-radius: 999px; font-size: 0.65rem; font-weight: 700;
+      background: var(--pill-bg); border: 1px solid var(--glass-stroke); color: var(--text);
+    }
+    .settings-subhead {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 9px;
+    }
+    .settings-back-btn {
+      display: inline-flex; align-items: center; gap: 3px; height: 30px; padding: 0 10px 0 7px;
+      border-radius: 999px; border: 1px solid var(--glass-stroke); background: var(--pill-bg);
+      color: var(--accent); font-family: inherit; font-size: 0.74rem; font-weight: 700; cursor: pointer;
+    }
+
+    /* Full-Screen LINE Device Approval Gate */
+    .line-auth-overlay {
+      position: fixed; inset: 0; z-index: 950; display: none; align-items: center; justify-content: center;
+      padding: 24px 20px; background: var(--bg);
+      backdrop-filter: blur(26px); -webkit-backdrop-filter: blur(26px);
+    }
+    .line-auth-overlay.open { display: flex; }
+    .line-auth-card {
+      width: 100%; max-width: 340px; text-align: center;
+      background: var(--glass); border: 1px solid var(--glass-stroke);
+      border-radius: 26px; padding: 26px 20px 22px; box-shadow: 0 24px 60px rgba(0,0,0,0.28);
+    }
+    .line-auth-logo {
+      width: 68px; height: 68px; margin: 0 auto 12px; border-radius: 20px;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--pill-bg); border: 1px solid var(--glass-stroke);
+    }
+    .line-auth-logo img { width: 52px; height: 52px; object-fit: contain; }
+    .line-auth-title { font-size: 1.08rem; font-weight: 800; color: var(--text); margin-bottom: 6px; }
+    .line-auth-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.48; margin-bottom: 18px; }
+    .btn-line-green {
+      width: 100%; height: 46px; border-radius: 15px; border: none; cursor: pointer;
+      background: #06C755; color: #fff; font-family: inherit; font-size: 0.88rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 10px 26px rgba(6, 199, 85, 0.34); transition: transform 0.14s ease, opacity 0.14s ease;
+    }
+    .btn-line-green:active { transform: scale(0.98); }
+    .line-auth-status {
+      margin-top: 12px; font-size: 0.74rem; font-weight: 600; min-height: 20px; line-height: 1.45;
+    }
+    .line-wait-pulse {
+      display: inline-flex; align-items: center; gap: 7px; padding: 7px 12px; border-radius: 999px;
+      background: rgba(6,199,85,0.12); border: 1px solid rgba(6,199,85,0.3); color: #10b981;
+      font-size: 0.72rem; font-weight: 700; margin-bottom: 10px;
+    }
+    .pin-wait-box {
+      display: none; text-align: center; margin-top: 10px; padding: 14px 12px;
+      border-radius: 18px; background: var(--glass); border: 1px solid var(--glass-stroke);
+      width: 100%; max-width: 280px;
+    }
+    .pin-wait-box.open { display: block; }
   </style>
 </head>
 <body>
@@ -1286,12 +1363,6 @@
               <path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8L19 15z" />
             </svg>
           </button>
-          <button class="icon-btn" id="securityBtn" onclick="openSecurityModal()" title="ความปลอดภัย">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-              <path d="M9 12l2 2 4-4" />
-            </svg>
-          </button>
           <button class="lang-btn" id="langBtn" onclick="toggleLang()">TH</button>
           <button class="icon-btn" id="syncBtn" onclick="syncFromCloud(true)" title="Sync">
             <svg id="syncIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
@@ -1301,12 +1372,11 @@
               <path d="M16 16h5v5" />
             </svg>
           </button>
-          <button class="icon-btn" id="themeBtn" onclick="toggleTheme()" title="Theme"></button>
         </div>
       </div>
 
       <div class="sync-toast" id="syncToast"></div>
-      <div class="alert-strip" id="alertStrip" onclick="switchView('bills')">
+      <div class="alert-strip" id="alertStrip" onclick="openSettingsSub('bills')">
         <span id="alertText"></span>
         <span>›</span>
       </div>
@@ -1659,55 +1729,147 @@
           </div>
           <div id="catSummaryList"></div>
         </div>
-
-        <div class="card">
-          <div class="rules-acc-head" id="rulesAccHead" onclick="toggleRulesAccordion()">
-            <span class="sec-title" id="lblSmartRules">กฎจำปลายทางอัตโนมัติ</span>
-            <div class="rules-acc-right">
-              <span class="num" id="rulesCountBadge">0</span>
-              <span class="rules-acc-chev">
-                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
-              </span>
-            </div>
-          </div>
-          <div class="rules-acc-body" id="rulesAccBody">
-            <div id="savedRulesList"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="sec-title" id="lblDataIO" style="margin-bottom:9px;">สำรองและส่งออกข้อมูล</div>
-          <div style="display:flex;gap:7px;flex-wrap:wrap;">
-            <button class="btn" id="btnExpJson" onclick="exportJSON()">ส่งออก JSON</button>
-            <button class="btn" id="btnImpJson" onclick="document.getElementById('importFile').click()">นำเข้า JSON</button>
-            <button class="btn" id="btnExpCsv" onclick="exportCSV()">ส่งออก CSV</button>
-            <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
-          </div>
-        </div>
       </div>
 
-      <!-- VIEW 5: SCHEDULED BILLS -->
+      <!-- VIEW 5: SETTINGS HUB (WITH SUB-PAGES: BILLS, AUTO RULES, BACKUP) -->
       <div class="page-view" id="viewBills">
-        <div class="subpage-month-bar">
-          <span class="subpage-month-title" id="lblPlanModalTitle">ตั้งค่ารายจ่ายล่วงหน้า</span>
-          <div class="month-stepper" style="height:30px;min-width:128px;">
-            <button class="step-btn" onclick="changeMonth(-1)">‹</button>
-            <span class="month-label num" id="monthLabelBills">ธ.ค. 69</span>
-            <button class="step-btn" onclick="changeMonth(1)">›</button>
+        <!-- SETTINGS MAIN MENU -->
+        <div id="settingsMenuView">
+          <div class="subpage-month-bar">
+            <span class="subpage-month-title" id="lblSettingsPageTitle">ตั้งค่า</span>
+            <span class="chart-total-sub" id="settingsDeviceStatus" style="color:var(--ok);">● เชื่อมต่อ LINE แล้ว</span>
+          </div>
+
+          <div class="settings-group-lbl" id="lblSetGrpSec">บัญชีและความปลอดภัย</div>
+          <div class="card settings-card">
+            <div class="settings-row" onclick="openSecurityModal()">
+              <div class="settings-left">
+                <div class="settings-ic" style="background:rgba(56,189,248,0.16);color:#38bdf8;">🛡️</div>
+                <div class="settings-txt">
+                  <div class="settings-title" id="lblSetSecTitle">รหัสผ่าน &amp; ล็อกแอพ</div>
+                  <div class="settings-sub" id="lblSetSecSub">เปลี่ยน PIN 6 หลัก, เปิด/ปิดล็อกหน้าจอ</div>
+                </div>
+              </div>
+              <div class="settings-right"><span>›</span></div>
+            </div>
+
+            <div class="settings-row" onclick="togglePrivacyBlur()">
+              <div class="settings-left">
+                <div class="settings-ic" style="background:rgba(129,140,248,0.16);color:#818cf8;">👁️</div>
+                <div class="settings-txt">
+                  <div class="settings-title" id="lblSetBlurTitle">เบลอยอดหน้าแรก</div>
+                  <div class="settings-sub" id="lblSetBlurSub">ซ่อนตัวเลขสำคัญเวลาเปิดในที่สาธารณะ</div>
+                </div>
+              </div>
+              <div class="settings-right" onclick="event.stopPropagation()">
+                <button type="button" class="ios-switch" id="swSettingsBlur" onclick="togglePrivacyBlur()"></button>
+              </div>
+            </div>
+
+            <div class="settings-row" onclick="logoutThisDevice()">
+              <div class="settings-left">
+                <div class="settings-ic" style="background:rgba(251,146,60,0.16);color:#fb923c;">🚪</div>
+                <div class="settings-txt">
+                  <div class="settings-title" id="lblSetLogoutTitle">ออกจากระบบเครื่องนี้</div>
+                  <div class="settings-sub" id="lblSetLogoutSub">ต้องกดยืนยันผ่าน LINE ใหม่เมื่อเข้าครั้งถัดไป</div>
+                </div>
+              </div>
+              <div class="settings-right"><span>›</span></div>
+            </div>
+
+            <div class="settings-row" onclick="logoutAllDevices()">
+              <div class="settings-left">
+                <div class="settings-ic" style="background:rgba(244,63,94,0.16);color:#fb7185;">🔒</div>
+                <div class="settings-txt">
+                  <div class="settings-title" id="lblSetLogoutAllTitle" style="color:var(--bad);">ออกจากระบบทุกเครื่อง</div>
+                  <div class="settings-sub" id="lblSetLogoutAllSub">ยกเลิกสิทธิ์ทุกอุปกรณ์ที่เคยเชื่อมต่อทันที</div>
+                </div>
+              </div>
+              <div class="settings-right"><span>›</span></div>
+            </div>
+          </div>
+
+          <div class="settings-group-lbl" id="lblSetGrpAuto">จัดการบิลและระบบอัตโนมัติ</div>
+          <div class="card settings-card">
+            <div class="settings-row" onclick="openSettingsSub('bills')">
+              <div class="settings-left">
+                <div class="settings-ic" style="background:rgba(16,185,129,0.16);color:#10b981;">📅</div>
+                <div class="settings-txt">
+                  <div class="settings-title" id="lblSetBillsTitle">ตั้งค่ารายจ่ายล่วงหน้า (บิลประจำ)</div>
+                  <div class="settings-sub" id="lblSetBillsSub">จัดการค่าผ่อน, ค่าไฟ, รอบบิลรายเดือน</div>
+                </div>
+              </div>
+              <div class="settings-right">
+                <span class="settings-badge num" id="settingsBillsCount">0</span>
+                <span>›</span>
+              </div>
+            </div>
+
+            <div class="settings-row" onclick="openSettingsSub('rules')">
+              <div class="settings-left">
+                <div class="settings-ic" style="background:rgba(168,85,247,0.16);color:#c084fc;">🧠</div>
+                <div class="settings-txt">
+                  <div class="settings-title" id="lblSmartRules">กฎจำปลายทางอัตโนมัติ</div>
+                  <div class="settings-sub" id="lblSetRulesSub">ดู แก้ไข หรือลบชื่อร้านที่จัดหมวดอัตโนมัติ</div>
+                </div>
+              </div>
+              <div class="settings-right">
+                <span class="settings-badge num" id="rulesCountBadge">0</span>
+                <span>›</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-group-lbl" id="lblSetGrpData">ข้อมูลและรูปแบบแอพ</div>
+          <div class="card settings-card">
+            <div class="settings-row" onclick="openSettingsSub('backup')">
+              <div class="settings-left">
+                <div class="settings-ic" style="background:rgba(14,165,233,0.16);color:#0ea5e9;">☁️</div>
+                <div class="settings-txt">
+                  <div class="settings-title" id="lblDataIO">สำรองและส่งออกข้อมูล</div>
+                  <div class="settings-sub" id="lblSetBackupSub">ส่งออก JSON / CSV, นำเข้าข้อมูล, ซิงก์คลาวด์</div>
+                </div>
+              </div>
+              <div class="settings-right"><span>›</span></div>
+            </div>
+
+            <div class="settings-row" onclick="toggleTheme()">
+              <div class="settings-left">
+                <div class="settings-ic" style="background:rgba(250,204,21,0.16);color:#eab308;">🌙</div>
+                <div class="settings-txt">
+                  <div class="settings-title" id="lblSetThemeTitle">โหมดมืด (Dark Mode)</div>
+                  <div class="settings-sub" id="lblSetThemeSub">สลับธีมมืด / สว่างสไตล์ iOS 27</div>
+                </div>
+              </div>
+              <div class="settings-right" onclick="event.stopPropagation()">
+                <button type="button" class="ios-switch" id="swSettingsTheme" onclick="toggleTheme()"></button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <div class="card">
-          <div class="chart-head" style="margin-bottom:5px;">
-            <span class="sec-title" id="planListTitle">รายการประจำเดือนนี้</span>
-            <span class="chart-total-sub" id="lblTapBillHint">แตะชื่อเพื่อแก้ทุกเดือน</span>
+        <!-- SUB-PAGE A: SCHEDULED BILLS -->
+        <div id="settingsSubBills" style="display:none;">
+          <div class="settings-subhead">
+            <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
+            <div class="month-stepper" style="height:30px;min-width:128px;">
+              <button class="step-btn" onclick="changeMonth(-1)">‹</button>
+              <span class="month-label num" id="monthLabelBills">ธ.ค. 69</span>
+              <button class="step-btn" onclick="changeMonth(1)">›</button>
+            </div>
           </div>
-          <div id="planList"></div>
-        </div>
 
-        <div class="card">
-          <div class="sec-title" id="lblAddBillTitle" style="margin-bottom:9px;">เพิ่มรายการประจำใหม่</div>
-          <div class="form-2">
+          <div class="card">
+            <div class="chart-head" style="margin-bottom:5px;">
+              <span class="sec-title" id="planListTitle">รายการประจำเดือนนี้</span>
+              <span class="chart-total-sub" id="lblTapBillHint">แตะชื่อเพื่อแก้ทุกเดือน</span>
+            </div>
+            <div id="planList"></div>
+          </div>
+
+          <div class="card">
+            <div class="sec-title" id="lblAddBillTitle" style="margin-bottom:9px;">เพิ่มรายการประจำใหม่</div>
+            <div class="form-2">
             <div>
               <label for="planName" id="lblPlanName">ชื่อรายการ</label>
               <input type="text" id="planName" placeholder="เช่น ผ่อนรถ, ค่าเน็ต" />
@@ -1751,6 +1913,40 @@
           </div>
 
           <button class="btn btn-primary" id="btnSavePlan" style="width:100%;height:40px;" onclick="addFixedPlan()">+ บันทึกรายการประจำ</button>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE B: AUTO MERCHANT RULES -->
+        <div id="settingsSubRules" style="display:none;">
+          <div class="settings-subhead">
+            <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
+            <span class="sec-title">กฎจำปลายทางอัตโนมัติ</span>
+          </div>
+          <div class="card">
+            <div id="savedRulesList"></div>
+          </div>
+        </div>
+
+        <!-- SUB-PAGE C: BACKUP & EXPORT -->
+        <div id="settingsSubBackup" style="display:none;">
+          <div class="settings-subhead">
+            <button type="button" class="settings-back-btn" onclick="openSettingsSub('menu')">‹ ตั้งค่า</button>
+            <span class="sec-title">สำรองและส่งออกข้อมูล</span>
+          </div>
+          <div class="card">
+            <div class="tx-meta" style="margin-bottom:10px;line-height:1.5;">
+              ข้อมูลของคุณถูกสำรองบน Supabase Cloud อัตโนมัติทุกครั้งที่แก้ไข สามารถกดซิงก์หรือดาวน์โหลดไฟล์เก็บไว้ในเครื่องได้ตลอดเวลา
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px;">
+              <button class="btn btn-primary" style="flex:1;" onclick="syncFromCloud(true)">🔄 ซิงก์คลาวด์ทันที</button>
+            </div>
+            <div style="display:flex;gap:7px;flex-wrap:wrap;">
+              <button class="btn" id="btnExpJson" style="flex:1;" onclick="exportJSON()">ส่งออก JSON</button>
+              <button class="btn" id="btnImpJson" style="flex:1;" onclick="document.getElementById('importFile').click()">นำเข้า JSON</button>
+              <button class="btn" id="btnExpCsv" style="flex:1;" onclick="exportCSV()">ส่งออก CSV</button>
+              <input type="file" id="importFile" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1792,13 +1988,10 @@
 
         <button class="dock-item" id="dockBills" onclick="switchView('bills')">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="4"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-            <path d="m9 15 2 2 4-4"/>
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
           </svg>
-          <span class="dock-lbl" id="dockLblBills">บิลประจำ</span>
+          <span class="dock-lbl" id="dockLblBills">ตั้งค่า</span>
         </button>
       </nav>
     </div>
@@ -1932,7 +2125,37 @@
     </div>
   </div>
 
-  <!-- MODAL 4: IOS 27 NATIVE IPHONE PASSCODE SCREEN (UNIFIED APP LOCK + INCOME PIN) -->
+  <!-- OVERLAY: LINE DEVICE APPROVAL GATE (REQUIRED FOR NEW DEVICES / AFTER LOGOUT) -->
+  <div class="line-auth-overlay" id="lineAuthOverlay">
+    <div class="line-auth-card">
+      <div class="line-auth-logo">
+        <img src="brand-logo-float.png?v=w3" alt="ATE" onerror="this.style.display='none'" />
+      </div>
+      <div class="line-auth-title" id="lblLineAuthTitle">เข้าสู่ระบบด้วย LINE</div>
+      <div class="line-auth-sub" id="lblLineAuthSub">
+        เพื่อความปลอดภัย อุปกรณ์ใหม่ต้องกดยืนยันผ่านแชท LINE ส่วนตัวของคุณก่อนเข้ากรอกรหัส PIN 6 หลัก
+      </div>
+
+      <div id="lineAuthIdleBox">
+        <button type="button" class="btn-line-green" id="btnStartLineAuth" onclick="startLineDeviceAuth()">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2C6.48 2 2 5.82 2 10.52c0 4.21 3.73 7.74 8.77 8.41.34.07.8.22.92.51.11.26.07.67.03.93l-.15.89c-.05.27-.21 1.04.91.57 1.12-.47 6.06-3.57 8.27-6.11C22.25 14.07 22 12.35 22 10.52 22 5.82 17.52 2 12 2z"/></svg>
+          <span>ยืนยันตัวตนผ่าน LINE</span>
+        </button>
+      </div>
+
+      <div id="lineAuthWaitBox" style="display:none;">
+        <div class="line-wait-pulse">● กำลังรอการกดยืนยันในแชท LINE...</div>
+        <button type="button" class="btn-line-green" style="height:42px;font-size:0.82rem;margin-bottom:8px;" onclick="openLineAppLink()">
+          เปิดแชท LINE เพื่อกดอนุญาต
+        </button>
+        <button type="button" class="btn" style="width:100%;height:36px;font-size:0.75rem;" onclick="cancelLineAuthFlow()">ยกเลิก</button>
+      </div>
+
+      <div class="line-auth-status" id="lineAuthStatusMsg"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: IOS 27 NATIVE IPHONE PASSCODE SCREEN (UNIFIED APP LOCK + INCOME PIN + LINE RESET) -->
   <div class="ios-passcode-overlay" id="pinModal">
     <div class="ios-passcode-inner">
       <div class="ios-lock-glyph">
@@ -1950,7 +2173,16 @@
       </div>
       <div class="pin-err" id="pinErrMsg"></div>
 
-      <div class="pin-pad">
+      <div class="pin-wait-box" id="pinResetWaitBox">
+        <div class="line-wait-pulse" style="margin-bottom:8px;">● รอยืนยันในแชท LINE...</div>
+        <div style="font-size:0.71rem;color:var(--muted);margin-bottom:10px;line-height:1.45;">
+          กด <b>"ใช่ ตั้งรหัสใหม่"</b> ในแชท LINE เพื่อตั้งรหัส PIN ใหม่บนหน้าจอนี้ทันที
+        </div>
+        <button type="button" class="btn-line-green" style="height:38px;font-size:0.78rem;margin-bottom:7px;" onclick="openLineAppLink()">เปิดแชท LINE</button>
+        <button type="button" class="btn" style="width:100%;height:34px;font-size:0.72rem;" onclick="cancelPinResetWait()">กลับไปกรอกรหัสเดิม</button>
+      </div>
+
+      <div class="pin-pad" id="pinPadWrap">
         <button type="button" class="pin-key" onclick="pressPinKey('1')"><span class="pin-key-num">1</span><span class="pin-key-sub">&nbsp;</span></button>
         <button type="button" class="pin-key" onclick="pressPinKey('2')"><span class="pin-key-num">2</span><span class="pin-key-sub">ABC</span></button>
         <button type="button" class="pin-key" onclick="pressPinKey('3')"><span class="pin-key-num">3</span><span class="pin-key-sub">DEF</span></button>
@@ -1964,7 +2196,7 @@
         <button type="button" class="pin-key" onclick="pressPinKey('0')"><span class="pin-key-num">0</span></button>
         <button type="button" class="pin-key pin-fn" id="btnPinDelete" onclick="backspacePinKey()">ลบ</button>
       </div>
-      <button type="button" id="btnForgotPin" onclick="requestResetPinViaLine()" style="margin-top:18px;background:transparent;border:none;color:var(--muted);font-family:inherit;font-size:0.74rem;font-weight:600;cursor:pointer;opacity:0.85;">ลืมรหัสผ่าน? ส่งรหัสใหม่เข้า LINE</button>
+      <button type="button" id="btnForgotPin" onclick="requestResetPinViaLine()" style="margin-top:18px;background:transparent;border:none;color:var(--muted);font-family:inherit;font-size:0.74rem;font-weight:600;cursor:pointer;opacity:0.85;">ลืมรหัสผ่าน?</button>
     </div>
   </div>
 
@@ -2200,7 +2432,7 @@
         dockHome: "ภาพรวม",
         dockHistory: "ประวัติ",
         dockAnalytics: "สรุปผล",
-        dockBills: "บิลประจำ",
+        dockBills: "ตั้งค่า",
         lblMonth: "เดือน",
         lblIncome: "รายรับเดือนนี้",
         lblNetRemain: "คงเหลือสุทธิ",
@@ -2384,7 +2616,7 @@
         dockHome: "Home",
         dockHistory: "History",
         dockAnalytics: "Summary",
-        dockBills: "Bills",
+        dockBills: "Settings",
         lblMonth: "Month",
         lblIncome: "Monthly Income",
         lblNetRemain: "Available Balance",
@@ -2770,6 +3002,8 @@
       document.body.classList.toggle("privacy-blur", Boolean(sec.privacyBlur));
       const swP = document.getElementById("swPrivacyBlur");
       if (swP) swP.classList.toggle("on", Boolean(sec.privacyBlur));
+      const swSP = document.getElementById("swSettingsBlur");
+      if (swSP) swSP.classList.toggle("on", Boolean(sec.privacyBlur));
       const swA = document.getElementById("swAppLock");
       if (swA) swA.classList.toggle("on", Boolean(sec.appLockEnabled));
     }
@@ -2837,35 +3071,232 @@
       const wasUnlocked = incomeUnlocked;
       incomeUnlocked = false;
       closeIncomeModal();
-      if (pinFlowMode !== "app_unlock") closePinModal(true);
+      if (!["app_unlock", "server_auth", "reset_pin_new1", "reset_pin_new2"].includes(pinFlowMode)) closePinModal(true);
       render();
       if (!silent && wasUnlocked) showSyncToast(t("toastAutoLocked"));
+    }
+
+    let activeAuthReqId = "";
+    let activeAuthReqType = "";
+    let activeLineChatUrl = "https://line.me/R/ti/p/@327jivbh";
+    let authPollTimer = null;
+    let approvedLoginReqId = "";
+    let approvedResetReqId = "";
+    let preResetPinFlowMode = "app_unlock";
+
+    function getDeviceLabel() {
+      const ua = navigator.userAgent || "";
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+      let dev = "Web Browser";
+      if (/iPhone/i.test(ua)) dev = "iPhone";
+      else if (/iPad/i.test(ua)) dev = "iPad";
+      else if (/Android/i.test(ua)) dev = "Android";
+      else if (/Macintosh|Mac OS/i.test(ua)) dev = "Mac";
+      else if (/Windows/i.test(ua)) dev = "Windows";
+      const br = isStandalone ? "PWA App" : (/CriOS|Chrome/i.test(ua) ? "Chrome" : (/Safari/i.test(ua) ? "Safari" : "Browser"));
+      return `${dev} · ${br}`;
+    }
+
+    function openLineAppLink() {
+      window.location.href = activeLineChatUrl || "https://line.me/R/ti/p/@327jivbh";
+    }
+
+    function stopAuthPolling() {
+      if (authPollTimer) { clearInterval(authPollTimer); authPollTimer = null; }
+      activeAuthReqId = "";
+      activeAuthReqType = "";
+    }
+
+    function openLineAuthGate(reasonMsg = "") {
+      stopAuthPolling();
+      approvedLoginReqId = "";
+      closePinModal(true);
+      const ov = document.getElementById("lineAuthOverlay");
+      const idleBox = document.getElementById("lineAuthIdleBox");
+      const waitBox = document.getElementById("lineAuthWaitBox");
+      const stEl = document.getElementById("lineAuthStatusMsg");
+      if (idleBox) idleBox.style.display = "block";
+      if (waitBox) waitBox.style.display = "none";
+      if (stEl) { stEl.style.color = "var(--bad)"; stEl.textContent = reasonMsg || ""; }
+      if (ov) ov.classList.add("open");
+    }
+
+    function closeLineAuthGate() {
+      stopAuthPolling();
+      const ov = document.getElementById("lineAuthOverlay");
+      if (ov) ov.classList.remove("open");
+    }
+
+    function cancelLineAuthFlow() {
+      stopAuthPolling();
+      const idleBox = document.getElementById("lineAuthIdleBox");
+      const waitBox = document.getElementById("lineAuthWaitBox");
+      const stEl = document.getElementById("lineAuthStatusMsg");
+      if (idleBox) idleBox.style.display = "block";
+      if (waitBox) waitBox.style.display = "none";
+      if (stEl) stEl.textContent = "";
+    }
+
+    async function startLineDeviceAuth() {
+      const btn = document.getElementById("btnStartLineAuth");
+      const idleBox = document.getElementById("lineAuthIdleBox");
+      const waitBox = document.getElementById("lineAuthWaitBox");
+      const stEl = document.getElementById("lineAuthStatusMsg");
+      if (btn) btn.disabled = true;
+      if (stEl) { stEl.style.color = "var(--accent)"; stEl.textContent = "กำลังส่งคำขอยืนยันเข้า LINE ส่วนตัว..."; }
+      try {
+        const res = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "web_request_auth", type: "login", deviceInfo: getDeviceLabel() })
+        });
+        const data = await res.json();
+        if (btn) btn.disabled = false;
+        if (!res.ok || !data.ok || !data.reqId) {
+          if (stEl) { stEl.style.color = "var(--bad)"; stEl.textContent = data.error || "ส่งคำขอไม่สำเร็จ"; }
+          return;
+        }
+        activeLineChatUrl = data.lineChatUrl || activeLineChatUrl;
+        if (idleBox) idleBox.style.display = "none";
+        if (waitBox) waitBox.style.display = "block";
+        if (stEl) { stEl.style.color = "var(--muted)"; stEl.textContent = "กด 'อนุญาตเครื่องนี้' ในแชท LINE แล้วสลับกลับมาหน้านี้"; }
+        startAuthPolling(data.reqId, "login");
+        // สลับเปิดแอพ LINE ให้อัตโนมัติ (1 แตะจบ)
+        setTimeout(() => { openLineAppLink(); }, 250);
+      } catch {
+        if (btn) btn.disabled = false;
+        if (stEl) { stEl.style.color = "var(--bad)"; stEl.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ"; }
+      }
+    }
+
+    function startAuthPolling(reqId, type) {
+      stopAuthPolling();
+      activeAuthReqId = reqId;
+      activeAuthReqType = type;
+      authPollTimer = setInterval(() => checkPendingAuthOnce(), 2000);
+    }
+
+    async function checkPendingAuthOnce() {
+      if (!activeAuthReqId) return;
+      const reqId = activeAuthReqId;
+      const reqType = activeAuthReqType;
+      try {
+        const res = await fetch(AI_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "web_check_auth", reqId })
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data.status === "pending") return;
+
+        stopAuthPolling();
+        if (reqType === "login") {
+          if (data.status === "approved") {
+            approvedLoginReqId = reqId;
+            closeLineAuthGate();
+            openPinFlow("server_auth");
+            const errEl = document.getElementById("pinErrMsg");
+            if (errEl) { errEl.style.color = "var(--ok)"; errEl.textContent = "ยืนยัน LINE สำเร็จ! กรอกรหัส PIN 6 หลักได้เลย"; }
+          } else if (data.status === "denied") {
+            openLineAuthGate("❌ คำขอเข้าสู่ระบบถูกปฏิเสธจาก LINE");
+          } else {
+            openLineAuthGate("⏱️ คำขอหมดอายุ กรุณากดยืนยันผ่าน LINE ใหม่อีกครั้ง");
+          }
+        } else if (reqType === "reset_pin") {
+          const waitBox = document.getElementById("pinResetWaitBox");
+          const pad = document.getElementById("pinPadWrap");
+          const dots = document.getElementById("pinDotsWrap");
+          if (waitBox) waitBox.classList.remove("open");
+          if (pad) pad.style.display = "grid";
+          if (dots) dots.style.display = "flex";
+
+          if (data.status === "approved") {
+            approvedResetReqId = reqId;
+            openPinFlow("reset_pin_new1");
+            const errEl = document.getElementById("pinErrMsg");
+            if (errEl) { errEl.style.color = "var(--ok)"; errEl.textContent = "ยืนยันผ่าน LINE แล้ว! ตั้งรหัสใหม่ 6 หลักได้เลย"; }
+          } else if (data.status === "denied") {
+            openPinFlow(preResetPinFlowMode || "app_unlock");
+            const errEl = document.getElementById("pinErrMsg");
+            if (errEl) { errEl.style.color = "var(--muted)"; errEl.textContent = "ยกเลิกการเปลี่ยนรหัสแล้ว กรอกรหัสเดิมใช้งานต่อได้ครับ"; }
+          } else {
+            openPinFlow(preResetPinFlowMode || "app_unlock");
+            const errEl = document.getElementById("pinErrMsg");
+            if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = "⏱️ คำขอหมดอายุ กรุณาลองใหม่อีกครั้ง"; }
+          }
+        }
+      } catch {}
+    }
+
+    function cancelPinResetWait() {
+      stopAuthPolling();
+      const waitBox = document.getElementById("pinResetWaitBox");
+      const pad = document.getElementById("pinPadWrap");
+      const dots = document.getElementById("pinDotsWrap");
+      if (waitBox) waitBox.classList.remove("open");
+      if (pad) pad.style.display = "grid";
+      if (dots) dots.style.display = "flex";
+      openPinFlow(preResetPinFlowMode || "app_unlock");
+    }
+
+    function logoutThisDevice() {
+      if (!confirm("ออกจากระบบเครื่องนี้ใช่ไหม? ครั้งถัดไปจะต้องกดยืนยันผ่าน LINE ใหม่")) return;
+      localStorage.removeItem(ATE_TOKEN_KEY);
+      incomeUnlocked = false;
+      closeSecurityModal();
+      openLineAuthGate("ออกจากระบบเครื่องนี้แล้ว");
+    }
+
+    async function logoutAllDevices() {
+      if (!confirm("ออกจากระบบทุกเครื่องทันทีใช่ไหม? ทุกอุปกรณ์ที่เคยเชื่อมต่อจะต้องยืนยันผ่าน LINE ใหม่ทั้งหมด")) return;
+      try {
+        await fetch(SYNC_URL, {
+          method: "POST",
+          headers: apiHeaders(true),
+          body: JSON.stringify({ action: "logout_all" })
+        });
+      } catch {}
+      localStorage.removeItem(ATE_TOKEN_KEY);
+      incomeUnlocked = false;
+      closeSecurityModal();
+      openLineAuthGate("ออกจากระบบทุกเครื่องเรียบร้อยแล้ว");
     }
 
     function openPinFlow(mode) {
       pinFlowMode = mode;
       pinBuffer = "";
-      if (mode === "pin_change_old" || mode === "income_unlock" || mode === "app_unlock" || mode === "app_lock_disable") {
+      if (mode === "pin_change_old" || mode === "income_unlock" || mode === "app_unlock" || mode === "app_lock_disable" || mode === "server_auth" || mode === "reset_pin_new1") {
         pinTempNew = "";
       }
+      const waitBox = document.getElementById("pinResetWaitBox");
+      const pad = document.getElementById("pinPadWrap");
+      const dots = document.getElementById("pinDotsWrap");
+      if (waitBox) waitBox.classList.remove("open");
+      if (pad) pad.style.display = "grid";
+      if (dots) dots.style.display = "flex";
+
       const titleEl = document.getElementById("lblPinTitle");
       const subEl = document.getElementById("lblPinSub");
       const cancelBtn = document.getElementById("btnPinCancel");
       const isEn = currentLang === "en";
       const copyMap = {
-        server_auth: [isEn ? "Verify Identity" : "ยืนยันตัวตนเข้าใช้งาน", isEn ? "Enter 6-digit passcode to connect" : "กรอกรหัสผ่าน 6 หลักเพื่อเชื่อมต่อข้อมูลของคุณ"],
+        server_auth: [isEn ? "Verify Identity" : "ยืนยันรหัสผ่าน", isEn ? "Enter 6-digit passcode to connect this device" : "กรอกรหัสผ่าน 6 หลักเพื่อเชื่อมต่อเครื่องนี้"],
         app_unlock: [isEn ? "Enter Passcode" : "ใส่รหัสผ่าน", isEn ? "ATE Budget is locked" : "กรอกรหัส 6 หลักเพื่อเข้าใช้งานแอพ"],
         income_unlock: [isEn ? "Enter Passcode" : "ใส่รหัสผ่าน", isEn ? "Unlock monthly income" : "กรอกรหัส 6 หลักเพื่อดูและจัดการรายรับ"],
         app_lock_disable: [isEn ? "Disable App Lock" : "ยืนยันปิดล็อกหน้าแอพ", isEn ? "Enter current 6-digit passcode" : "กรอกรหัสผ่านปัจจุบัน 6 หลัก"],
         pin_change_old: [isEn ? "Change Passcode" : "เปลี่ยนรหัสผ่าน", isEn ? "Enter current passcode" : "กรอกรหัสผ่านเดิม 6 หลัก"],
         pin_change_new1: [isEn ? "New Passcode" : "ตั้งรหัสผ่านใหม่", isEn ? "Enter new 6-digit passcode" : "กรอกรหัสผ่านใหม่ 6 หลัก"],
-        pin_change_new2: [isEn ? "Confirm Passcode" : "ยืนยันรหัสผ่านใหม่", isEn ? "Re-enter new passcode" : "กรอกรหัสใหม่ซ้ำอีกครั้งเพื่อยืนยัน"]
+        pin_change_new2: [isEn ? "Confirm Passcode" : "ยืนยันรหัสผ่านใหม่", isEn ? "Re-enter new passcode" : "กรอกรหัสใหม่ซ้ำอีกครั้งเพื่อยืนยัน"],
+        reset_pin_new1: [isEn ? "Set New Passcode" : "ตั้งรหัสผ่านใหม่", isEn ? "Enter your new 6-digit passcode" : "กำหนดรหัสผ่านใหม่ 6 หลักของคุณ"],
+        reset_pin_new2: [isEn ? "Confirm New Passcode" : "ยืนยันรหัสผ่านใหม่", isEn ? "Re-enter new passcode to save" : "กรอกรหัสใหม่ซ้ำอีกครั้งเพื่อบันทึก"]
       };
       const [ttl, sub] = copyMap[mode] || copyMap.income_unlock;
       if (titleEl) titleEl.textContent = ttl;
       if (subEl) subEl.textContent = sub;
       if (cancelBtn) {
-        cancelBtn.style.visibility = (mode === "app_unlock" || mode === "server_auth") ? "hidden" : "visible";
+        const hideCancel = (mode === "app_unlock" || mode === "server_auth" || mode === "reset_pin_new1" || mode === "reset_pin_new2");
+        cancelBtn.style.visibility = hideCancel ? "hidden" : "visible";
         cancelBtn.textContent = isEn ? "Cancel" : "ยกเลิก";
       }
       const forgotBtn = document.getElementById("btnForgotPin");
@@ -2876,29 +3307,37 @@
       if (delBtn) delBtn.textContent = isEn ? "Delete" : "ลบ";
 
       updatePinDotsUI();
-      document.getElementById("pinErrMsg").textContent = "";
+      const errEl = document.getElementById("pinErrMsg");
+      if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = ""; }
       document.getElementById("pinModal").classList.add("open");
     }
 
     async function requestResetPinViaLine() {
-      if (!confirm("ส่งรหัสผ่าน 6 หลักชั่วคราวใหม่เข้าแชท LINE ส่วนตัวของคุณใช่ไหม?")) return;
+      preResetPinFlowMode = pinFlowMode || "app_unlock";
       const errEl = document.getElementById("pinErrMsg");
-      if (errEl) { errEl.style.color = "var(--accent)"; errEl.textContent = "กำลังส่งรหัสใหม่เข้าแชท LINE..."; }
+      if (errEl) { errEl.style.color = "var(--accent)"; errEl.textContent = "กำลังส่งการแจ้งเตือนยืนยันเข้าแชท LINE..."; }
       try {
         const res = await fetch(AI_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "web_reset_pin_line" })
+          body: JSON.stringify({ action: "web_request_auth", type: "reset_pin", deviceInfo: getDeviceLabel() })
         });
         const data = await res.json();
-        if (res.ok && data.ok) {
-          localStorage.removeItem(ATE_TOKEN_KEY);
-          if (errEl) { errEl.style.color = "var(--ok)"; errEl.textContent = "ส่งรหัส 6 หลักใหม่เข้า LINE แล้ว กรอกรหัสใหม่ได้เลย!"; }
-          pinFlowMode = "server_auth";
-          pinBuffer = "";
-          updatePinDotsUI();
+        if (res.ok && data.ok && data.reqId) {
+          activeLineChatUrl = data.lineChatUrl || activeLineChatUrl;
+          const waitBox = document.getElementById("pinResetWaitBox");
+          const pad = document.getElementById("pinPadWrap");
+          const dots = document.getElementById("pinDotsWrap");
+          const forgotBtn = document.getElementById("btnForgotPin");
+          if (pad) pad.style.display = "none";
+          if (dots) dots.style.display = "none";
+          if (forgotBtn) forgotBtn.style.display = "none";
+          if (waitBox) waitBox.classList.add("open");
+          if (errEl) errEl.textContent = "";
+          startAuthPolling(data.reqId, "reset_pin");
+          setTimeout(() => { openLineAppLink(); }, 250);
         } else {
-          if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = data.error || "ส่งรหัสไม่สำเร็จ"; }
+          if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = data.error || "ส่งคำขอเข้า LINE ไม่สำเร็จ"; }
         }
       } catch {
         if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ"; }
@@ -2915,7 +3354,7 @@
     }
 
     function closePinModal(force = false) {
-      if (!force && (pinFlowMode === "app_unlock" || pinFlowMode === "server_auth")) return;
+      if (!force && (pinFlowMode === "app_unlock" || pinFlowMode === "server_auth" || pinFlowMode === "reset_pin_new1" || pinFlowMode === "reset_pin_new2")) return;
       document.getElementById("pinModal").classList.remove("open");
       pinBuffer = "";
       pinTempNew = "";
@@ -2939,7 +3378,8 @@
       wrap.classList.remove("shake");
       void wrap.offsetWidth;
       wrap.classList.add("shake");
-      document.getElementById("pinErrMsg").textContent = msg;
+      const errEl = document.getElementById("pinErrMsg");
+      if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = msg; }
       setTimeout(() => {
         pinBuffer = "";
         updatePinDotsUI();
@@ -2965,21 +3405,64 @@
         if (errEl) { errEl.style.color = "var(--accent)"; errEl.textContent = "กำลังตรวจสอบรหัสผ่าน..."; }
         fetch(SYNC_URL, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ action: "auth_pin", pin: enteredPin })
+          headers: apiHeaders(true),
+          body: JSON.stringify({ action: "auth_pin", pin: enteredPin, reqId: approvedLoginReqId || "" })
         }).then(async res => {
           const d = await res.json().catch(() => ({}));
           if (res.ok && d.ok && d.token) {
+            approvedLoginReqId = "";
             saveSessionToken(d.token);
             closePinModal(true);
             markUserActivity();
             await syncFromCloud(false);
+            showSyncToast("เชื่อมต่ออุปกรณ์นี้เรียบร้อย!");
+          } else if (d && d.requireLineAuth) {
+            closePinModal(true);
+            openLineAuthGate("กรุณากดยืนยันผ่าน LINE ก่อนกรอกรหัสผ่าน");
           } else {
-            if (errEl) errEl.style.color = "var(--bad)";
-            shakePinError(t("pinWrong"));
+            shakePinError(d.error === "invalid_pin" ? t("pinWrong") : (d.error || t("pinWrong")));
           }
         }).catch(() => {
-          if (errEl) errEl.style.color = "var(--bad)";
+          shakePinError("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ");
+        });
+        return;
+      }
+
+      if (pinFlowMode === "reset_pin_new1") {
+        pinTempNew = enteredPin;
+        openPinFlow("reset_pin_new2");
+        return;
+      }
+
+      if (pinFlowMode === "reset_pin_new2") {
+        if (enteredPin !== pinTempNew) {
+          shakePinError("รหัสใหม่ไม่ตรงกัน ลองตั้งใหม่อีกครั้ง");
+          setTimeout(() => openPinFlow("reset_pin_new1"), 420);
+          return;
+        }
+        const errEl = document.getElementById("pinErrMsg");
+        if (errEl) { errEl.style.color = "var(--accent)"; errEl.textContent = "กำลังบันทึกรหัสผ่านใหม่..."; }
+        fetch(SYNC_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "reset_pin_confirm", reqId: approvedResetReqId, newPin: enteredPin })
+        }).then(async res => {
+          const d = await res.json().catch(() => ({}));
+          if (res.ok && d.ok && d.token) {
+            approvedResetReqId = "";
+            saveSessionToken(d.token);
+            if (d.updatedAt) lastKnownCloudUpdatedAt = d.updatedAt;
+            sec.pinHash = d.pinHash || enteredHash;
+            sec.incomePinHash = sec.pinHash;
+            saveStore(store, false);
+            closePinModal(true);
+            markUserActivity();
+            await syncFromCloud(false);
+            showSyncToast("ตั้งรหัสผ่านใหม่ 6 หลักเรียบร้อยแล้ว!");
+          } else {
+            shakePinError(d.error || "บันทึกรหัสผ่านใหม่ไม่สำเร็จ");
+          }
+        }).catch(() => {
           shakePinError("เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ");
         });
         return;
@@ -2989,14 +3472,6 @@
         if (enteredHash === sec.pinHash) {
           closePinModal(true);
           markUserActivity();
-          // รีเฟรช Session Token เบื้องหลังด้วยหากยังไม่มี
-          if (!getSessionToken()) {
-            fetch(SYNC_URL, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ action: "auth_pin", pin: enteredPin })
-            }).then(r => r.json()).then(d => { if (d && d.token) saveSessionToken(d.token); }).catch(() => {});
-          }
         } else {
           shakePinError(t("pinWrong"));
         }
@@ -3187,7 +3662,10 @@
       document.getElementById("btnAddExtraIncome").textContent = t("btnAddExtraIncome");
       document.getElementById("lblIncomeBreakdownTitle").textContent = t("lblIncomeBreakdownTitle");
 
-      document.getElementById("lblPlanModalTitle").textContent = t("lblPlanModalTitle");
+      const planTitleEl = document.getElementById("lblPlanModalTitle");
+      if (planTitleEl) planTitleEl.textContent = t("lblPlanModalTitle");
+      const setTitleEl = document.getElementById("lblSettingsPageTitle");
+      if (setTitleEl) setTitleEl.textContent = currentLang === "en" ? "Settings" : "ตั้งค่า";
       document.getElementById("lblTapBillHint").textContent = t("lblTapBillHint");
       document.getElementById("lblAddBillTitle").textContent = t("lblAddBillTitle");
       document.getElementById("lblPlanName").textContent = t("lblPlanName");
@@ -3249,6 +3727,43 @@
       }
     }
 
+    let currentSettingsSub = "menu";
+
+    function openSettingsSub(sub = "menu") {
+      currentSettingsSub = sub;
+      if (currentView !== "bills") {
+        currentView = "bills";
+        const views = { home: "viewHome", history: "viewHistory", add: "viewAdd", analytics: "viewAnalytics", bills: "viewBills" };
+        const docks = { home: "dockHome", history: "dockHistory", add: "dockAdd", analytics: "dockAnalytics", bills: "dockBills" };
+        Object.entries(views).forEach(([k, id]) => document.getElementById(id).classList.toggle("active", k === "bills"));
+        Object.entries(docks).forEach(([k, id]) => { if (k !== "add") document.getElementById(id).classList.toggle("active", k === "bills"); });
+      }
+      const subMap = {
+        menu: "settingsMenuView",
+        bills: "settingsSubBills",
+        rules: "settingsSubRules",
+        backup: "settingsSubBackup"
+      };
+      Object.entries(subMap).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = (k === sub) ? "block" : "none";
+      });
+      document.getElementById("mainViewport").scrollTop = 0;
+      if (sub === "bills") {
+        initBillsFormDefaults();
+        renderPlanList();
+      }
+      if (sub === "menu") {
+        applyPrivacyBlurUI();
+        const swTh = document.getElementById("swSettingsTheme");
+        if (swTh) swTh.classList.toggle("on", document.body.classList.contains("dark"));
+        const st = loadStore();
+        const bcEl = document.getElementById("settingsBillsCount");
+        if (bcEl) bcEl.textContent = String((st.fixedPlans || []).length);
+      }
+      render();
+    }
+
     function switchView(viewName) {
       currentView = viewName;
       const views = { home: "viewHome", history: "viewHistory", add: "viewAdd", analytics: "viewAnalytics", bills: "viewBills" };
@@ -3258,8 +3773,8 @@
       document.getElementById("mainViewport").scrollTop = 0;
 
       if (viewName === "bills") {
-        initBillsFormDefaults();
-        renderPlanList();
+        openSettingsSub("menu");
+        return;
       }
       if (viewName === "analytics") {
         loadAiInsight(false);
@@ -3750,7 +4265,8 @@
         });
         if (res.status === 401) {
           setOnlineStatus(false);
-          openPinFlow("server_auth");
+          localStorage.removeItem(ATE_TOKEN_KEY);
+          openLineAuthGate("เซสชันหมดอายุ กรุณายืนยันอุปกรณ์ผ่าน LINE อีกครั้ง");
           return;
         }
         setOnlineStatus(res.ok);
@@ -3946,7 +4462,8 @@
         const res = await fetch(SYNC_URL + "?t=" + Date.now(), { cache: "no-store", headers: apiHeaders(false) });
         if (res.status === 401) {
           setOnlineStatus(true);
-          openPinFlow("server_auth");
+          localStorage.removeItem(ATE_TOKEN_KEY);
+          openLineAuthGate("");
           return;
         }
         if (!res.ok) throw new Error("HTTP " + res.status);
@@ -4551,7 +5068,9 @@
         });
         if (res.status === 401) {
           if (typingEl) typingEl.remove();
-          openPinFlow("server_auth");
+          localStorage.removeItem(ATE_TOKEN_KEY);
+          closeAiChatModal();
+          openLineAuthGate("กรุณายืนยันอุปกรณ์ผ่าน LINE ก่อนใช้งาน");
           return;
         }
         const data = await res.json();
@@ -5534,7 +6053,7 @@
       const fLeft = document.getElementById("dailyForecastLeft");
       const fRight = document.getElementById("dailyForecastRight");
       const elapsedDays = Math.max(1, nowObj.getDate());
-      if (isCurMonth && dayVals.length > 0 && dailyChartCat === "all" && (dailyChartMode === "general" || dailyChartMode === "all") && elapsedDays < daysInMonth) {
+      if (isCurMonth && dayVals.length > 0 && dailyChartCat === "all" && elapsedDays < daysInMonth) {
         if (dailyChartMode === "general" && genSum > 0) {
           const fc = calcWeightedProjection(e => e.type === "general", genSum);
           const projGenMonth = fc.projectedTotal;
@@ -5556,17 +6075,35 @@
             }
           }
         } else if (dailyChartMode === "all" && totalExp > 0) {
-          const fcVar = calcWeightedProjection(e => e.type === "general" || e.type === "essential", genSum + essSum);
-          const projTotal = Math.round(fixedSum + pendingSum + fcVar.projectedTotal);
+          // โหมดรวม: คาดการณ์รายวันเฉพาะ "ทั่วไป" ส่วน "ประจำตามแผน" และ "จำเป็น" บวกตามจริงไม่คูณรายวัน!
+          const fcGen = genSum > 0 ? calcWeightedProjection(e => e.type === "general", genSum) : { projectedTotal: 0, avgRemPerDay: 0 };
+          const projTotal = Math.round(fixedSum + pendingSum + essSum + fcGen.projectedTotal);
           const projNet = Math.round(salary - projTotal);
           const fClr = projNet < 0 ? "#fb7185" : "#38bdf8";
-          dailyForecastObj = { endVal: fcVar.avgRemPerDay, endLabel: `คาด ${daysInMonth}`, color: fClr };
+          dailyForecastObj = { endVal: fcGen.avgRemPerDay, endLabel: `คาด ${daysInMonth}`, color: fClr };
           if (fStrip && fLeft && fRight) {
             fStrip.style.display = "flex";
             fLeft.textContent = `คาดจ่ายรวม ~${fmtInt(projTotal)} ฿`;
             fLeft.style.color = "var(--muted)";
             fRight.textContent = `คาดเหลือ ~${fmtInt(projNet)} ฿`;
-            fRight.style.color = projNet < 0 ? "var(--bad)" : "var(--muted)";
+            fRight.style.color = projNet < 0 ? "var(--bad)" : "var(--ok)";
+          }
+        } else if (dailyChartMode === "fixed") {
+          if (fStrip && fLeft && fRight) {
+            fStrip.style.display = "flex";
+            fLeft.textContent = `จ่ายแล้ว ${fmtInt(fixedSum)} ฿ · รอหัก ${fmtInt(pendingSum)} ฿`;
+            fLeft.style.color = "var(--muted)";
+            fRight.textContent = `รวมทั้งเดือน ${fmtInt(fixedSum + pendingSum)} ฿`;
+            fRight.style.color = "var(--fixed)";
+          }
+        } else if (dailyChartMode === "essential" && essSum > 0) {
+          const essCount = exps.filter(e => e.type === "essential").length;
+          if (fStrip && fLeft && fRight) {
+            fStrip.style.display = "flex";
+            fLeft.textContent = `ใช้แล้ว ${fmtInt(essSum)} ฿ (${essCount} รายการ)`;
+            fLeft.style.color = "var(--muted)";
+            fRight.textContent = `เฉลี่ย ~${fmtInt(essSum / Math.max(1, essCount))} ฿/ครั้ง`;
+            fRight.style.color = "var(--essential)";
           }
         } else if (fStrip) {
           fStrip.style.display = "none";
@@ -5837,9 +6374,14 @@
       document.body.classList.toggle("dark", dark);
       const metaTheme = document.getElementById("metaThemeColor");
       if (metaTheme) metaTheme.setAttribute("content", dark ? "#060a12" : "#eef3f9");
-      document.getElementById("themeBtn").innerHTML = dark
-        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`
-        : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+      const themeBtnEl = document.getElementById("themeBtn");
+      if (themeBtnEl) {
+        themeBtnEl.innerHTML = dark
+          ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`
+          : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
+      }
+      const swTh = document.getElementById("swSettingsTheme");
+      if (swTh) swTh.classList.toggle("on", dark);
       localStorage.setItem(THEME_KEY, dark ? "1" : "0");
     }
 
@@ -5863,8 +6405,10 @@
       applyPrivacyBlurUI();
       setTimeout(() => {
         splash.classList.add("hide");
+        const lineAuthOpen = document.getElementById("lineAuthOverlay")?.classList.contains("open");
+        const pinOpen = document.getElementById("pinModal")?.classList.contains("open");
         const sec = getSecurityConfig();
-        if (sec.appLockEnabled) {
+        if (!lineAuthOpen && !pinOpen && sec.appLockEnabled) {
           showAppLockScreen();
         }
       }, 120);
@@ -5879,6 +6423,12 @@
         hiddenSinceAt = Date.now();
         if (hasPendingSave) flushCloudSave();
       } else if (document.visibilityState === "visible") {
+        // หากกำลังรอยืนยันตัวตนจาก LINE (เพิ่งสลับกลับมาจากแอพ LINE) -> ตรวจผลทันที ไม่รีโหลด Splash ทับ!
+        if (activeAuthReqId) {
+          hiddenSinceAt = 0;
+          checkPendingAuthOnce();
+          return;
+        }
         const awayMs = hiddenSinceAt > 0 ? (Date.now() - hiddenSinceAt) : 0;
         if (awayMs >= SPLASH_RELOAD_AWAY_MS) {
           // โหลดหน้าแอพใหม่เมื่อออกไปเกิน 30 วินาที -> ล็อกยอดรายรับ + ล็อกหน้าแอพ (ถ้าเปิดไว้) + ล้างหน้าแชท AI พร้อมกันทันที!
@@ -5894,7 +6444,10 @@
         hiddenSinceAt = 0;
       }
     });
-    window.addEventListener("focus", triggerAutoSync);
+    window.addEventListener("focus", () => {
+      if (activeAuthReqId) { checkPendingAuthOnce(); return; }
+      triggerAutoSync();
+    });
     window.addEventListener("pageshow", triggerAutoSync);
     window.addEventListener("online", () => { setOnlineStatus(true); triggerAutoSync(); });
     window.addEventListener("offline", () => setOnlineStatus(false));
