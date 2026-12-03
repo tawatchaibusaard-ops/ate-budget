@@ -1148,6 +1148,23 @@
     }
     .ios-switch.on { background: var(--ok); }
     .ios-switch.on::after { transform: translateX(18px); }
+    .hist-filter-row {
+      display: flex; align-items: center; gap: 5px; margin-bottom: 6px; flex-wrap: nowrap;
+    }
+    .hist-filter-row select { flex: 1; min-width: 0; height: 29px !important; font-size: 0.71rem !important; }
+    .hist-date-row {
+      display: flex; align-items: center; gap: 5px; margin-bottom: 8px;
+    }
+    .hist-date-inp {
+      flex: 1; min-width: 0; height: 29px !important; padding: 0 7px !important;
+      font-size: 0.69rem !important; border-radius: 10px !important;
+    }
+    .hist-mini-btn {
+      height: 29px; padding: 0 9px; border-radius: 10px; border: 1px solid var(--glass-stroke);
+      background: var(--glass-sub); color: var(--accent); font-family: inherit;
+      font-size: 0.68rem; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .hist-mini-btn.clear { color: var(--muted); display: none; }
     .rules-acc-head {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
       cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent;
@@ -1389,20 +1406,31 @@
           </div>
           <div class="search-summary-pill num" id="searchSummaryPill"></div>
 
-          <div class="chart-head" style="margin-bottom:6px;">
-            <select id="filterSelect" class="mini-select" style="height:29px !important;font-size:0.72rem !important;" onchange="resetHistoryPageAndRender()">
-              <option value="all" id="fltAll">ทั้งหมด</option>
+          <div class="hist-filter-row">
+            <select id="filterSelect" class="mini-select" onchange="resetHistoryPageAndRender()">
+              <option value="all" id="fltAll">ประเภท: ทั้งหมด</option>
               <option value="general" id="fltGen">ทั่วไป</option>
               <option value="essential" id="fltEss">จำเป็น</option>
               <option value="fixed" id="fltFix">ประจำ</option>
+            </select>
+            <select id="channelFilterSelect" class="mini-select" onchange="resetHistoryPageAndRender()">
+              <option value="all" id="fltChAll">ช่องทาง: ทั้งหมด</option>
               <option value="transfer" id="fltTrf">โอนจ่าย</option>
               <option value="cash" id="fltCash">เงินสด</option>
             </select>
-            <select id="pageSizeSelect" class="mini-select" style="height:29px !important;font-size:0.7rem !important;" onchange="onPageSizeChange(this.value)">
+            <select id="pageSizeSelect" class="mini-select" style="flex:0 0 auto;width:78px;" onchange="onPageSizeChange(this.value)">
               <option value="8" id="pgSz8">8 / หน้า</option>
               <option value="15" id="pgSz15">15 / หน้า</option>
               <option value="30" id="pgSz30">30 / หน้า</option>
             </select>
+          </div>
+
+          <div class="hist-date-row">
+            <input type="date" id="historyDateFrom" class="hist-date-inp num" title="ตั้งแต่ / วันที่" onchange="onHistoryDateChange()" />
+            <span style="font-size:0.7rem;color:var(--muted);flex-shrink:0;">–</span>
+            <input type="date" id="historyDateTo" class="hist-date-inp num" title="ถึงวันที่ (เว้นว่างเพื่อดูวันเดียว)" onchange="onHistoryDateChange()" />
+            <button type="button" class="hist-mini-btn" id="btnHistToday" onclick="setHistoryDateToday()">วันนี้</button>
+            <button type="button" class="hist-mini-btn clear" id="btnHistClearDate" onclick="clearHistoryDateFilter()">ล้าง</button>
           </div>
 
           <div id="txList"></div>
@@ -2086,7 +2114,8 @@
         notePlaceholder: "รายละเอียด (เช่น กดเงินสด, ค่าน้ำมัน)",
         btnSaveManual: "+ บันทึกรายจ่าย",
         lblTxLog: "ประวัติรายการ",
-        fltAll: "ทั้งหมด",
+        fltAll: "ประเภท: ทั้งหมด",
+        fltChAll: "ช่องทาง: ทั้งหมด",
         fltTrf: "โอนจ่าย",
         fltCash: "เงินสด",
         fltFix: "ประจำ",
@@ -2269,7 +2298,8 @@
         notePlaceholder: "Note (e.g. Lunch, Fuel, Cash out)",
         btnSaveManual: "+ Save Expense",
         lblTxLog: "Transaction History",
-        fltAll: "All",
+        fltAll: "Type: All",
+        fltChAll: "Channel: All",
         fltTrf: "Transfer",
         fltCash: "Cash",
         fltFix: "Fixed",
@@ -2905,6 +2935,12 @@
 
       document.getElementById("lblTxLog").textContent = t("lblTxLog");
       document.getElementById("fltAll").textContent = t("fltAll");
+      const fltChEl = document.getElementById("fltChAll");
+      if (fltChEl) fltChEl.textContent = t("fltChAll");
+      const todayBtn = document.getElementById("btnHistToday");
+      if (todayBtn) todayBtn.textContent = currentLang === "en" ? "Today" : "วันนี้";
+      const clrDateBtn = document.getElementById("btnHistClearDate");
+      if (clrDateBtn) clrDateBtn.textContent = currentLang === "en" ? "Clear" : "ล้าง";
       document.getElementById("fltTrf").textContent = t("fltTrf");
       document.getElementById("fltCash").textContent = t("fltCash");
       document.getElementById("fltFix").textContent = t("fltFix");
@@ -3088,6 +3124,45 @@
       const mSel = document.getElementById("monthlyCatFilter");
       if (mSel) mSel.value = monthlyChartCat;
       document.getElementById("mainViewport").scrollTo({ top: 0, behavior: "smooth" });
+      render();
+    }
+
+    function onHistoryDateChange() {
+      const dFrom = document.getElementById("historyDateFrom")?.value || "";
+      const dTo = document.getElementById("historyDateTo")?.value || "";
+      const clrBtn = document.getElementById("btnHistClearDate");
+      if (clrBtn) clrBtn.style.display = (dFrom || dTo) ? "inline-flex" : "none";
+      // ถ้าเลือกวันเดียวที่อยู่คนละเดือน -> สลับเดือนไปตรงกับวันที่ที่เลือกอัตโนมัติ
+      if (dFrom && !dTo && /^\d{4}-\d{2}-\d{2}$/.test(dFrom)) {
+        const y = parseInt(dFrom.slice(0, 4), 10);
+        const m = parseInt(dFrom.slice(5, 7), 10) - 1;
+        if (y !== currentYear || m !== currentMonthIdx) {
+          currentYear = y;
+          currentMonthIdx = m;
+          loadArchivedMonthIfNeeded(getMonthKey());
+        }
+      }
+      historyPage = 1;
+      render();
+    }
+
+    function setHistoryDateToday() {
+      const iso = todayISO();
+      const fEl = document.getElementById("historyDateFrom");
+      const tEl = document.getElementById("historyDateTo");
+      if (fEl) fEl.value = iso;
+      if (tEl) tEl.value = "";
+      onHistoryDateChange();
+    }
+
+    function clearHistoryDateFilter() {
+      const fEl = document.getElementById("historyDateFrom");
+      const tEl = document.getElementById("historyDateTo");
+      if (fEl) fEl.value = "";
+      if (tEl) tEl.value = "";
+      const clrBtn = document.getElementById("btnHistClearDate");
+      if (clrBtn) clrBtn.style.display = "none";
+      historyPage = 1;
       render();
     }
 
@@ -4964,14 +5039,38 @@
       }
       drawStockChart("dailyChart", dayVals, daysSorted.map(d => `${parseInt(d, 10)}`), dailyColor);
 
-      // History View with Search + Shortened Single-Line Titles + Pagination
-      const filter = document.getElementById("filterSelect").value;
+      // History View with Search + Type + Channel + Single-Day / Date-Range Filters + Pagination
+      const typeFilter = document.getElementById("filterSelect").value;
+      const chFilter = (document.getElementById("channelFilterSelect") && document.getElementById("channelFilterSelect").value) || "all";
+      const dFrom = (document.getElementById("historyDateFrom") && document.getElementById("historyDateFrom").value) || "";
+      const dToRaw = (document.getElementById("historyDateTo") && document.getElementById("historyDateTo").value) || "";
+      const dTo = dToRaw || dFrom; // ถ้าเลือกแค่วันที่แรกช่องเดียว -> กรองเฉพาะวันนั้นวันเดียว!
+      const hasDateRange = Boolean(dFrom || dToRaw);
       const qLower = historySearchQuery.toLowerCase();
-      const filtered = exps.filter(e => {
-        if (filter === "fixed" || filter === "essential" || filter === "general") {
-          if (e.type !== filter) return false;
-        } else if (filter === "transfer" || filter === "cash") {
-          if (e.channel !== filter) return false;
+
+      // ถ้าเลือกช่วงวันที่ที่อาจข้ามเดือน -> รวบรวมรายการจากทุกเดือนที่อยู่ในช่วงนั้น
+      let historyPool = exps;
+      if (dFrom && dToRaw && dFrom.slice(0, 7) !== dToRaw.slice(0, 7)) {
+        const pooled = [];
+        const minD = dFrom <= dToRaw ? dFrom : dToRaw;
+        const maxD = dFrom <= dToRaw ? dToRaw : dFrom;
+        Object.entries(store.months || {}).forEach(([mk, mRec]) => {
+          if (mk >= minD.slice(0, 7) && mk <= maxD.slice(0, 7) && Array.isArray(mRec?.expenses)) {
+            mRec.expenses.forEach(item => pooled.push(item));
+          }
+        });
+        pooled.sort((a, b) => String((b.date || "") + " " + (b.time || "")).localeCompare(String((a.date || "") + " " + (a.time || ""))));
+        historyPool = pooled;
+      }
+
+      const filtered = historyPool.filter(e => {
+        if (typeFilter !== "all" && (e.type || "general") !== typeFilter) return false;
+        if (chFilter !== "all" && (e.channel || "transfer") !== chFilter) return false;
+        if (hasDateRange) {
+          const ed = String(e.date || `${key}-01`);
+          const lo = (dFrom && dTo) ? (dFrom <= dTo ? dFrom : dTo) : (dFrom || dTo);
+          const hi = (dFrom && dTo) ? (dFrom <= dTo ? dTo : dFrom) : (dFrom || dTo);
+          if (ed < lo || ed > hi) return false;
         }
         if (qLower) {
           const hay = `${e.note || ""} ${e.rawRecipient || ""} ${e.category || ""} ${tCat(e.category || "อื่นๆ")} ${e.amount || ""}`.toLowerCase();
@@ -4980,9 +5079,10 @@
         return true;
       });
 
+      const hasAnyFilter = Boolean(qLower || typeFilter !== "all" || chFilter !== "all" || hasDateRange);
       const searchSumEl = document.getElementById("searchSummaryPill");
       if (searchSumEl) {
-        if (qLower) {
+        if (hasAnyFilter) {
           const qSum = filtered.reduce((s, x) => s + Number(x.amount || 0), 0);
           searchSumEl.textContent = t("searchFoundFmt")(filtered.length, fmt(qSum));
           searchSumEl.style.display = "inline-block";
