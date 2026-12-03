@@ -3432,8 +3432,19 @@
       return `${dev} · ${br}`;
     }
 
-    function openLineAppLink() {
-      window.location.href = activeLineChatUrl || "https://line.me/R/ti/p/@327jivbh";
+    function isMobileDevice() {
+      return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || "");
+    }
+
+    function openLineAppLink(forceUniversal = false) {
+      const deepScheme = "line://ti/p/@327jivbh";
+      const universalUrl = activeLineChatUrl || "https://line.me/R/ti/p/@327jivbh";
+      if (!forceUniversal && isMobileDevice()) {
+        // เปิดแอพ LINE ตรงๆ ด้วย URL Scheme (ไม่เปิดหน้าเว็บ Safari คั่นกลางบน iOS PWA -> ปัดกลับมาเด้งหน้ากรอกรหัสเลยไม่ต้องกด ×!)
+        window.location.href = deepScheme;
+      } else {
+        window.open(universalUrl, "_blank", "noopener");
+      }
     }
 
     function stopAuthPolling() {
@@ -3503,10 +3514,18 @@
         activeLineChatUrl = data.lineChatUrl || activeLineChatUrl;
         if (idleBox) idleBox.style.display = "none";
         if (waitBox) waitBox.style.display = "block";
-        if (stEl) { stEl.style.color = "var(--muted)"; stEl.textContent = "กด 'อนุญาตเครื่องนี้' ในแชท LINE แล้วสลับกลับมาหน้านี้"; }
+        const isMob = isMobileDevice();
+        if (stEl) {
+          stEl.style.color = "var(--muted)";
+          stEl.textContent = isMob
+            ? "กด 'อนุญาต' ในแชท LINE แล้วปัดกลับมาหน้านี้จะเด้งไปกรอกรหัสอัตโนมัติ"
+            : "ส่งคำขอไปที่ LINE มือถือของคุณแล้ว กด 'อนุญาต' แล้วหน้านี้จะไปกรอกรหัสให้อัตโนมัติ";
+        }
         startAuthPolling(data.reqId, "login");
-        // สลับเปิดแอพ LINE ให้อัตโนมัติ (1 แตะจบ)
-        setTimeout(() => { openLineAppLink(); }, 250);
+        // มือถือ: เด้งเข้าแอพ LINE ตรงๆ ไม่ผ่าน Safari คั่นกลาง | คอม: รอรับค่าอยู่หน้านี้เลยไม่เด้งหนี!
+        if (isMob) {
+          setTimeout(() => { openLineAppLink(false); }, 200);
+        }
       } catch {
         if (btn) btn.disabled = false;
         if (stEl) { stEl.style.color = "var(--bad)"; stEl.textContent = "เชื่อมต่อเซิร์ฟเวอร์ไม่สำเร็จ"; }
@@ -3517,7 +3536,7 @@
       stopAuthPolling();
       activeAuthReqId = reqId;
       activeAuthReqType = type;
-      authPollTimer = setInterval(() => checkPendingAuthOnce(), 2000);
+      authPollTimer = setInterval(() => checkPendingAuthOnce(), 1500);
     }
 
     async function checkPendingAuthOnce() {
@@ -3680,7 +3699,9 @@
           if (waitBox) waitBox.classList.add("open");
           if (errEl) errEl.textContent = "";
           startAuthPolling(data.reqId, "reset_pin");
-          setTimeout(() => { openLineAppLink(); }, 250);
+          if (isMobileDevice()) {
+            setTimeout(() => { openLineAppLink(false); }, 200);
+          }
         } else {
           if (errEl) { errEl.style.color = "var(--bad)"; errEl.textContent = extractApiError(res, data, "ส่งคำขอเข้า LINE ไม่สำเร็จ"); }
         }
